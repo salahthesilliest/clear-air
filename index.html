@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clear Air</title>
+<meta name="apple-mobile-web-app-title" content="Clear Air">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-512.png">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#eee;font:17px/1.5 system-ui;text-align:center;padding:24px}img{width:96px;border-radius:22px}b{color:#ff5b3d}</style>
+</head><body>
+<div id="box"><img src="icon-512.png" alt=""><h2>Clear Air</h2><p>Tap <b>Share</b> → <b>Add to Home Screen</b>.<br>Your icon will open the app directly.</p></div>
+<script>
+var APP="https://claude.ai/artifact/XxQbCL7HSgbQ27YVdJJzm2";
+var go=/[?&]go=1/.test(location.search)||navigator.standalone;
+if(go){location.replace(APP)}else{history.replaceState(null,"","?go=1")}
+</script>
+</body></html>
