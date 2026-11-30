@@ -788,7 +788,7 @@ function frame(){cx.clearRect(0,0,W,Hh);const want=Math.round((4+haze*34)*Math.m
   P=P.filter(p=>!p.life||p.life>0);if(!red)requestAnimationFrame(frame)}
 size();frame();if(red)setInterval(frame,2000);
 
-const fitH=()=>{let h=(window.visualViewport&&visualViewport.height)||innerHeight;const sh=screen.height||0;const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!app&&sh&&matchMedia('(pointer:coarse)').matches&&h>sh-30)h=sh-104;document.documentElement.style.setProperty('--H',Math.round(h)+'px');document.documentElement.classList.add('fit')};fitH();addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);
+const fitH=()=>{let h=(window.visualViewport&&visualViewport.height)||innerHeight;const sh=screen.height||0;const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!app&&sh&&matchMedia('(pointer:coarse)').matches&&h>sh-30)h=sh-104;document.documentElement.style.setProperty('--H',app?'100vh':Math.round(h)+'px');document.documentElement.classList.add('fit')};fitH();addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);
 render();setInterval(render,30000);
 setTimeout(()=>{if(!S.prof&&!sheet.classList.contains("on"))quiz()},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
