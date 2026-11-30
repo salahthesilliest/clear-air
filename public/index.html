@@ -356,8 +356,8 @@ function calc(){
 let ref=null,saving=false,again=false,tmr=0;
 /* ---- Cloudflare mode: when the app runs on its own website instead of inside Claude ---- */
 const CF=!(typeof claude!=='undefined'&&claude&&claude.use);let KEY='';
-if(CF){try{const m=location.hash.match(/k=([\w-]{16,})/);if(m){localStorage.setItem('clearair_key',m[1]);history.replaceState(null,'',location.pathname)}
-  KEY=localStorage.getItem('clearair_key')||'';if(!KEY){KEY=[...crypto.getRandomValues(new Uint8Array(18))].map(b=>b.toString(36).padStart(2,'0')).join('');localStorage.setItem('clearair_key',KEY)}}catch(e){}}
+if(CF){try{const m=location.hash.match(/k=([\w-]{16,})/);if(m)localStorage.setItem('clearair_key',m[1])
+  KEY=localStorage.getItem('clearair_key')||'';if(!KEY){KEY=[...crypto.getRandomValues(new Uint8Array(18))].map(b=>b.toString(36).padStart(2,'0')).join('');localStorage.setItem('clearair_key',KEY)}if(!m)history.replaceState(null,'',location.pathname+'#k='+KEY)}catch(e){}}
 const clean=o=>JSON.parse(JSON.stringify(o,(k,v)=>k[0]==='_'?undefined:v));
 const api=async(m,body)=>{const r=await fetch('/api/data',{method:m,headers:{'x-key':KEY,'content-type':'application/json'},body,cache:'no-store'});if(!r.ok)throw new Error('sync '+r.status);return m==='GET'?r.json():null};
 async function cfPull(){const r=await api('GET');if(!r)return true;const rr=fix(r),m=union(S,rr);

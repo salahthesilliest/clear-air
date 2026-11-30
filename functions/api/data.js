@@ -7,7 +7,10 @@ const json = (body, status = 200) =>
 export async function onRequest({ request, env }) {
   const key = request.headers.get('x-key') || '';
   if (!/^[\w-]{16,128}$/.test(key)) return json('{"error":"missing key"}', 401);
-  const id = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)));
+  let id = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)));
+  // a device that started with its own key can be linked to the main log
+  const al = await env.DB.prepare('SELECT target FROM alias WHERE id = ?1').bind(id).first();
+  if (al) id = al.target;
 
   if (request.method === 'GET') {
     const row = await env.DB.prepare('SELECT doc FROM docs WHERE id = ?1').bind(id).first();
