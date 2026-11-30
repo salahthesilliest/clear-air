@@ -1,2 +1,2 @@
 # Clear Air
-Vape tracker. Deployed on Cloudflare Workers (worker.js + public/ + D1).
+Vape tracker on Cloudflare Pages: public/ (app) + functions/api/data.js (sync) + D1.
