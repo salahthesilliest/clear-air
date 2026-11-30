@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Clear Air"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0d3b33"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.json">
+<title>Clear Air</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm coach, playful rewards, never shaming.
+   IDEA: a sky full of vapor that clears the longer you wait.
+   PICTURE: big ring + drifting clouds; ring fills toward the next allowed window.
+   COLOUR and TYPE: deep lagoon teal field, white ink, one coral for actions; Unbounded numbers, DM Sans body.
+   LAYOUT: phone app — hero sky, action row, cards, bottom tab bar. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e7f2ee,#061615);--ink:light-dark(#0d2827,#e2f1ec);--card:light-dark(#fff,#0e2524);
+--muted:light-dark(#4e6967,#93b1ab);--line:light-dark(#d3e4df,#1d3836);
+--sky:light-dark(#0f4b48,#0a2a29);--sky2:light-dark(#1b6b64,#12403d);--on:#f2fbf8;
+--acc:#ff5b3d;--acc2:#ffb4a3;--ok:#3fd6a7;--warn:#ffc23d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}html{background:var(--bg)}
+html.fit,html.fit body{height:var(--H);overflow:hidden}html.fit body{display:flex;flex-direction:column}html.fit #scroller{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}body{min-height:100vh;min-height:100dvh}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;}
+h1,h2,h3,.num{font-family:Unbounded,"DM Sans",sans-serif;letter-spacing:-.01em}
+h2{font-size:20px;margin:0 0 12px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{background:radial-gradient(120% 90% at 50% 0%,var(--sky2),var(--sky) 70%);color:var(--on);padding:calc(14px + env(safe-area-inset-top)) 18px 26px;position:relative;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:2}
+.top h1{font-size:18px;margin:0}
+.tier{font-size:13px;background:#ffffff1f;border-radius:99px;padding:6px 12px;white-space:nowrap}
+.icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#ffffff14}
+.stage{position:relative;width:min(78vw,330px);aspect-ratio:1;margin:14px auto 6px;z-index:1}
+#sky{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:18%}
+.center .big{font-size:clamp(34px,11vw,48px);line-height:1.05;font-weight:700}
+.center .lab{font-size:14px;opacity:.85}
+.center .sub{font-size:13px;opacity:.7;margin-top:4px}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;position:relative;z-index:2}
+.chip{background:#ffffff1a;border-radius:99px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 18px 0;max-width:560px;margin:0 auto}
+.hold{grid-column:1/-1;position:relative;overflow:hidden;height:64px;border-radius:20px;background:var(--acc);color:#fff;font-weight:700;font-size:17px;box-shadow:0 8px 22px -10px var(--acc);user-select:none;-webkit-user-select:none;touch-action:none}
+.hold .fill{position:absolute;inset:0;background:#0003;transform-origin:left;transform:scaleX(0)}
+.hold.holding .fill{transform:scaleX(1);transition:transform 1.5s linear}
+.hold span{position:relative}
+.hold small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.crave{grid-column:1/-1;order:-1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:12px;min-height:72px;border-radius:20px;color:#fff;font:700 19px Unbounded,system-ui;background:linear-gradient(120deg,#2f80ff,#3fd6a7,#2f80ff);background-size:200% 100%;box-shadow:0 8px 24px #2f80ff55,inset 0 1px 0 #fff4;animation:cvShift 6s linear infinite,cvGlow 2.4s ease-in-out infinite;transition:transform .12s}
+.crave span{display:grid;text-align:left;line-height:1.15}.crave small{font:600 12px system-ui;opacity:.9;margin-top:3px}
+.crave:active{transform:scale(.97)}.crave::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#fff5 50%,transparent 70%);transform:translateX(-100%);animation:cvShine 3.2s ease-in-out infinite}
+@keyframes cvShift{to{background-position:200% 0}}@keyframes cvGlow{0%,100%{box-shadow:0 8px 24px #2f80ff55,inset 0 1px 0 #fff4}50%{box-shadow:0 10px 34px #3fd6a799,inset 0 1px 0 #fff4}}@keyframes cvShine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.crave,.crave::after{animation:none}}
+#puff,#forgot{grid-column:span 1}.actions:has(.crave) #puff{grid-column:1/2}.actions:has(.crave){grid-template-columns:1fr 1fr}
+.btn2{height:52px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-weight:500}
+.wrap{max-width:560px;margin:0 auto;padding:16px 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.banner p{margin:0;flex:1 1 180px}
+.mini{height:44px;padding:0 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-weight:500;white-space:nowrap}
+.mini.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:14px;padding:12px}
+.stat .num{font-size:24px;display:block;line-height:1.2}
+.stat small{color:var(--muted);font-size:13px}
+.up{color:var(--ok)}.down{color:var(--acc)}
+.bars{display:flex;align-items:flex-end;gap:4px;height:170px;margin-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.bars i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--sky2);min-height:3px}
+.bars i.over{background:var(--acc)}
+.heat{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:6px}.heat div{aspect-ratio:1;border-radius:6px;background:var(--bg);position:relative}
+.heat span{position:absolute;inset:auto 0 -16px;text-align:center;font-size:10px;color:var(--muted)}.heat{padding-bottom:18px}
+.gsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.gsum div{background:var(--bg);border-radius:12px;padding:10px}.gsum .num{display:block;font-size:17px}.gsum small{font-size:12px;color:var(--muted)}
+.grow{display:grid;grid-template-columns:84px 1fr 56px;gap:8px;align-items:center;margin:6px 0}.gl{font-size:12px;color:var(--muted);white-space:nowrap}.gv{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
+.gb{position:relative;height:14px;background:var(--bg);border-radius:99px}.gb i{display:block;height:100%;border-radius:99px}.gb b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.6}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px}
+.stk{display:flex;flex-direction:column-reverse;width:100%;border-radius:6px 6px 2px 2px;overflow:hidden}.stk i{border-radius:0!important;min-height:0!important}
+.bars b{font-size:11px;font-weight:400;color:var(--muted)}.bars em{font-style:normal;font-size:11px;font-weight:700;color:var(--ink);min-height:14px}
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{font-family:Unbounded;font-size:15px;width:64px;flex:none}.row .t .to{display:block;font-family:'DM Sans';font-size:12px;color:var(--muted)}
+.row .d{flex:1;color:var(--muted);font-size:14px}
+.tag{font-size:12px;border-radius:99px;padding:2px 8px;background:var(--bg);white-space:nowrap}
+.tag.early{background:#ff5b3d22;color:var(--acc)}.tag.good{background:#3fd6a722;color:#159a73}
+.day{font-weight:700;margin:14px 0 2px;font-size:14px;color:var(--muted)}
+.hbar{height:10px;border-radius:99px;background:var(--bg);overflow:hidden;margin:6px 0}
+.hbar i{display:block;height:100%;background:linear-gradient(90deg,var(--sky2),var(--ok));border-radius:99px}
+.ladder{display:grid;gap:8px}
+.rung{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);opacity:.55}
+.rung.on{opacity:1}.rung.cur{outline:2px solid var(--ok)}
+nav{flex:none;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:20}
+nav button{height:64px;display:grid;place-items:center;font-size:12px;color:var(--muted);gap:0;padding-top:6px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--acc);font-weight:700}
+.view{display:none}.view.on{display:block}
+.scrim{position:fixed;inset:0;background:#0008;z-index:30;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;background:var(--card);border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;transform:translateY(105%);transition:transform .28s ease;max-width:560px;margin:0 auto}
+.sheet{display:none}.sheet.open{display:block}.sheet.on{transform:none}.scrim.on{display:block}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.lbl{font-size:14px;color:var(--muted);margin:14px 0 6px}
+.stepper{display:flex;align-items:center;gap:10px;justify-content:center}
+.stepper button{width:56px;height:56px;border-radius:50%;background:var(--bg);font-size:26px;border:1px solid var(--line)}
+.stepper .num{font-size:44px;min-width:80px;text-align:center}.stepper button{flex:none}#m5,#p5{font-size:16px;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:0 14px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:44px}
+.save{width:100%;height:56px;border-radius:16px;background:var(--acc);color:#fff;font-weight:700;font-size:17px;margin-top:18px}
+.ghost{width:100%;height:48px;border-radius:14px;margin-top:8px;color:var(--muted)}
+.danger{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;z-index:40;opacity:0;transition:.25s;display:flex;gap:12px;align-items:center;max-width:92vw;pointer-events:none}
+.toast{visibility:hidden}.toast.on{visibility:visible;opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:var(--acc2);font-weight:700;min-height:36px}
+.float{position:fixed;z-index:41;font-family:Unbounded;font-weight:700;color:var(--ok);font-size:22px;pointer-events:none;animation:rise 1.4s ease-out forwards}
+@keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-90px)}}
+.breath{width:220px;height:220px;margin:10px auto;border-radius:50%;background:radial-gradient(circle,var(--sky2),var(--sky));display:grid;place-items:center;color:var(--on);text-align:center;transition:transform 4s ease-in-out}
+.note{font-size:13px;color:var(--muted)}
+.ach{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.badge{background:var(--bg);border-radius:16px;padding:10px 6px 12px;text-align:center;opacity:1;filter:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+.badge svg{width:64px;height:64px}.badge b{font-size:13px;line-height:1.2;margin-top:4px}.badge small{color:var(--muted);font-size:11px;line-height:1.25}
+.badge.on svg{filter:drop-shadow(0 4px 10px #0003)}.pr{font-size:11px;font-weight:700;color:var(--ink);background:var(--card);border-radius:99px;padding:1px 8px;margin-top:4px}
+[hidden]{display:none!important}
+.badge[data-b],.nextb[data-b]{cursor:pointer}.badge[data-b]:active{transform:scale(.96)}
+.reachedBar{width:100%;margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--bg);color:var(--ink);display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}.ach.small{margin-top:10px}.ach.small .badge svg{width:46px;height:46px}.ach.small .badge b{font-size:11.5px}
+.nextb{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,var(--sky2),var(--sky));color:var(--on);border-radius:18px;padding:14px;margin-top:8px}
+.nextb svg{width:84px;height:84px;flex:none}.nextb div{display:grid;gap:2px}.nextb small{opacity:.75;font-size:12px}.nextb b{font-size:18px;font-family:Unbounded}.nextb span{font-size:13px;opacity:.9}.nextb .pr{justify-self:start;background:#fff;color:#0d2827}
+.calm{position:fixed;inset:0;z-index:55;display:none;flex-direction:column;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,color-mix(in srgb,#5f7a7a calc((1 - var(--clear,0))*100%),#2a9ad6),color-mix(in srgb,#2f4d4c calc((1 - var(--clear,0))*100%),#0f4b78));transition:background 1s}
+.calm.on{display:flex}.cmTop{display:flex;align-items:center;justify-content:space-between;gap:10px}.cmTop .num{font-size:30px}.cmTop span{font-size:14px;opacity:.85;min-width:44px;text-align:right}
+.cmX{width:44px;height:44px;border-radius:50%;background:#ffffff22;font-size:18px}
+.cmTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#ffffff1a;border-radius:14px;padding:4px;margin-top:12px}.cmTabs button{height:42px;border-radius:11px;font-weight:700}.cmTabs button[aria-pressed=true]{background:#fff;color:#0f4b48}
+.cmMsg{text-align:center;font-size:14px;opacity:.85;margin:12px 0 4px}
+.cmStage{flex:1;position:relative;min-height:0}.cmStage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.cmHint{position:absolute;left:0;right:0;bottom:-4px;text-align:center;font-size:13px;opacity:.6;margin:0;pointer-events:none}
+.cmBr{position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;display:none;place-items:center;font-size:20px;font-weight:700;
+  background:radial-gradient(circle,#ffffff55,#ffffff14 70%);box-shadow:0 0 60px #ffffff33;transition:transform 4s ease-in-out}
+.cmAura{position:absolute;inset:-40px -18px;display:none;pointer-events:none;overflow:hidden}
+.cmAura i{position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;border:2px solid #ffffff30;transition:transform 4s ease-in-out,opacity 4s ease-in-out}
+.cmAura::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#bff3e8 0,#7fd3c455 25%,transparent 60%);opacity:.25;transition:opacity 4s ease-in-out,transform 4s ease-in-out}
+.calm.inh .cmAura::before{opacity:.9;transform:scale(1.25)}
+.calm.inh .cmAura i:nth-child(1){transform:scale(1.5);opacity:.9}.calm.inh .cmAura i:nth-child(2){transform:scale(2.1);opacity:.6}.calm.inh .cmAura i:nth-child(3){transform:scale(2.8);opacity:.35}
+.calm:not(.inh) .cmAura i{transform:scale(.7);opacity:.2}
+.calm[data-mode=breathe] .cmAura{display:block}.calm[data-mode=breathe] .cmBr{display:grid}.calm[data-mode=breathe] .cmMsg{visibility:hidden}.calm[data-mode=breathe] canvas,.calm[data-mode=breathe] .cmHint{display:none}
+.cmBot{display:grid;gap:2px;margin-top:10px}
+.cmStage{margin-right:-18px;margin-bottom:calc(-16px - env(safe-area-inset-bottom))}
+.cmTabs{position:absolute!important;right:0;top:50%;transform:translateY(-50%);z-index:3;display:flex!important;flex-direction:column;gap:8px!important;background:none!important;padding:0!important;margin:0!important}
+.cmTabs button{writing-mode:vertical-rl;height:auto!important;width:40px;padding:18px 0;border-radius:14px 0 0 14px!important;background:#ffffff26;color:#fff;font-weight:700;font-size:14px;letter-spacing:.5px;box-shadow:-4px 4px 14px #0003}
+.cmTabs button[aria-pressed=true]{background:#fff!important;color:#0d3b33!important;width:46px}
+.cel{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#000b;padding:20px;overflow:hidden}.cel.on{display:grid}
+.cel .box{position:relative;background:var(--card);border-radius:26px;padding:22px;width:min(340px,100%);text-align:center;animation:popin .45s cubic-bezier(.2,1.4,.4,1)}
+.cel .bigm{width:150px;height:150px;animation:spin 1s ease-out}.cel h2{font-size:24px;margin:6px 0}.cel p{margin:0}.celP{display:inline-block;margin-top:12px;background:#3fd6a722;color:#159a73;font-weight:700;border-radius:99px;padding:6px 14px}
+.conf{position:absolute;inset:0;pointer-events:none}.conf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall 2s linear forwards}
+@keyframes fall{to{top:110%;transform:rotate(720deg)}}@keyframes popin{from{transform:scale(.6);opacity:0}}@keyframes spin{from{transform:rotateY(180deg) scale(.5)}}
+.qo{display:grid;gap:8px;margin-top:10px}.qb{min-height:52px;text-align:left;padding:12px 16px;border-radius:14px;background:var(--bg);border:1px solid var(--line);display:grid;gap:2px}.qb small{color:var(--muted);font-size:13px}.qb[aria-pressed=true]{border:2px solid var(--acc);background:#ff5b3d14}
+.two2{display:grid;grid-template-columns:1fr 2fr;gap:10px;align-items:end}select{appearance:none}
+.cfm{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#0009;padding:20px}
+.cfm.on{display:grid}
+.cfm .box{background:var(--card);border-radius:22px;padding:20px;width:min(360px,100%)}
+.cfm h3{font-size:18px;margin:0 0 6px}.cfm p{margin:0 0 16px;color:var(--muted);font-size:15px}
+.cfm .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cfm .two button{height:50px;border-radius:14px;font-weight:700;background:var(--bg);border:1px solid var(--line)}
+.cfm .two .go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ed{display:flex;gap:6px;flex:none}
+.ed button{width:44px;height:44px;border-radius:12px;background:var(--bg);display:grid;place-items:center}
+.ed svg{width:18px;height:18px}
+.setrow{display:grid;grid-template-columns:1fr 120px;gap:10px;align-items:center;margin:10px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="scroller">
+<header class="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="top">
+    <h1>Clear Air</h1>
+    <button class="tier" id="tierChip" aria-label="Open rewards">Smoke · 0 pts</button>
+    <button class="icon" id="gear" aria-label="Plan settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="stage">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="88" fill="none" stroke="#ffffff22" stroke-width="10"/>
+      <circle id="ring" cx="100" cy="100" r="88" fill="none" stroke="#3fd6a7" stroke-width="10" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="553" stroke-dashoffset="553"/>
+    </svg>
+    <div class="center" aria-live="polite">
+      <div class="lab" id="cLab">Clean for</div>
+      <div class="big num" id="cBig">0m</div>
+      <div class="sub" id="cSub">Log your first session to start</div>
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<div class="actions">
+  <button class="hold" id="hold" aria-label="Hold to log a vape session"><div class="fill"></div><span>Hold to log a session<small>press and hold · honesty earns points</small></span></button>
+  <button class="btn2" id="puff">+1 puff</button>
+  <button class="crave" id="crave"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 15c3-4 6-4 9 0s6 4 9 0M2 9c3-4 6-4 9 0s6 4 9 0"/></svg><span>I'm craving<small>beat it in 3 minutes · +50</small></span></button>
+  <button class="btn2" id="forgot">I forgot</button>
+</div>
+
+<main class="wrap">
+  <section class="view on" id="v-now">
+    <div id="bannerSlot"></div>
+    <div class="card">
+      <h2>Today</h2>
+      <div class="grid2" id="today"></div>
+    </div>
+    <div class="card" id="lastCard" hidden></div>
+    <div class="card" id="levelCard" hidden></div>
+    <div class="card">
+      <h2>How points work</h2>
+      <p class="note" style="margin:0">+10 for every clean hour (up to 160 per gap) · +50 for waiting until your window opens · +20 for every honest log, +30 when you add one you forgot · +50 for riding out a craving, plus +1 per cloud you clear in the game (up to 60) · +20 for a clean check-in · +100 for each day within your limit · +250 for every badge. Logging never costs you points.</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-log"><div class="card"><h2>History</h2><div id="hist"></div></div></section>
+
+  <section class="view" id="v-stats">
+    <div class="card"><h2>Last 7 days</h2><div class="grid2" id="wk"></div></div>
+    <div class="card"><h2>Time between sessions</h2><div id="gapChart"></div><p class="note" id="gapNote"></p></div>
+    <div class="card"><h2>Sessions per day</h2><div class="bars" id="bars"></div><p class="note" id="barNote"></p></div>
+    <div class="card"><h2>Puffs per day</h2><div class="bars" id="pbars"></div><p class="note">Single puffs within 45 minutes of each other count as one session.</p></div>
+    <div class="card"><h2>When you vape</h2><div class="heat" id="heat"></div><p class="note" id="heatNote"></p></div>
+    <div class="card"><h2>Cravings</h2><div class="bars" id="cbars" style="height:130px"></div><p class="note"><span class="dot" style="background:var(--ok)"></span> rode it out &nbsp; <span class="dot" style="background:var(--acc)"></span> vaped anyway</p></div>
+    <div class="card"><h2>What sets it off</h2><div id="trig"></div></div>
+  </section>
+
+  <section class="view" id="v-rew">
+    <div class="card"><h2>Your sky</h2><div class="hbar"><i id="tierBar" style="width:0"></i></div><p class="note" id="tierNote"></p><div class="ladder" id="ladder"></div></div>
+    <div class="card"><h2>Badges</h2><p class="note" id="achHead"></p><div id="achNext"></div><div class="ach" id="ach"></div><button class="ghost" id="achMore" hidden></button><button class="reachedBar" id="reachedBar" hidden></button><div class="ach small" id="reached" hidden></div></div>
+  </section>
+  <p class="note" id="syncNote" style="text-align:center"></p>
+</main>
+</div>
+
+
+<nav aria-label="Sections">
+  <button data-v="now" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Now</button>
+  <button data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</button>
+  <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Stats</button>
+  <button data-v="rew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/></svg>Rewards</button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="calm" id="calm" role="dialog" aria-modal="true" aria-label="Ride out a craving">
+  <div class="cmTop"><button class="cmX" id="cmX" aria-label="Close">✕</button><div class="num" id="cmT">3:00</div><span id="cmCount"></span></div>
+  <div class="cmBot"><button class="save" id="cmOk" style="margin:0">I rode it out · +50</button><button class="ghost" id="cmNo" style="color:#ffffffaa">I'm going to vape (log it)</button></div>
+  <p class="cmMsg" id="cmMsg">Tap to fly through the vapes · +1 each, up to 60</p>
+  <div class="cmStage"><canvas id="cmCv"></canvas><div class="cmTabs" id="cmTabs"><button data-m="breathe">Breathe</button><button data-m="game">Fly the cloud</button></div><div class="cmAura" id="cmAura"><i></i><i></i><i></i></div><div class="cmBr" id="cmBr"><span id="cmW">Breathe in</span></div></div>
+  </div>
+<div class="cel" id="cel" role="dialog" aria-modal="true"><div class="conf" id="conf"></div><div class="box"><p class="note">Badge unlocked</p><div id="celM"></div><h2 id="celT"></h2><p id="celD"></p><div class="celP">+250 points</div><button class="save" id="celOk">Keep going</button></div></div>
+<div class="cfm" id="cfm" role="alertdialog" aria-modal="true"><div class="box"><h3 id="cfT"></h3><p id="cfM"></p><div class="two"><button id="cfNo">Cancel</button><button class="go" id="cfOk">OK</button></div></div></div>
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
+
+<script>
+{
+const H=3.6e6, $=s=>document.querySelector(s);
+const TRIG=['At work','Chilling','After tasks','Waking up','Before sleep','Bored','Stressed','Friends','Coffee','After food'];
+const TIERS=[['Smoke',0],['Haze',1000],['Mist',3500],['Drizzle',8000],['Breeze',16000],['Clear sky',30000],['Open air',55000],['Free',100000]];
+const GATE_TXT=['','','3 days in a row within your limit','Move your gap up a step','14 days in a row within your limit','Reach your goal gap','30 days in a row within your limit, at your goal gap',''];
+const PT={log:20,back:30,hour:10,ontime:50,urge:50,check:20,day:100,badge:250};
+const DEF={logs:[],urges:[],checks:[],set:{limit:3,gap:4,wake:9},u:0,v:1};
+let S=load();known=new Set(S.logs.map(l=>l.id));if(MIG){MIG=false;setTimeout(save,0)}
+function load(){try{const j=JSON.parse(localStorage.getItem('clearair')||'null');if(j&&j.v)return fix(j)}catch(e){}return fix({})}
+function mergeGrp(logs){const out=[],by={};for(const l of logs){if(!l.grp){out.push(l);continue}const g=by[l.grp];if(!g){const m={id:l.id,t0:l.t,t:l.t,puffs:+l.puffs||0,trig:l.trig||'',back:true};by[l.grp]=m;out.push(m)}else{g.t0=Math.min(g.t0,l.t);g.t=Math.max(g.t,l.t);g.puffs+=+l.puffs||0;if(!g.trig&&l.trig)g.trig=l.trig}}return out}
+var MIG=false;
+function mergeTaps(logs,gone){const W=45*6e4,out=[];[...logs].sort((a,b)=>a.t-b.t).forEach(l=>{const p=out[out.length-1];
+  if(p&&l.quick&&(l.t0||l.t)-p.t<=W){p.t0=Math.min(p.t0||p.t,l.t0||l.t);p.t=Math.max(p.t,l.t);p.puffs=(+p.puffs||0)+(+l.puffs||0);
+    const sp=v=>Array.isArray(v)?v:(v?String(v).split(', ').filter(Boolean):[]),tr=[...new Set([...sp(p.trig),...sp(l.trig)])];p.trig=tr.join(', ');p.quick=true;MIG=true;gone[l.id]=Date.now()}else out.push({...l})});return out}
+function fix(o){const gone={...(o.gone||{})};return{...DEF,...o,gone,set:{...DEF.set,...(o.set||{})},logs:mergeTaps(mergeGrp([...(o.logs||[])]),gone),urges:[...(o.urges||[])],checks:[...(o.checks||[])]}}
+
+/* ---- merge instead of overwrite: two copies of the app can never wipe each other ---- */
+function union(a,b){ // a = this phone, b = cloud
+  const gone={...(b.gone||{}),...(a.gone||{})},cut=Math.max(a.cut||0,b.cut||0),newer=(a.u||0)>=(b.u||0)?a:b,by=new Map();
+  [...(b.logs||[]).map(l=>[l,b]),...(a.logs||[]).map(l=>[l,a])].forEach(([l,src])=>{if(gone[l.id]||l.t<cut)return;const p=by.get(l.id);
+    if(!p||src===newer&&(+l.puffs||0)>=(+p.l.puffs||0)||(+l.puffs||0)>(+p.l.puffs||0)||l.t>p.l.t)by.set(l.id,{l,src})});
+  let logs=[...by.values()].map(x=>x.l);
+  logs=logs.filter(l=>!(l.quick&&!l.t0&&logs.some(o=>o!==l&&o.t0&&l.t>=o.t0&&l.t<=o.t)));
+  const uniq=(x,y,k)=>{const m=new Map();[...(x||[]),...(y||[])].forEach(v=>{const key=k(v);if(!m.has(key))m.set(key,v)});return[...m.values()]};
+  const out={...newer,gone,cut,logs:mergeTaps(logs,gone),
+    urges:uniq(a.urges,b.urges,v=>v.t).filter(v=>v.t>=cut),checks:uniq(a.checks,b.checks,v=>v).filter(v=>v>=cut),
+    seen:[...new Set([...(a.seen||[]),...(b.seen||[])])],u:Math.max(a.u||0,b.u||0)};
+  return out}
+function sig(o){return JSON.stringify([[...(o.logs||[])].sort((x,y)=>x.t-y.t||(x.id>y.id?1:-1)).map(l=>[l.id,l.t,l.t0||0,+l.puffs||0,l.trig||'',l.back?1:0]),(o.urges||[]).length,(o.checks||[]).length,Object.keys(o.gone||{}).length,o.cut||0])}
+var known=new Set();
+function trackDel(){const cur=new Set(S.logs.map(l=>l.id));S.gone=S.gone||{};known.forEach(id=>{if(!cur.has(id))S.gone[id]=S.gone[id]||Date.now()});cur.forEach(id=>{delete S.gone[id]});known=cur}
+const sorted=()=>[...S.logs].sort((a,b)=>a.t-b.t);
+const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const sod=t=>{const d=new Date(t);d.setHours(0,0,0,0);return+d};
+const fmtD=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/6e4),h=Math.floor(m/60),d=Math.floor(h/24);return d?`${d}d${h%24?' '+h%24+'h':''}`:h?`${h}h${m%60?' '+m%60+'m':''}`:`${m}m`};
+const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const trigs=v=>Array.isArray(v)?v:(v?String(v).split(', ').filter(Boolean):[]);
+const SESS=45*6e4;
+const markSess=L=>{L.forEach((l,i)=>{l._cont=i>0&&((l.t0||l.t)-L[i-1].t<=SESS)})};
+const countDay=(t)=>S.logs.filter(l=>!l._cont&&dk(l.t)===dk(t)).length;
+const sessions=L=>{const out=[];L.forEach(l=>{if(!l._cont||!out.length)out.push({start:l.t0||l.t,end:l.t,puffs:+l.puffs||0,n:1,logs:[l]});else{const c=out[out.length-1];c.end=l.t;c.puffs+=+l.puffs||0;c.n++;c.logs.push(l)}});return out};
+
+function ask(t,m,ok){return new Promise(r=>{$('#cfT').textContent=t;$('#cfM').textContent=m;$('#cfOk').textContent=ok||'OK';const c=$('#cfm');c.classList.add('on');
+  const done=v=>{c.classList.remove('on');$('#cfOk').onclick=$('#cfNo').onclick=null;r(v)};$('#cfOk').onclick=()=>done(true);$('#cfNo').onclick=()=>done(false);$('#cfOk').focus()})}
+async function delLog(l){if(!await ask('Delete this session?',`${hm(l.t)} · ${l.puffs} puffs. Its points go too. You can undo right after.`,'Delete'))return false;
+  const copy={...l};S.logs=S.logs.filter(x=>x.id!==l.id);toast('Session deleted',()=>{S.logs.push(copy);save()});save();return true}
+const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',BIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+
+/* ---------- sleep-aware time ---------- */
+const SW=()=>{const p=S.prof;return{s:p&&p.sleep!=null?p.sleep:1,w:p&&p.wake!=null?p.wake:(S.set.wake||9)}};
+function sleeps(a,b){const {s,w}=SW(),out=[];for(let d=sod(a)-864e5;d<=b;d+=864e5){const st=d+s*H,en=s<w?d+w*H:d+864e5+w*H;if(en>a&&st<b)out.push([st,en])}return out}
+const awakeMs=(a,b)=>{if(b<=a)return 0;let t=b-a;for(const [st,en] of sleeps(a,b))t-=Math.max(0,Math.min(b,en)-Math.max(a,st));return Math.max(0,t)};
+const asleep=t=>sleeps(t-1,t+1).some(([st,en])=>t>=st&&t<en);
+function addAwake(a,ms){let t=a,r=ms;for(let k=0;k<60;k++){const sl=sleeps(t,t+3*864e5).sort((x,y)=>x[0]-y[0]);const cur=sl.find(([st,en])=>t>=st&&t<en);if(cur){t=cur[1];continue}
+  const nx=sl.find(([st])=>st>t);if(!nx||t+r<=nx[0])return t+r;r-=nx[0]-t;t=nx[1]}return t+r}
+
+/* ---------- adaptive plan ---------- */
+const LAD=[10,15,20,30,45,60,90,120,180,240,300,360,480,720,1440,2160,2880];
+const FREQ={'Every 10 minutes':15,'Every 30 minutes':30,'Every hour':60,'Every 2–3 hours':180,'A few times a day':240,'Once a day':1440};
+const GOALCAP={'Quit completely':2880,'One session a day':1440,'Just cut down':240};
+const PACE={'Gentle':6,'Steady':4,'Fast':3};
+const lvlOf=m=>{let i=LAD.findIndex(x=>x>=m);return i<0?LAD.length-1:i};
+let PL={gapH:4,limit:3,lvl:null};
+function plan(){
+  const p=S.prof;if(!p)return{gapH:S.set.gap,limit:S.set.limit,lvl:null};
+  const start=p.start,cap=lvlOf(GOALCAP[p.goal]||240),need=PACE[p.pace]||4,floor=Math.max(0,start-2);
+  let lvl=Math.min(start,cap),good=0,bad=0,peak=lvl;const L=sorted();markSess(L);
+  L.forEach((l,i)=>{l._tgt=null;if(!i||l.t<p.t||l._cont)return;const tgt=LAD[lvl];l._tgt=tgt;const gm=awakeMs(L[i-1].t,l.t0||l.t)/6e4;
+    if(gm>=tgt*.97){good++;bad=0;if(good>=need&&lvl<cap){lvl++;good=0}}
+    else{bad++;good=0;if(bad>=2&&lvl>floor){lvl--;bad=0}}peak=Math.max(peak,lvl)});
+  const awake=(((p.sleep-p.wake)+24)%24)||16,gm=LAD[lvl];
+  return{gapH:gm/60,limit:Math.max(1,Math.ceil(awake*60/gm)),lvl,good,need,bad,cap,start,peak,top:lvl>=cap}
+}
+const workClash=t=>{const p=S.prof;if(!p||p.work!=='No'||p.ws==null)return null;const d=new Date(t),h=d.getHours()+d.getMinutes()/60;
+  if(p.ws<p.we&&h>=p.ws&&h<p.we){const e=new Date(t);e.setHours(Math.floor(p.we),(p.we%1)*60,0,0);return+e}return null};
+
+/* ---------- derived ---------- */
+function calc(){
+  PL=plan();const L=sorted(),g=PL.gapH,now=Date.now();let pts=0,onTime=0,maxGap=0,back=0;
+  markSess(L);L.forEach((l,i)=>{pts+=l._cont?5:(l.back?PT.back:PT.log);if(l.back&&!l._cont)back++;l._gap=null;l._early=false;if(i&&!l._cont){const gh=awakeMs(L[i-1].t,l.t0||l.t)/H;pts+=Math.min(Math.floor(gh),16)*PT.hour;const tg=l._tgt?l._tgt/60:g;if(gh>=tg*.97){pts+=PT.ontime;onTime++}maxGap=Math.max(maxGap,gh);l._early=gh<tg*.97;l._gap=gh}});
+  const last=L[L.length-1];const since=last?awakeMs(last.t,now)/H:0;
+  if(last){pts+=Math.min(Math.floor(since),16)*PT.hour;maxGap=Math.max(maxGap,since)}
+  const surfed=S.urges.filter(u=>u.ok).length;pts+=surfed*PT.urge+S.checks.length*PT.check+S.urges.reduce((a,u)=>a+(u.ok&&u.gp||0),0);
+  let daysMet=0,streak=0,oneADay=0,weekRun=0,bestRun=0,zr=0,zeroBest=0;
+  if(L.length){for(let d=sod(L[0].t);d<sod(now);d+=864e5){const c=countDay(d+36e5*12);if(c<=PL.limit){daysMet++;weekRun++;bestRun=Math.max(bestRun,weekRun)}else weekRun=0;if(c<=1)oneADay++;if(c===0){zr++;zeroBest=Math.max(zeroBest,zr)}else zr=0}
+    for(let d=sod(now)-864e5;d>=sod(L[0].t);d-=864e5){if(countDay(d+36e5*12)<=PL.limit)streak++;else break}}
+  pts+=daysMet*PT.day;
+  const todayN=countDay(now);let next=last?addAwake(last.t,g*H):now;
+  if(todayN>=PL.limit){const t=new Date(sod(now)+864e5);t.setHours(S.prof?S.prof.wake:S.set.wake);next=Math.max(next,+t)}
+  const cc={P:PL,L,maxGap,onTime,surfed,back,oneADay,bestRun};const ACH=buildACH(cc);const unl=ACH.filter(a=>a.v(cc)>=a.g).map(a=>a.id);pts+=unl.length*PT.badge;
+  const quit=!!(S.prof&&/Quit/.test(S.prof.goal||'')),pk=PL.peak!=null,gate=[true,true,bestRun>=3,pk&&PL.peak>PL.start,bestRun>=14,pk&&PL.peak>=PL.cap,pk&&PL.peak>=PL.cap&&bestRun>=30,quit?zeroBest>=14:bestRun>=60];
+  GATE_TXT[7]=quit?'14 days with no vape at all':'60 days in a row within your limit';
+  let ti=0;for(let i=1;i<TIERS.length;i++){if(pts>=TIERS[i][1]&&gate[i])ti=i;else break}
+  return{ACH,unl,gate,zeroBest,P:PL,L,last,since,pts,onTime,maxGap,back,surfed,daysMet,streak,oneADay,bestRun,todayN,next,ti}
+}
+
+/* ---------- persistence ---------- */
+let ref=null,saving=false,again=false,tmr=0;
+/* ---- Cloudflare mode: when the app runs on its own website instead of inside Claude ---- */
+const CF=!(typeof claude!=='undefined'&&claude&&claude.use);let KEY='';
+if(CF){try{const m=location.hash.match(/k=([\w-]{16,})/);if(m){localStorage.setItem('clearair_key',m[1]);history.replaceState(null,'',location.pathname)}
+  KEY=localStorage.getItem('clearair_key')||'';if(!KEY){KEY=[...crypto.getRandomValues(new Uint8Array(18))].map(b=>b.toString(36).padStart(2,'0')).join('');localStorage.setItem('clearair_key',KEY)}}catch(e){}}
+const clean=o=>JSON.parse(JSON.stringify(o,(k,v)=>k[0]==='_'?undefined:v));
+const api=async(m,body)=>{const r=await fetch('/api/data',{method:m,headers:{'x-key':KEY,'content-type':'application/json'},body,cache:'no-store'});if(!r.ok)throw new Error('sync '+r.status);return m==='GET'?r.json():null};
+async function cfPull(){const r=await api('GET');if(!r)return true;const rr=fix(r),m=union(S,rr);
+  if(sig(m)!==sig(S)){S=m;known=new Set(S.logs.map(l=>l.id));try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}render()}return sig(m)!==sig(rr)}
+function save(){trackDel();S.u=Date.now();try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}clearTimeout(tmr);tmr=setTimeout(flush,400);render()}
+async function flush(){if(!ref)return;if(saving){again=true;return}saving=true;
+  try{await ref.set(JSON.parse(JSON.stringify(S,(k,v)=>k[0]==='_'?undefined:v)))}catch(e){$('#syncNote').textContent='Saved on this phone. Sync will retry.'}
+  saving=false;if(again){again=false;flush()}}
+(async()=>{
+  if(CF){const note=$('#syncNote');note.textContent='Connecting…';
+    ref={set:async()=>{await cfPull();await api('PUT',JSON.stringify(clean(S)))}};
+    const go=async()=>{try{if(await cfPull())await api('PUT',JSON.stringify(clean(S)));note.textContent='Synced · your data is kept across updates and devices.'}catch(e){note.textContent='Saved on this phone. Sync will retry.'}};
+    go();setInterval(go,60000);addEventListener('visibilitychange',()=>{if(!document.hidden)go()});addEventListener('online',go);return}
+  const note=$('#syncNote');note.textContent='Connecting…';
+  const to=setTimeout(()=>note.textContent='Saved on this device. Sync not reachable yet.',10000);
+  try{const db=await claude.use('db');
+    if(!db){clearTimeout(to);note.textContent='Saved on this device only.';return}
+    ref=db.doc('app/clearair');
+    // one-time pickup of data saved by the earlier version
+    try{const user=await claude.use('user'),id=user&&await user.id();if(id){const o=await db.doc('data/users/'+id+'/clearair').get();if(o.exists){const r=o.data();if((r.logs||[]).length){const m=union(S,fix(r));if(sig(m)!==sig(S)){S=m;known=new Set(S.logs.map(l=>l.id));try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}render()}}}}}catch(e){}
+    ref.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(to);note.textContent='Synced · your data is kept across updates and devices.'}
+      if(s.exists){const rr=fix(s.data()),m=union(S,rr);
+        if(sig(m)!==sig(S)){S=m;known=new Set(S.logs.map(l=>l.id));try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}render()}
+        if(sig(m)!==sig(rr)&&!s.metadata.hasPendingWrites)flush()}
+      else if(!s.metadata.fromCache&&(S.logs.length+S.urges.length+S.checks.length))flush()},
+      e=>{clearTimeout(to);note.textContent='Saved on this device. Sync unavailable ('+(e&&e.code||'error')+').'})
+  }catch(e){clearTimeout(to);note.textContent='Saved on this device only.'}
+})();
+
+/* ---------- render ---------- */
+function render(){
+  const c=calc(),now=Date.now();
+  $('#tierChip').textContent=`${TIERS[c.ti][0]} · ${c.pts.toLocaleString()} pts`;
+  const ring=$('#ring');let prog=0;
+  if(!c.last){$('#cLab').textContent='Ready when you are';$('#cBig').textContent='—';$('#cSub').textContent='Log a session to start the clock'}
+  else if(asleep(now)){prog=Math.min(1,awakeMs(c.last.t,now)/Math.max(1,awakeMs(c.last.t,c.next)));$('#cLab').textContent='Sleeping · clock paused';$('#cBig').textContent=fmtD(Math.max(0,awakeMs(now,c.next)));$('#cSub').textContent='Sleep time doesn’t count. The countdown continues when you wake up.'}
+  else if(now<c.next){prog=Math.min(1,awakeMs(c.last.t,now)/Math.max(1,awakeMs(c.last.t,c.next)));$('#cLab').textContent='Next window in';$('#cBig').textContent=fmtD(awakeMs(now,c.next));
+    $('#cSub').textContent=c.todayN>=PL.limit?`Daily limit reached · opens ${new Date(c.next).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'})}`:(workClash(c.next)?`Opens ${hm(c.next)}, but you're at work · real chance ${hm(workClash(c.next))}`:`Opens at ${hm(c.next)} · clean ${fmtD(awakeMs(c.last.t,now))}`)}
+  else{prog=1;$('#cLab').textContent='Window open · clean for';$('#cBig').textContent=fmtD(awakeMs(c.last.t,now));$('#cSub').textContent=`Every extra hour is +10. Waiting longer builds the habit.`}
+  ring.style.strokeDashoffset=553*(1-prog);ring.style.stroke=prog>=1?'#3fd6a7':'#ffffffcc';haze=c.last?1-prog*.85:.7;
+  $('#chips').innerHTML=[`${c.todayN}/${PL.limit} today`,`${fmtD(PL.gapH*H)} gap`,`${c.streak}-day streak`].map(x=>`<span class="chip">${x}</span>`).join('');
+  // banner
+  const lastMark=Math.max(c.last?c.last.t:0,...S.checks,...S.urges.map(u=>u.t));
+  const b=$('#bannerSlot');
+  if(c.last&&now-lastMark>3*H){b.innerHTML=`<div class="banner"><p><b>Quick check-in:</b> anything unlogged since ${hm(lastMark)}?</p><button class="mini pri" id="ckClean">All clean</button><button class="mini" id="ckAdd">Add one</button></div>`;
+    $('#ckClean').onclick=e=>{S.checks.push(Date.now());pop(e,'+20');toast('Clean check-in. +20');save()};$('#ckAdd').onclick=()=>openLog({back:true})}
+  else b.innerHTML='';
+  const tp=S.logs.filter(l=>dk(l.t)===dk(now)).reduce((a,l)=>a+(+l.puffs||0),0);
+  $('#today').innerHTML=st(c.todayN+' / '+PL.limit,'sessions')+st(tp,'puffs')+st(c.pts,'points')+st(S.urges.filter(u=>dk(u.t)===dk(now)&&u.ok).length,'cravings beaten');
+  // level-up suggestion
+  const lc=$('#levelCard');lc.hidden=false;const P=c.P;
+  if(P.lvl==null){lc.innerHTML=`<h2>Assess your vaping habits</h2><p class="note">9 quick questions about how, where and when you vape, so the app can choose the right technique for you. The app then sets your starting gap and stretches it automatically as you keep it.</p><button class="mini pri" id="qz">Assess my habits</button>`;$('#qz').onclick=quiz}
+  else{const nx=LAD[Math.min(P.lvl+1,P.cap)];
+    lc.innerHTML=`<h2>Level ${P.lvl-P.start+1} · ${fmtD(P.gapH*H)} between sessions</h2>${P.top?`<p class="note">You've reached your goal level. Hold it.</p>`:`<div class="hbar"><i style="width:${P.good/P.need*100}%"></i></div><p class="note" style="margin:0">${P.good}/${P.need} on-time sessions to unlock <b>${fmtD(nx*6e4)}</b>. ${P.bad?'One more early session drops you back a level.':'Two early sessions in a row drop you back one level.'}</p>`}`}
+  const lk=$('#lastCard');const SSn=sessions(c.L),x=SSn[SSn.length-1];if(x){lk.hidden=false;const multi=x.n>1||x.end-x.start>6e4,tr=[...new Set(x.logs.flatMap(l=>trigs(l.trig)))].join(', ');
+    lk.innerHTML=`<h2>Last session</h2><div class="row" style="padding:0"><span class="t">${hm(x.start)}${multi&&x.end-x.start>=6e4?`<small class="to">to ${hm(x.end)}</small>`:''}</span><span class="d">${x.puffs} puff${x.puffs==1?'':'s'}${multi?(x.end-x.start>=6e4?` · on and off for ${fmtD(x.end-x.start)}`:' · quick taps'):''}${tr?' · '+esc(tr):''}</span><span class="ed"><button id="lkE" aria-label="Edit last session">${PEN}</button><button id="lkX" class="danger" aria-label="Delete last session">${BIN}</button></span></div>`;
+    $('#lkE').onclick=()=>multi?editSess(x):openLog({edit:x.logs[0]});$('#lkX').onclick=()=>multi?delSess(x):delLog(x.logs[0])}else lk.hidden=true;
+  renderHist(c);renderStats(c);renderRew(c);
+}
+const st=(n,l)=>`<div class="stat"><span class="num">${n}</span><small>${l}</small></div>`;
+
+function renderHist(c){
+  const SS=sessions(c.L).reverse();if(!SS.length){$('#hist').innerHTML='<p class="note">Nothing yet. Your sessions will show here, and you can tap any of them to fix it.</p>';return}
+  let h='',cur='';SS.forEach((x,i)=>{const f=x.logs[0],k=new Date(x.start).toLocaleDateString([],{weekday:'long',day:'numeric',month:'short'});if(k!==cur){h+=`<div class="day">${k}</div>`;cur=k}
+    const tr=[...new Set(x.logs.flatMap(l=>trigs(l.trig)))].join(', '),multi=x.n>1||x.end-x.start>6e4;
+    h+=`<div class="row"><span class="t">${hm(x.start)}${multi&&x.end-x.start>=6e4?`<small class="to">to ${hm(x.end)}</small>`:''}</span><span class="d">${x.puffs} puff${x.puffs==1?'':'s'}${multi?(x.end-x.start>=6e4?` · on and off for ${fmtD(x.end-x.start)}`:' · quick taps'):''}${tr?' · '+esc(tr):''}${x.logs.some(l=>l.back)?' · added later':''}${f._gap!=null?`<br><span class="tag ${f._early?'early':'good'}">${f._early?'early':'waited '+fmtD(f._gap*H)}</span>`:''}</span><span class="ed"><button data-e="${i}" aria-label="Edit session">${PEN}</button><button data-x="${i}" aria-label="Delete session" class="danger">${BIN}</button></span></div>`});
+  $('#hist').innerHTML=h;
+  $('#hist').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=SS[+b.dataset.e];(x.n>1||x.end-x.start>6e4)?editSess(x):openLog({edit:x.logs[0]})});
+  $('#hist').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=SS[+b.dataset.x];(x.n>1||x.end-x.start>6e4)?delSess(x):delLog(x.logs[0])})
+}
+async function delSess(x){if(!await ask('Delete this session?',`${hm(x.start)}–${hm(x.end)} · ${x.puffs} puffs. Its points go too. You can undo right after.`,'Delete'))return;
+  const ids=new Set(x.logs.map(l=>l.id)),gone=S.logs.filter(l=>ids.has(l.id));S.logs=S.logs.filter(l=>!ids.has(l.id));toast('Session deleted',()=>{S.logs.push(...gone);save()});save()}
+function editSess(x){let puffs=x.puffs;const sel=new Set(x.logs.flatMap(l=>trigs(l.trig)));
+  openSheet(`<h2>Edit session</h2><p class="note">${hm(x.start)} to ${hm(x.end)} · on and off for ${fmtD(x.end-x.start||6e4)}</p>
+  <div class="lbl">Total puffs</div><div class="stepper"><button id="e5">−5</button><button id="e1">−</button><span class="num" id="ep">${puffs}</span><button id="f1">+</button><button id="f5">+5</button></div>
+  <div class="lbl">What set it off?</div><div class="opts" id="et">${TRIG.map(t=>`<button class="opt" aria-pressed="${sel.has(t)}">${t}</button>`).join('')}</div>
+  <button class="save" id="es">Save changes</button><button class="ghost danger" id="ed">Delete this session</button><button class="ghost" id="cx">Cancel</button>`);
+  const setP=v=>{puffs=Math.max(1,Math.min(300,v));$('#ep').textContent=puffs};
+  $('#e5').onclick=()=>setP(puffs-5);$('#e1').onclick=()=>setP(puffs-1);$('#f1').onclick=()=>setP(puffs+1);$('#f5').onclick=()=>setP(puffs+5);
+  $('#et').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const t=b.textContent,on=!sel.has(t);on?sel.add(t):sel.delete(t);b.setAttribute('aria-pressed',on)});
+  $('#cx').onclick=closeSheet;$('#ed').onclick=()=>{closeSheet();delSess(x)};
+  $('#es').onclick=()=>{const ids=x.logs.map(l=>l.id),logs=ids.map(id=>S.logs.find(l=>l.id===id)).filter(Boolean),trig=TRIG.filter(t=>sel.has(t)).join(', '),n=logs.length;
+    if(puffs<n){const drop=new Set(logs.slice(1,n-puffs+1).map(l=>l.id));S.logs=S.logs.filter(l=>!drop.has(l.id))}
+    const keep=logs.filter(l=>S.logs.includes(l)),m=keep.length;keep.forEach((l,i)=>{l.puffs=Math.floor(puffs/m)+(i<puffs%m?1:0);l.trig=trig});
+    closeSheet();toast(`Saved · ${puffs} puffs${trig?' · '+trig:''}`);save();clearTimeout(tmr);flush()}}
+function renderStats(c){
+  const now=Date.now(),wk=t0=>c.L.filter(l=>l.t>=t0&&l.t<t0+7*864e5);
+  const a=wk(sod(now)-6*864e5),p=wk(sod(now)-13*864e5);
+  const avgGap=arr=>{const g=arr.filter(l=>l._gap!=null).map(l=>l._gap);return g.length?g.reduce((x,y)=>x+y,0)/g.length:0};
+  const ss=sessions(c.L).filter(x=>x.start>=sod(now)-6*864e5),tin=ss.reduce((x,y)=>x+(y.end-y.start),0),multi=ss.filter(x=>x.n>1).length;const ag=avgGap(a),pg=avgGap(p),ap=a.reduce((x,l)=>x+(+l.puffs||0),0),pp=p.reduce((x,l)=>x+(+l.puffs||0),0);
+  const dlt=(x,y,goodUp)=>y?`<small class="${(x>y)===goodUp?'up':'down'}"> ${x>y?'▲':'▼'} vs last week</small>`:'';
+  $('#wk').innerHTML=`<div class="stat"><span class="num">${a.filter(l=>!l._cont).length}</span><small>sessions</small>${dlt(a.filter(l=>!l._cont).length,p.filter(l=>!l._cont).length,false)}</div><div class="stat"><span class="num">${ap}</span><small>puffs</small>${dlt(ap,pp,false)}</div><div class="stat"><span class="num">${fmtD(ag*H)}</span><small>average gap</small>${dlt(ag,pg,true)}</div><div class="stat"><span class="num">${fmtD(c.maxGap*H)}</span><small>longest gap ever</small></div><div class="stat"><span class="num">${fmtD(tin)}</span><small>spent puffing on and off</small></div><div class="stat"><span class="num">${multi}</span><small>sessions made of single puffs</small></div>`;
+  const days=[...Array(14)].map((_,i)=>sod(now)-(13-i)*864e5),cn=days.map(d=>countDay(d+43200000)),mx=Math.max(...cn,1);
+  $('#bars').innerHTML=days.map((d,i)=>`<div><em>${cn[i]||''}</em><i class="${cn[i]>PL.limit?'over':''}" style="height:${cn[i]/mx*85}%"></i><b>${new Date(d).getDate()}</b></div>`).join('');
+  $('#barNote').textContent=`Coral bars are days over today's limit of ${PL.limit}.`;
+  // puffs per day
+  const pf=days.map(d=>S.logs.filter(l=>dk(l.t)===dk(d+43200000)).reduce((x,l)=>x+(+l.puffs||0),0)),pm=Math.max(...pf,1);
+  $('#pbars').innerHTML=days.map((d,i)=>`<div><em>${pf[i]||''}</em><i style="height:${pf[i]/pm*85}%;background:#7aa7ff"></i><b>${new Date(d).getDate()}</b></div>`).join('');
+  // gap trend: column chart
+  const gs=c.L.filter(l=>l._gap!=null).slice(-12),tgt=PL.gapH;
+  if(gs.length<2){$('#gapChart').innerHTML='<p class="note">Log a few sessions to see how long you wait between them.</p>';$('#gapNote').textContent=''}
+  else{const ok=gs.filter(l=>!l._early).length,avg=gs.reduce((x,l)=>x+l._gap,0)/gs.length,mxg=Math.max(tgt*1.25,...gs.map(l=>l._gap));
+    const W2=340,H2=200,L0=4,B=168,T=22,n=gs.length,bw=(W2-L0*2)/n,Y=v=>B-v/mxg*(B-T),short=v=>{const m=Math.round(v*60);return m>=60?(m/60).toFixed(m%60?1:0).replace('.0','')+'h':m+'m'};
+    const bars=gs.map((l,i)=>{const x=L0+i*bw+bw*.16,w=bw*.68,y=Y(l._gap),col=l._early?'var(--acc)':'var(--ok)';
+      return`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(2,B-y)}" rx="5" fill="${col}"/><text x="${x+w/2}" y="${y-5}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${short(l._gap)}</text><text x="${x+w/2}" y="${B+13}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${String(new Date(l.t).getHours()).padStart(2,'0')}h</text><text x="${x+w/2}" y="${B+25}" text-anchor="middle" font-size="8.5" fill="var(--muted)" opacity=".8">${new Date(l.t).toLocaleDateString([],{weekday:'short'})}</text>`}).join('');
+    $('#gapChart').innerHTML=`<div class="gsum"><div><span class="num">${fmtD(avg*H)}</span><small>average wait</small></div><div><span class="num">${fmtD(tgt*H)}</span><small>target (dashed line)</small></div><div><span class="num">${ok}/${n}</span><small>on target</small></div></div>
+      <svg viewBox="0 0 ${W2} ${H2}" style="width:100%;height:auto;display:block;overflow:visible">${bars}<line x1="0" x2="${W2}" y1="${Y(tgt)}" y2="${Y(tgt)}" stroke="var(--ink)" stroke-opacity=".55" stroke-dasharray="4 4" stroke-width="1.5"/></svg>`;
+    $('#gapNote').innerHTML='<span class="dot" style="background:var(--ok)"></span> waited long enough &nbsp; <span class="dot" style="background:var(--acc)"></span> came early'}
+  // heat by hour (last 14 days, puffs)
+  const hb=Array(24).fill(0);S.logs.filter(l=>l.t>=sod(now)-13*864e5).forEach(l=>{const p=+l.puffs||0;if(l.t0&&l.t-l.t0>36e5){const k=Math.max(1,Math.round((l.t-l.t0)/9e5));for(let j=0;j<k;j++)hb[new Date(l.t0+j*(l.t-l.t0)/k).getHours()]+=p/k}else hb[new Date(l.t).getHours()]+=p});const hm2=Math.max(...hb,1);
+  const cells=[...Array(12)].map((_,i)=>hb[i*2]+hb[i*2+1]),cm=Math.max(...cells,1);
+  $('#heat').innerHTML=cells.map((v,i)=>`<div style="background:${v?`rgba(255,91,61,${.15+.85*v/cm})`:''}" title="${i*2}:00–${i*2+2}:00 · ${v} puffs">${i%3===0?`<span>${String(i*2).padStart(2,'0')}h</span>`:''}</div>`).join('');
+  const bi=cells.indexOf(Math.max(...cells));$('#heatNote').textContent=cells[bi]?`Your heaviest time is ${String(bi*2).padStart(2,'0')}:00–${String(bi*2+2).padStart(2,'0')}:00 (last 2 weeks). Plan something for that window.`:'Your vaping hours will show here.';
+  // cravings per week (last 6 weeks)
+  const wks=[...Array(6)].map((_,i)=>sod(now)-(5-i)*7*864e5-6*864e5),cw=wks.map(w=>{const u=S.urges.filter(x=>x.t>=w&&x.t<w+7*864e5);return[u.filter(x=>x.ok).length,u.filter(x=>!x.ok).length]}),cmx=Math.max(1,...cw.map(x=>x[0]+x[1]));
+  $('#cbars').innerHTML=cw.map(([ok,no],i)=>`<div><em>${ok+no||''}</em><div class="stk" style="height:${(ok+no)/cmx*85}%"><i style="flex:${ok};background:var(--ok)"></i><i style="flex:${no};background:var(--acc)"></i></div><b>${i===5?'this wk':new Date(wks[i]).getDate()+'/'+(new Date(wks[i]).getMonth()+1)}</b></div>`).join('');
+  const tc={};c.L.forEach(l=>trigs(l.trig).forEach(t=>tc[t]=(tc[t]||0)+1));const te=Object.entries(tc).sort((a,b)=>b[1]-a[1]),tm=te[0]?te[0][1]:1;
+  $('#trig').innerHTML=te.length?te.map(([k,v])=>`<div style="display:flex;justify-content:space-between"><span>${esc(k)}</span><b>${v}</b></div><div class="hbar"><i style="width:${v/tm*100}%"></i></div>`).join(''):'<p class="note">Pick a trigger when you log to see your patterns here.</p>'
+}
+const IC={pen:'M4 20h4L19 9l-4-4L4 16z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',sun:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v3M12 20v3M4 4l2 2M18 18l2 2M1 12h3M20 12h3M4 20l2-2M18 6l2-2',
+moon:'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',hour:'M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9',
+wave:'M2 15c3-4 6-4 9 0s6 4 9 0M2 9c3-4 6-4 9 0s6 4 9 0',star:'M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z',check:'M4 12l5 5L20 6',
+trophy:'M8 4h8v6a4 4 0 0 1-8 0zM8 6H4a4 4 0 0 0 4 4M16 6h4a4 4 0 0 1-4 4M12 14v4M8 21h8',heart:'M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z',
+shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',up:'M12 20V5M5 12l7-7 7 7',lungs:'M12 4v8M12 12c-2 0-3-2-5-2-3 0-4 4-4 7 0 2 1 3 3 3 4 0 6-3 6-8zM12 12c2 0 3-2 5-2 3 0 4 4 4 7 0 2-1 3-3 3-4 0-6-3-6-8z'};
+const BASE_ACH=[
+ {id:'first',t:'First step',d:'Log your first session honestly',v:c=>c.L.length,g:1,col:'#ff5b3d',ic:'pen'},
+ {id:'surf',t:'Craving surfer',d:'Ride out a craving with the timer',v:c=>c.surfed,g:1,col:'#4fc3f7',ic:'wave'},
+ {id:'surf2',t:'Big wave',d:'Beat 10 cravings',v:c=>c.surfed,g:10,col:'#0288d1',ic:'wave'},
+ {id:'honest',t:'Honest',d:'Add 3 sessions you forgot',v:c=>c.back,g:3,col:'#f06292',ic:'heart'}];
+const fm=m=>fmtD(m*6e4);
+function buildACH(c){
+  const p=S.prof;if(!p)return BASE_ACH.concat([{id:'week',t:'Locked in',d:'7 days in a row within your limit',v:c=>c.bestRun,g:7,col:'#9ccc65',ic:'cal'}]);
+  const P=c.P,st=LAD[p.start],goal=GOALCAP[p.goal]||240,cap=lvlOf(goal),now=Date.now();
+  const L=c.L.filter(l=>l.t>=p.t);const hr=t=>{const d=new Date(t);return d.getHours()+d.getMinutes()/60};
+  const days=[];for(let d=sod(p.t)+864e5;d<sod(now);d+=864e5)days.push(d);
+  const on=d=>L.filter(l=>l.t>=d&&l.t<d+864e5);
+  const cnt=f=>days.filter(d=>f(on(d),d)).length;
+  const A=[...BASE_ACH];
+  // gap levels on their own ladder
+  const l1=Math.min(p.start+1,cap),l3=Math.min(p.start+3,cap);
+  A.push({id:'lv'+l1,t:'Next step',d:`Reach ${fm(LAD[l1])} between sessions`,v:()=>P.lvl>=l1?1:0,g:1,col:'#ff8a65',ic:'up'});
+  if(l3>l1)A.push({id:'lv'+l3,t:'Climber',d:`Reach ${fm(LAD[l3])} between sessions`,v:()=>Math.max(0,P.lvl-p.start),g:l3-p.start,col:'#ff7043',ic:'up'});
+  A.push({id:'goal'+cap,t:'Goal reached',d:`Hold your goal gap of ${fm(goal)}`,v:()=>Math.max(0,P.lvl-p.start),g:Math.max(1,cap-p.start),col:'#ffb300',ic:'trophy'});
+  // clean time relative to where they started
+  A.push({id:'x2_'+st,t:'Double up',d:`${fm(st*2)} clean in one go`,v:c=>c.maxGap,g:st*2/60,col:'#3fd6a7',ic:'clock',u:1});
+  A.push({id:'x4_'+st,t:'Four times longer',d:`${fm(st*4)} clean in one go`,v:c=>c.maxGap,g:st*4/60,col:'#26a69a',ic:'hour',u:1});
+  if(goal>st*4)A.push({id:'gm'+goal,t:'Goal length',d:`${fm(goal)} clean in one go`,v:c=>c.maxGap,g:goal/60,col:'#7aa7ff',ic:'moon',u:1});
+  A.push({id:'pat',t:'Patient',d:`Wait for your window 10 times`,v:c=>c.onTime,g:10,col:'#1fb58a',ic:'shield'});
+  // routine-based
+  if(['Within 5 minutes','Within 30 minutes'].includes(p.first))
+    A.push({id:'morn',t:'Morning win',d:'3 days with your first vape 1h+ after waking',v:()=>cnt(ls=>!ls.length||hr(Math.min(...ls.map(l=>l.t)))>=p.wake+1),g:3,col:'#ffc23d',ic:'sun'});
+  if(p.work&&p.work!=="I don't work"&&p.ws!=null&&p.ws<p.we)
+    A.push({id:'work',t:'Work-free',d:`3 days with no vape during work (${p.ws}:00–${p.we}:00)`,v:()=>cnt(ls=>!ls.some(l=>{const h=hr(l.t);return h>=p.ws&&h<p.we})),g:3,col:'#9575cd',ic:'shield'});
+  if((p.where||[]).includes('In bed'))
+    A.push({id:'bed',t:'Bed is for sleep',d:'3 days with no vape in the hour before bed',v:()=>cnt(ls=>!ls.some(l=>((hr(l.t)-(p.sleep-1))+24)%24<1)),g:3,col:'#5c6bc0',ic:'moon'});
+  const tc={};c.L.forEach(l=>trigs(l.trig).forEach(t=>tc[t]=(tc[t]||0)+1));(p.trig||[]).forEach(t=>tc[t]=(tc[t]||0)+.5);
+  const top=Object.entries(tc).sort((a,b)=>b[1]-a[1])[0];
+  if(top)A.push({id:'tr_'+top[0],t:`Beat “${top[0]}”`,d:`3 days with no session set off by ${top[0].toLowerCase()}`,v:()=>cnt(ls=>!ls.some(l=>trigs(l.trig).includes(top[0]))),g:3,col:'#ec407a',ic:'check'});
+  const usual=S.set.puffs||5;
+  if(usual>2)A.push({id:'light'+usual,t:'Lighter sessions',d:`5 sessions with fewer than ${usual} puffs`,v:()=>L.filter(l=>+l.puffs<usual).length,g:5,col:'#4db6ac',ic:'lungs'});
+  const awake=(((p.sleep-p.wake)+24)%24)||16,baseN=Math.max(1,Math.round(awake*60/(FREQ[p.freq]||180))),half=Math.max(1,Math.floor(baseN/2));
+  if(baseN>1)A.push({id:'half'+baseN,t:'Half as much',d:`3 days with ${half} sessions or fewer (you used to do ~${baseN})`,v:()=>cnt(ls=>ls.length<=half),g:3,col:'#9ccc65',ic:'cal'});
+  A.push({id:'week',t:'Locked in',d:'7 days in a row within your daily limit',v:c=>c.bestRun,g:7,col:'#8bc34a',ic:'star'});
+  // ---- always something new: each family reveals its next step when you finish the one before ----
+  const chain=(val,ths,mk,skip=0)=>{for(let i=skip;i<ths.length;i++){if(i===0||val>=ths[i-1]){const b=mk(ths[i],i);A.push({...b,v:b.v||(()=>val),g:ths[i]})}}};
+  const sc=d=>countDay(d+432e5),pl=n=>n+(n==1?'':'s');
+  chain(c.surfed,[10,25,50,100,200],(g,i)=>({id:'surf'+g,t:['','Wave rider','Storm breaker','Calm master','Unshakable'][i],d:`Beat ${g} cravings`,col:'#29b6f6',ic:'wave'}),1);
+  chain(c.onTime,[10,25,50,100,200],(g,i)=>({id:'pat'+g,t:['','Patience pays','Steady hand','Clock master','Unhurried'][i],d:`Wait for your window ${g} times`,col:'#26a69a',ic:'shield'}),1);
+  chain(c.back,[3,10,25,50],(g,i)=>({id:'hon'+g,t:['','Truth teller','Always honest','Open book'][i],d:`Add ${g} sessions you forgot`,col:'#ec407a',ic:'heart'}),1);
+  chain(c.bestRun,[7,14,30,60,100],(g,i)=>({id:'run'+g,t:['','Fortnight strong','Month strong','Two months','Hundred days'][i],d:`${g} days in a row within your daily limit`,col:'#8bc34a',ic:'star'}),1);
+  if(usual>2)chain(L.filter(l=>+l.puffs<usual).length,[5,15,40,100],(g,i)=>({id:'lt'+g,t:['','Light touch','Feather weight','Barely there'][i],d:`${g} sessions with fewer than ${usual} puffs`,col:'#4db6ac',ic:'lungs'}),1);
+  const ks=[4,6,8,12,16,24].filter(k=>st*k/60<=72);
+  chain(c.maxGap,ks.map(k=>st*k/60),(g,i)=>({id:'x'+ks[i]+'_'+st,t:`${ks[i]}× longer`,d:`${fm(st*ks[i])} clean in one go`,col:'#26a69a',ic:'hour',u:1,v:c=>c.maxGap}),1);
+  chain(cnt(ls=>!ls.length),[1,3,7,14,30,60],(g,i)=>({id:'z'+g,t:['Zero day','Three clear days','Clear week','Two clear weeks','Clear month','Two clear months'][i],d:`${g} ${pl('day')==='days'&&g==1?'day':'days'} with no vape at all`,col:'#7aa7ff',ic:'sun'}));
+  let cb=0,wk=0;for(let i=1;i<days.length;i++){const a=sc(days[i-1]),b=sc(days[i]);if(a>P.limit&&b<=P.limit)cb++;if(new Date(days[i-1]).getDay()===6&&a<=P.limit&&b<=P.limit)wk++}
+  chain(cb,[1,5,15],(g,i)=>({id:'cb'+g,t:['Bounce back','Resilient','Unbreakable'][i],d:g==1?'Go over your limit, then come straight back within it':`Bounce back within your limit ${g} times after a rough day`,col:'#ff8a65',ic:'up'}));
+  chain(wk,[1,3,6],(g,i)=>({id:'we'+g,t:['Calm weekend','Weekend regular','Weekend master'][i],d:`${g} ${g==1?'weekend':'weekends'} with both days within your limit`,col:'#9575cd',ic:'moon'}));
+  chain(cnt(ls=>ls.length),[7,14,30,60],(g,i)=>({id:'sh'+g,t:['Showing up','Two weeks honest','Habit formed','Locked habit'][i],d:`Log on ${g} different days`,col:'#f06292',ic:'pen'}));
+  Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(1,3).forEach(([k])=>A.push({id:'tr_'+k,t:`Beat “${k}”`,d:`3 days with no session set off by ${k.toLowerCase()}`,v:()=>cnt(ls=>!ls.some(l=>trigs(l.trig).includes(k))),g:3,col:'#ec407a',ic:'check'}));
+  return A}
+const medal=(a,v,big)=>{const on=v>=a.g,pr=Math.min(1,v/a.g),r=29,C=2*Math.PI*r;
+  return`<svg viewBox="0 0 72 72" class="${big?'bigm':''}"><circle cx="36" cy="36" r="${r}" fill="none" stroke="var(--line)" stroke-width="6"/>
+  <circle cx="36" cy="36" r="${r}" fill="none" stroke="${a.col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pr)}" transform="rotate(-90 36 36)"/>
+  <circle cx="36" cy="36" r="22" fill="${on?a.col:'var(--bg)'}"/>${on?'<circle cx="30" cy="28" r="9" fill="#fff" opacity=".18"/>':''}
+  <g transform="translate(24 24)" fill="none" stroke="${on?'#fff':'var(--muted)'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[a.ic]}"/></g></svg>`};
+let showAllLocked=false,showReached=false;
+function renderRew(c){
+  const n=TIERS[c.ti+1],cur=TIERS[c.ti][1];
+  if(n){const need=Math.max(0,n[1]-c.pts),ok=c.gate[c.ti+1],gt=GATE_TXT[c.ti+1]+(S.prof?'':' (assess your habits first)');let fr=Math.min(1,(c.pts-cur)/(n[1]-cur));if(!ok)fr=Math.min(fr,.96);
+    $('#tierBar').style.width=(fr*100)+'%';
+    $('#tierNote').textContent=!ok?(need>0?`${need.toLocaleString()} points to ${n[0]}, and also: ${gt}`:`You have the points for ${n[0]}. To rise: ${gt}`):`${need.toLocaleString()} points to ${n[0]}`}
+  else{$('#tierBar').style.width='100%';$('#tierNote').textContent="Top tier. You're free."}
+  $('#ladder').innerHTML=TIERS.map((t,i)=>`<div class="rung ${i<=c.ti?'on':''} ${i==c.ti?'cur':''}"><span>${t[0]}</span><small>${t[1].toLocaleString()} pts</small></div>`).join('');
+  const cc={P:c.P,L:c.L,maxGap:c.maxGap,onTime:c.onTime,surfed:c.surfed,back:c.back,oneADay:c.oneADay,bestRun:c.bestRun};
+  const prog=a=>Math.min(1,a.v(cc)/a.g),done=c.ACH.filter(a=>a.v(cc)>=a.g),todo=c.ACH.filter(a=>a.v(cc)<a.g).sort((x,y)=>prog(y)-prog(x));
+  $('#achHead').textContent=`${done.length} reached · ${todo.length} to go${S.prof?'':' (assess your habits to unlock yours)'} · +${PT.badge} each. New ones appear as you finish the ones before.`;
+  const nextA=todo[0];
+  $('#achNext').innerHTML=nextA?`<div class="nextb" data-b="${nextA.id}" role="button">${medal(nextA,nextA.v(cc))}<div><small>Closest badge</small><b>${nextA.t}</b><span>${nextA.d}</span><span class="pr">${nextA.u?fmtD(Math.min(nextA.v(cc),nextA.g)*H)+' / '+fmtD(nextA.g*H):Math.floor(nextA.v(cc))+' / '+nextA.g}</span></div></div>`:'';
+  const rest=todo.slice(1),shown=showAllLocked?rest:rest.slice(0,6);
+  $('#ach').innerHTML=shown.map(a=>{const v=a.v(cc);return`<div class="badge" data-b="${a.id}" role="button">${medal(a,v)}<b>${a.t}</b><small>${a.d}</small><span class="pr">${a.u?fmtD(Math.min(v,a.g)*H)+' / '+fmtD(a.g*H):Math.floor(Math.min(v,a.g))+' / '+a.g}</span></div>`}).join('');
+  const mb=$('#achMore');mb.hidden=rest.length<=6;mb.textContent=showAllLocked?'Show fewer':`Show ${rest.length-6} more to go`;mb.onclick=()=>{showAllLocked=!showAllLocked;renderRew(c)};
+  const rb=$('#reachedBar'),rg=$('#reached');rb.hidden=!done.length;rg.hidden=!done.length||!showReached;
+  rb.innerHTML=`<span>Reached · ${done.length}</span><span>${showReached?'Hide ▲':'Show ▼'}</span>`;rb.onclick=()=>{showReached=!showReached;renderRew(c)};
+  rg.innerHTML=done.map(a=>`<div class="badge on" data-b="${a.id}" role="button">${medal(a,a.g)}<b>${a.t}</b></div>`).join('');
+  const info=a=>{const v=a.v(cc),on=v>=a.g,pr=a.u?fmtD(Math.min(v,a.g)*H)+' / '+fmtD(a.g*H):Math.floor(Math.min(v,a.g))+' / '+a.g;
+    openSheet(`<div style="text-align:center;display:grid;justify-items:center;gap:8px"><div style="width:110px">${medal(a,v,1)}</div><h2 style="margin:0">${a.t}</h2>
+    <p style="margin:0">${a.d}</p><span class="pr">${on?'Reached ✓':pr}</span><p class="note" style="margin:0">${on?`You earned this badge and its +${PT.badge} points. Your next badges are in the list above.`:`Finish it to earn +${PT.badge} points. Harder badges in the same family appear once this one is done.`}</p></div>
+    <button class="save" id="bOk">Got it</button>`);$('#bOk').onclick=closeSheet};
+  document.querySelectorAll('#v-rew [data-b]').forEach(el=>el.onclick=()=>{const a=c.ACH.find(x=>x.id===el.dataset.b);if(a)info(a)});
+  if(!S.seen||S.seenV!==2){S.seen=[...new Set([...(S.seen||[]),...c.unl])];S.seenV=2;try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}}
+  const fresh=c.unl.filter(id=>!S.seen.includes(id));if(fresh.length&&!$('#cel').classList.contains('on'))celebrate(c.ACH.find(a=>a.id===fresh[0]),cc)
+}
+
+function celebrate(a,cc){$('#celM').innerHTML=medal(a,a.g,1);$('#celT').textContent=a.t;$('#celD').textContent=a.d;
+  const cols=['#ff5b3d','#3fd6a7','#ffc23d','#7aa7ff','#f06292'];$('#conf').innerHTML=[...Array(40)].map((_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${Math.random()*.6}s;animation-duration:${1.6+Math.random()*1.4}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('');
+  $('#cel').classList.add('on');$('#celOk').onclick=()=>{$('#cel').classList.remove('on');S.seen=[...new Set([...(S.seen||[]),a.id])];save()}}
+
+/* ---------- sheet ---------- */
+const sheet=$('#sheet'),scrim=$('#scrim');
+function openSheet(html){clearTimeout(clr);clearInterval(bt);$('#sheetBody').innerHTML=html;sheet.classList.add('open');void sheet.offsetHeight;sheet.classList.add('on');scrim.classList.add('on')}
+let clr=0;function closeSheet(){sheet.classList.remove('on');scrim.classList.remove('on');clearInterval(bt);clearTimeout(clr);clr=setTimeout(()=>{if(!sheet.classList.contains('on')){sheet.classList.remove('open');$('#sheetBody').innerHTML=''}},300)}
+scrim.onclick=closeSheet;
+function openLog({edit,back}={}){
+  const last=sorted().slice(-1)[0];let puffs=edit?edit.puffs:(last?last.puffs:(S.set.puffs||3)),sel=new Set(trigs(edit&&edit.trig)),trig='',off=back?30:0,custom=edit?edit.t:null;
+  const tOpts=[[0,'Now'],[15,'15m ago'],[30,'30m ago'],[60,'1h ago'],[120,'2h ago'],[-1,'Pick time']];
+  openSheet(`<h2>${edit?'Edit session':back?'Add a forgotten session':'Log this session'}</h2>${back&&!edit?'<button class="qb" id="goCU" style="width:100%;margin-bottom:6px"><b>Vaped on and off for a while?</b><small>Log it all at once: how long + about how many puffs</small></button>':''}
+  <div class="lbl">How many puffs?</div><div class="stepper"><button id="pm" aria-label="Fewer">−</button><span class="num" id="pv">${puffs}</span><button id="pp" aria-label="More">+</button></div>
+  <div class="lbl">What set it off? <small>(pick all that apply)</small></div><div class="opts" id="to">${TRIG.map(t=>`<button class="opt" aria-pressed="${sel.has(t)}">${t}</button>`).join('')}</div>
+  <div class="lbl">When?</div>${edit?'':`<div class="opts" id="wo">${tOpts.map(([m,l])=>`<button class="opt" data-m="${m}" aria-pressed="${m===off}">${l}</button>`).join('')}</div>`}
+  <input type="datetime-local" id="dt" ${edit?'':'hidden'} style="margin-top:8px">
+  <button class="save" id="sv">${edit?'Save changes':'Log it · +'+(back?30:20)+' for honesty'}</button>
+  ${edit?'<button class="ghost danger" id="del">Delete this session</button>':''}<button class="ghost" id="cx">Cancel</button>`);
+  const dt=$('#dt'),toLocal=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+  dt.value=toLocal(custom||Date.now());
+  $('#pm').onclick=()=>{puffs=Math.max(1,puffs-1);$('#pv').textContent=puffs};$('#pp').onclick=()=>{puffs=Math.min(99,puffs+1);$('#pv').textContent=puffs};
+  $('#to').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const t=b.textContent,on=!sel.has(t);on?sel.add(t):sel.delete(t);b.setAttribute('aria-pressed',on)});
+  if(!edit)$('#wo').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{$('#wo').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');off=+b.dataset.m;dt.hidden=off!==-1;$('#sv').textContent='Log it · +'+(off?30:20)+' for honesty'});
+  $('#cx').onclick=closeSheet;if($('#goCU'))$('#goCU').onclick=catchUp;
+  if(edit){$('#del').onclick=async()=>{const tgt=S.logs.find(l=>l.id===edit.id)||edit;closeSheet();await delLog(tgt)}}
+  $('#sv').onclick=e=>{trig=TRIG.filter(t=>sel.has(t)).join(', ');
+    let t=off===-1||edit?+new Date(dt.value):Date.now()-off*6e4;if(!t||t>Date.now()+6e4)t=edit?edit.t:Date.now();
+    if(edit){const tg=S.logs.find(l=>l.id===edit.id);if(!tg){closeSheet();toast('That session changed on another device. Try again.');return}Object.assign(tg,{puffs,trig,t});closeSheet();toast(trig?'Saved · '+trig:'Changes saved');save();clearTimeout(tmr);flush();return}
+    const c0=calc(),early=c0.last&&t<c0.next&&!off;
+    const l={id:Math.random().toString(36).slice(2,10),t,puffs,trig,back:!!off};S.logs.push(l);closeSheet();burst();
+    const gainH=c0.last?Math.min(Math.floor((t-c0.last.t)/H),16):0;
+    pop(e,'+'+((off?30:20)+(early?0:(c0.last?50:0))));
+    toast(early?`Logged honestly. That was ${fmtD(c0.next-t)} early. Streak resets, points stay.`:c0.last?`Logged. You waited ${fmtD(t-c0.last.t)}. +${gainH*10} clean-hour points`:'First log done. The clock starts now.',()=>{S.logs=S.logs.filter(x=>x!==l);save()});save()}
+}
+
+/* ---------- questionnaire ---------- */
+const QS=[
+ {k:'freq',q:'How often do you vape right now?',o:Object.keys(FREQ)},
+ {k:'puffs',q:'How many puffs in one session?',o:['1–3','4–6','7–10','More than 10']},
+ {k:'first',q:'After you wake up, when is your first vape?',o:['Within 5 minutes','Within 30 minutes','Within an hour','Later in the day']},
+ {k:'where',q:'Where do you vape the most?',multi:1,o:['At home','At work','Car or commute','Cafés & outside','With friends','In bed']},
+ {k:'work',q:'Can you vape at work?',o:['Yes, freely','Only on breaks','No',"I don't work"]},
+ {k:'hours',q:'Your usual day',hours:1},
+ {k:'trig',q:'What makes you reach for it?',multi:1,o:TRIG},
+ {k:'goal',q:"What's your goal?",o:Object.keys(GOALCAP)},
+ {k:'pace',q:'How fast do you want to go?',o:Object.keys(PACE),sub:{'Gentle':'Gap grows after 6 on-time sessions','Steady':'After 4 on-time sessions','Fast':'After 3 on-time sessions'}}];
+function quiz(){
+  const A=Object.assign({wake:9,sleep:1,ws:14,we:22},S.prof||{});let i=0;
+  const hsel=(id,v)=>`<select id="${id}">${[...Array(24)].map((_,h)=>`<option value="${h}" ${h==v?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}</select>`;
+  const draw=()=>{
+    if(i>=QS.length)return summary();
+    const Q=QS[i],v=A[Q.k];let body;
+    if(Q.hours)body=`<div class="setrow"><label for="hw">I wake up</label>${hsel('hw',A.wake)}</div><div class="setrow"><label for="hs">I go to sleep</label>${hsel('hs',A.sleep)}</div>${A.work==="I don't work"?'':`<div class="setrow"><label for="h1">Work starts</label>${hsel('h1',A.ws)}</div><div class="setrow"><label for="h2">Work ends</label>${hsel('h2',A.we)}</div>`}`;
+    else body=`<div class="qo">${Q.o.map(o=>`<button class="qb" aria-pressed="${Q.multi?(v||[]).includes(o):v===o}"><b>${o}</b>${Q.sub?`<small>${Q.sub[o]}</small>`:''}</button>`).join('')}</div>`;
+    openSheet(`<div class="hbar"><i style="width:${(i+1)/QS.length*100}%"></i></div><p class="note">Question ${i+1} of ${QS.length}${Q.multi?' · pick all that apply':''}</p><h2>${Q.q}</h2>${body}
+      <div class="two2">${i?'<button class="ghost" id="qb">Back</button>':'<button class="ghost" id="qx">Later</button>'}<button class="save" id="qn" style="margin-top:8px">${Q.multi||Q.hours?'Next':'Skip'}</button></div>`);
+    document.querySelectorAll('.qb').forEach(b=>b.onclick=()=>{const o=b.querySelector('b').textContent;
+      if(Q.multi){const arr=new Set(A[Q.k]||[]);arr.has(o)?arr.delete(o):arr.add(o);A[Q.k]=[...arr];b.setAttribute('aria-pressed',arr.has(o))}
+      else{A[Q.k]=o;i++;draw()}});
+    $('#qn').onclick=()=>{if(Q.hours){A.wake=+$('#hw').value;A.sleep=+$('#hs').value;if($('#h1')){A.ws=+$('#h1').value;A.we=+$('#h2').value}}i++;draw()};
+    if($('#qb'))$('#qb').onclick=()=>{i--;draw()};if($('#qx'))$('#qx').onclick=closeSheet};
+  const summary=()=>{
+    const startM=FREQ[A.freq]||180,start=Math.min(lvlOf(startM*1.15),lvlOf(GOALCAP[A.goal||'Just cut down']||240));
+    const tips=[];
+    if(A.first==='Within 5 minutes')tips.push('Your first vape comes right after waking. That is your strongest habit, so try to push it back after breakfast or after your stretch.');
+    if(A.work==='No')tips.push("You can't vape at work, so the app will tell you when a window falls in your work hours and show your real next chance.");
+    if((A.where||[]).includes('In bed'))tips.push('Vaping in bed keeps the habit tied to sleep. Keeping the vape out of the bedroom is an easy win.');
+    if((A.trig||[]).includes('Bored'))tips.push('Boredom is a trigger for you. Use “I’m craving” when it hits, a 3-minute timer is often enough.');
+    if(A.pace==='Fast'&&startM<=30)tips.push('Fast pace from a very frequent start is hard. If you keep dropping levels, switch to Steady in the settings.');
+    openSheet(`<h2>Your technique</h2><div class="grid2"><div class="stat"><span class="num">${fmtD(LAD[start]*6e4)}</span><small>starting gap</small></div><div class="stat"><span class="num">${fmtD((GOALCAP[A.goal]||240)*6e4)}</span><small>goal gap</small></div></div>
+      <p class="note">Every ${PACE[A.pace]||4} on-time sessions, the gap grows one step (for example 30m → 45m → 1h → 1h 30m…). Two early sessions in a row step it back one level, never below where you started.</p>
+      ${tips.map(t=>`<div class="banner" style="border-left-color:var(--ok)"><p>${t}</p></div>`).join('')}
+      <button class="save" id="qgo">Start my plan</button><button class="ghost" id="qbk">Change answers</button>`);
+    $('#qgo').onclick=()=>{S.prof={...A,start,t:Date.now()};S.set.wake=A.wake;
+      const dp={'1–3':2,'4–6':5,'7–10':8,'More than 10':12}[A.puffs];if(dp)S.set.puffs=dp;closeSheet();toast('Plan set. Your first gap: '+fmtD(LAD[start]*6e4));save()};
+    $('#qbk').onclick=()=>{i=0;draw()}};
+  draw()}
+function goSec(v){const sc=$('#scroller'),fit=document.documentElement.classList.contains('fit');
+  if(v==='now'){fit?sc.scrollTo({top:0,behavior:'smooth'}):scrollTo({top:0,behavior:'smooth'});return}
+  requestAnimationFrame(()=>{const el=$('#v-'+v);if(fit)sc.scrollTo({top:sc.scrollTop+el.getBoundingClientRect().top-sc.getBoundingClientRect().top-8,behavior:'smooth'});else el.scrollIntoView({behavior:'smooth',block:'start'})})}
+$('#tierChip').onclick=()=>document.querySelector('nav [data-v=rew]').click();
+function catchUp(){let dur=120,ago=0,puffs=20;const sel=new Set();
+  const durs=[[30,'30 min'],[60,'1 hour'],[120,'2 hours'],[180,'3 hours'],[240,'4 hours'],[360,'6 hours']],agos=[[0,'Just now'],[30,'30 min ago'],[60,'1 hour ago'],[120,'2 hours ago']];
+  openSheet(`<h2>On and off for a while</h2><p class="note">No need to be exact. A rough number is better than nothing.</p>
+  <div class="lbl">For how long?</div><div class="opts" id="cd">${durs.map(([m,l])=>`<button class="opt" data-m="${m}" aria-pressed="${m===dur}">${l}</button>`).join('')}</div>
+  <div class="lbl">When did it end?</div><div class="opts" id="ca">${agos.map(([m,l])=>`<button class="opt" data-m="${m}" aria-pressed="${m===ago}">${l}</button>`).join('')}</div>
+  <div class="lbl">About how many puffs in total?</div><div class="stepper"><button id="m5" aria-label="5 fewer">−5</button><button id="m1" aria-label="1 fewer">−</button><span class="num" id="cp">${puffs}</span><button id="p1" aria-label="1 more">+</button><button id="p5" aria-label="5 more">+5</button></div>
+  <div class="lbl">What set it off? <small>(optional)</small></div><div class="opts" id="ct">${TRIG.map(t=>`<button class="opt" aria-pressed="false">${t}</button>`).join('')}</div>
+  <p class="note" id="cSum" style="margin-top:12px"></p>
+  <button class="save" id="cSave">Log it · +30 for honesty</button><button class="ghost" id="cx">Cancel</button>`);
+  const sum=()=>{const end=Date.now()-ago*6e4;$('#cSum').textContent=`${puffs} puffs between ${hm(end-dur*6e4)} and ${hm(end)}, saved as one session.`};sum();
+  const pick=(id,setv)=>$(id).querySelectorAll('.opt').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');setv(+b.dataset.m);sum()});
+  pick('#cd',v=>dur=v);pick('#ca',v=>ago=v);
+  const setP=v=>{puffs=Math.max(1,Math.min(300,v));$('#cp').textContent=puffs;sum()};
+  $('#m5').onclick=()=>setP(puffs-5);$('#m1').onclick=()=>setP(puffs-1);$('#p1').onclick=()=>setP(puffs+1);$('#p5').onclick=()=>setP(puffs+5);
+  $('#ct').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const t=b.textContent,on=!sel.has(t);on?sel.add(t):sel.delete(t);b.setAttribute('aria-pressed',on)});
+  $('#cx').onclick=closeSheet;
+  $('#cSave').onclick=e=>{const end=Date.now()-ago*6e4,start=end-dur*6e4,n=Math.max(1,Math.min(puffs,Math.ceil(dur/10)+1)),trig=TRIG.filter(t=>sel.has(t)).join(', '),grp=Math.random().toString(36).slice(2,8),added=[];
+    const l={id:Math.random().toString(36).slice(2,10),t0:Math.round(start),t:Math.round(end),puffs,trig,back:true};S.logs.push(l);added.push(l);
+    closeSheet();burst();pop(e,'+30');toast(`Logged ${puffs} puffs over ${fmtD(dur*6e4)} as one session`,()=>{S.logs=S.logs.filter(x=>!added.includes(x));save()});save()}}
+/* hold to log */
+const hold=$('#hold');let ht=0;
+const start=e=>{e.preventDefault();hold.classList.add('holding');ht=setTimeout(()=>{hold.classList.remove('holding');openLog()},1500)};
+const stop=()=>{clearTimeout(ht);hold.classList.remove('holding')};
+hold.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(x=>hold.addEventListener(x,stop));
+hold.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLog()}});
+hold.addEventListener('contextmenu',e=>e.preventDefault());
+$('#forgot').onclick=()=>openLog({back:true});
+$('#puff').onclick=e=>{const L0=sorted(),prev=L0[L0.length-1],now=Date.now(),cont=prev&&now-prev.t<=SESS;
+  if(cont){const was={t0:prev.t0,t:prev.t,puffs:prev.puffs,quick:prev.quick};prev.t0=prev.t0||prev.t;prev.t=now;prev.puffs=(+prev.puffs||0)+1;prev.quick=true;burst();pop(e,'+5');
+    toast(`+1 puff · this session is now ${prev.puffs} puffs`,()=>{Object.assign(prev,was);if(was.t0==null)delete prev.t0;save()});save();return}
+  const l={id:Math.random().toString(36).slice(2,10),t:now,puffs:1,trig:'',back:false,quick:true};S.logs.push(l);burst();pop(e,'+20');
+  toast('1 puff logged · new session started',()=>{S.logs=S.logs.filter(x=>x!==l);save()});save()};
+/* craving */
+let bt=0;
+$('#crave').onclick=()=>calm();
+function calm(){
+  const ov=$('#calm');let left=180,mode='breathe',raf=0,tm=0,popped=0,hits=0,golds=0,combo=0,lastPop=0,P2=[],done=false,T=0,W=0,Hc=0,actx=null,sound=true;
+  ov.classList.add('on');$('#cmCount').textContent='';
+  const cvs=$('#cmCv'),g=cvs.getContext('2d');
+  const size=()=>{const r=cvs.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;Hc=r.height;cvs.width=W*d;cvs.height=Hc*d;g.setTransform(d,0,0,d,0,0)};
+  const setMode=m=>{mode=m;ov.dataset.mode=m;document.querySelectorAll('#cmTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));if(m==='game')requestAnimationFrame(size)};
+  document.querySelectorAll('#cmTabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));setMode('breathe');
+  const wb=x=>Hc,wt=x=>22+Math.sin(x/41-T*1.1)*6+Math.sin(x/19+T*.8)*3;
+  let st='ready',cy=0,vy=0,pipes=[],run=0,best=0,passed=0,crashAt=0,lastTs=0,flapT=0;
+  const gpts=()=>Math.min(passed,60);
+  const upd=()=>{$('#cmCount').textContent=passed||run?`${run} this run · best ${best} · +${gpts()}`:''};
+  const NOTES=[392,440,523.25,587.33,659.25,783.99,880,1046.5];
+  const tone=(f,vol,dur,type)=>{if(!sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t=actx.currentTime;
+    const o=actx.createOscillator(),gn=actx.createGain();o.type=type||'sine';o.frequency.value=f;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(vol,t+.02);gn.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(gn).connect(actx.destination);o.start(t);o.stop(t+dur+.05)}catch(e){}};
+  
+  const CX=()=>W*.28,R=17,PW=50,FL=S.fly||{n:0,best:0},LV=Math.min(.85,(FL.n*.6+FL.best*1.5)/60),lv=()=>LV,gap=()=>178-lv()*66,SPD=()=>2.3+lv()*1.9;
+  const reset=()=>{st='ready';cy=Hc*.45;vy=0;pipes=[];run=0;upd()};
+  const addPipe=x=>{const g2=gap(),top=wt(x)+40,bot=wb(x)-40-g2;pipes.push({x,y:top+Math.random()*Math.max(10,bot-top),g:g2,done:false})};
+  cvs.onpointerdown=e=>{e.preventDefault();if(st==='crash')return;if(st==='ready'){st='play';pipes=[];addPipe(W+40)}vy=-(5.5+lv()*.7);flapT=1;tone(NOTES[(run%5)+1],.05,.25)};
+  const crash=()=>{FL.n++;FL.best=Math.max(FL.best,run);S.fly=FL;st='crash';crashAt=performance.now();hits++;tone(130,.16,.6,'triangle');if(navigator.vibrate)navigator.vibrate(30)};
+  const vape=(x,y0,y1,down)=>{const h=y1-y0;if(h<=0)return;g.save();
+    const body=g.createLinearGradient(x,0,x+PW,0);body.addColorStop(0,'#111');body.addColorStop(.45,'#3a3a3a');body.addColorStop(1,'#151515');
+    g.fillStyle=body;g.beginPath();g.roundRect(x,y0,PW,h,10);g.fill();
+    g.fillStyle='#3fd6a7';g.fillRect(x+PW/2-7,down?y1-46:y0+40,14,3);
+    const my=down?y1-14:y0;g.fillStyle='#ff5b3d';g.beginPath();g.roundRect(x-4,my,PW+8,14,6);g.fill();
+    const ty=down?y1:y0-9;g.fillStyle='#e8e8e8';g.beginPath();g.roundRect(x+PW/2-9,ty,18,9,3);g.fill();
+    g.restore()};
+  const cloud=(x,y,a,sq)=>{g.save();g.translate(x,y);g.rotate(Math.max(-.4,Math.min(.6,vy*.06)));g.scale(1+sq*.08,1-sq*.08);
+    g.shadowColor='rgba(255,255,255,.6)';g.shadowBlur=14;g.fillStyle=`rgba(255,255,255,${a})`;
+    [[-10,4,12],[0,-4,14],[11,3,12],[2,7,11]].forEach(([dx,dy,r])=>{g.beginPath();g.arc(dx,dy,r,0,7);g.fill()});
+    g.shadowBlur=0;g.fillStyle='#2b5a52';g.beginPath();g.arc(-4,0,2,0,7);g.arc(6,0,2,0,7);g.fill();
+    g.strokeStyle='#2b5a52';g.lineWidth=1.6;g.beginPath();g.arc(1,4,3.5,.2,Math.PI-.2);g.stroke();g.restore()};
+  let last=0;const loop=ts=>{if(!ov.classList.contains('on'))return;
+    const prog=1-left/180;ov.style.setProperty('--clear',prog);
+    if(mode==='game'){const dt=Math.min(2.5,lastTs?(ts-lastTs)/16.67:1);lastTs=ts;T=ts/1000;if(!cy)reset();
+      g.clearRect(0,0,W,Hc);
+      const sx=W*.72,sy=Hc*.8-prog*Hc*.55,sr=22+prog*14,sg=g.createRadialGradient(sx,sy,2,sx,sy,sr*2.6);sg.addColorStop(0,`rgba(255,236,170,${.35+prog*.6})`);sg.addColorStop(1,'rgba(255,220,140,0)');
+      g.fillStyle=sg;g.beginPath();g.arc(sx,sy,sr*2.6,0,7);g.fill();g.fillStyle=`rgba(255,242,205,${.25+prog*.7})`;g.beginPath();g.arc(sx,sy,sr,0,7);g.fill();
+      const cx=CX();flapT=Math.max(0,flapT-.08*dt);
+      if(st==='play'){vy=Math.min(9,vy+(.3+lv()*.08)*dt);cy+=vy*dt;
+        pipes.forEach(p=>{p.x-=SPD()*dt;if(!p.done&&p.x+PW<cx-R){p.done=true;run++;passed++;best=Math.max(best,run);upd();tone(NOTES[Math.min(7,run%8)],.12,1.4);
+          if(run%5===0){const f=document.createElement('div');f.className='float';f.style.color='#ffd54f';f.style.fontSize='18px';f.textContent=run+' in a row ✨';const r=cvs.getBoundingClientRect();f.style.left=(r.left+cx-30)+'px';f.style.top=(r.top+cy-40)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1400)}}});
+        pipes=pipes.filter(p=>p.x>-PW-20);const lp=pipes[pipes.length-1];if(!lp||lp.x<W-(215-lv()*45))addPipe(W+20);
+        if(cy-R<wt(cx)||cy+R>wb(cx)||pipes.some(p=>cx+R-5>p.x&&cx-R+5<p.x+PW&&(cy-R+4<p.y||cy+R-4>p.y+p.g)))crash()}
+      else if(st==='ready'){cy=Hc*.45+Math.sin(T*2.4)*8}
+      else if(st==='crash'){vy=Math.min(9,vy+.4*dt);cy=Math.min(cy+vy*dt,wb(cx)-R);if(performance.now()-crashAt>900)reset()}
+      g.save();g.beginPath();g.moveTo(0,wt(0));for(let x=0;x<=W;x+=6)g.lineTo(x,wt(x));for(let x=W;x>=0;x-=6)g.lineTo(x,wb(x));g.closePath();g.clip();
+      pipes.forEach(p=>{vape(p.x,-20,p.y,true);vape(p.x,p.y+p.g,Hc+20,false)});
+      cloud(cx,cy,st==='crash'?.55:.97,flapT);g.restore();
+      for(const f of [wt]){g.beginPath();for(let x=0;x<=W;x+=6){const y=f(x);x?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=2.5;g.lineCap='round';g.stroke()}
+      if(st!=='play'){g.fillStyle='rgba(255,255,255,.92)';g.font='700 17px system-ui';g.textAlign='center';g.fillText(st==='crash'?'Oops, a vape. Again!':'Tap to fly',W/2,Hc*.72)}}
+    else lastTs=0;
+    raf=requestAnimationFrame(loop)};
+  const cro=new ResizeObserver(size);cro.observe(cvs);requestAnimationFrame(t=>{size();loop(t)});
+  let ph=-1;const br=$('#cmBr');br.style.transitionDuration='0s';br.style.transform='scale(.85)';$('#cmW').textContent='Breathe in';ov.classList.remove('inh');$('#cmT').textContent='3:00';
+  const tick=()=>{if(ph>=0&&left>0)left--;ph=(ph+1)%10;$('#cmT').textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+    const inh=ph<4;$('#cmW').textContent=inh?'Breathe in':'Breathe out';br.style.transform=`scale(${inh?1.15:.85})`;ov.classList.toggle('inh',inh);if(ph===4||ph===0)br.style.transitionDuration=(inh?4:6)+'s';
+    if(left<=0&&!done){done=true;$('#cmOk').textContent='I made it · +50';$('#cmMsg').style.visibility='visible';$('#cmMsg').textContent=`3 minutes done. The craving has passed its peak${passed?` and your cloud flew past ${passed} vapes`:''}.`}};
+  void br.offsetWidth;tm=setTimeout(()=>{br.style.transitionDuration='4s';tick();tm=setInterval(tick,1000)},500);
+  const close=()=>{try{actx&&actx.close()}catch(e){}actx=null;cro.disconnect();ov.classList.remove('on');clearInterval(tm);cancelAnimationFrame(raf);pipes=[]};
+  $('#cmOk').onclick=e=>{const gp=gpts();S.urges.push({t:Date.now(),ok:true,gp});close();pop(e,'+'+(50+gp));toast(gp?`Craving beaten · +50, plus +${gp} from the game`:'Craving beaten · +50');save()};
+  $('#cmNo').onclick=()=>{S.urges.push({t:Date.now(),ok:false});close();save();openLog()};
+  $('#cmX').onclick=()=>{close();if(S.fly)save()}}
+
+/* settings */
+$('#gear').onclick=()=>{const p=S.prof;
+  openSheet(`<h2>Your plan</h2>${p?`<p class="note">Goal: <b>${p.goal}</b> · pace: <b>${p.pace}</b> · now at ${fmtD(PL.gapH*H)} between sessions. The gap adjusts itself from your logs. If your habits changed (new job, new place, vaping more or less), reassess so the app picks the right technique for you now.</p>
+  <div class="lbl">Pace</div><div class="opts" id="pc">${Object.keys(PACE).map(k=>`<button class="opt" aria-pressed="${k===p.pace}">${k}</button>`).join('')}</div>`:'<p class="note">No plan yet. Take the setup so the app can fit the gap to you.</p>'}
+  <button class="save" id="rq">${p?'Reassess my vaping habits':'Start the 1-minute setup'}</button>
+  ${CF?'<div class="lbl">Other devices</div><div class="opts"><button class="opt" id="dl">Copy my private link</button></div><p class="note">Open that link on another phone or computer to see the same data. Keep it private: anyone with it can see your log.</p>':''}<div class="lbl">Backup</div><div class="opts"><button class="opt" id="cp">Copy my data</button><button class="opt" id="im">Paste a backup</button></div>
+  <textarea id="ta" rows="4" hidden placeholder="Paste backup here"></textarea>
+  <button class="ghost danger" id="rs">Reset everything</button><button class="ghost" id="cx">Close</button>`);
+  $('#rq').onclick=quiz;
+  if(p)$('#pc').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.prof={...S.prof,pace:b.textContent};closeSheet();toast('Pace: '+b.textContent);save()});
+  if($('#dl'))$('#dl').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+'/#k='+KEY);toast('Private link copied')}catch(e){toast(location.origin+'/#k='+KEY)}};
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Copied')}catch(e){toast('Copy blocked here')}};
+  $('#im').onclick=()=>{const ta=$('#ta');if(ta.hidden){ta.hidden=false;ta.focus();return}try{S=fix(JSON.parse(ta.value));closeSheet();toast('Backup restored');save()}catch(e){toast('That backup did not read')}};
+  $('#rs').onclick=async()=>{closeSheet();if(!await ask('Erase everything?','All sessions, cravings, check-ins and points will be deleted. This cannot be undone.','Erase'))return;const keep=S.set,gone={...(S.gone||{})};S.logs.forEach(l=>gone[l.id]=Date.now());S=fix({set:keep,gone,cut:Date.now()});known=new Set();toast('Fresh start');save()};
+  $('#cx').onclick=closeSheet};
+/* nav */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{closeSheet();document.querySelectorAll('nav button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));goSec(b.dataset.v);});
+/* toast + float */
+let tt=0;function toast(m,undo){$('#toastMsg').textContent=m;const ub=$('#toastBtn');ub.hidden=!undo;ub.onclick=()=>{undo();$('#toast').classList.remove('on')};$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:3000)}
+function pop(e,txt){const r=(e&&e.target&&e.target.getBoundingClientRect)?e.target.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0};const f=document.createElement('div');f.className='float';f.textContent=txt;f.style.left=(r.left+r.width/2-20)+'px';f.style.top=(r.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1500)}
+
+/* ---------- sky canvas ---------- */
+const cv=$('#sky'),cx=cv.getContext('2d');let haze=.7,P=[],W=0,Hh=0;const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;Hh=r.height;cv.width=W*d;cv.height=Hh*d;cx.setTransform(d,0,0,d,0,0)}
+const ro=new ResizeObserver(size);ro.observe(cv);
+function mk(b){const st=document.querySelector('.stage').getBoundingClientRect(),cr=cv.getBoundingClientRect(),bx=st.left-cr.left+st.width/2,by=st.top-cr.top+st.height/2;
+  return{x:b?bx:Math.random()*W,y:b?by:Math.random()*Hh,r:(b?14:18)+Math.random()*30,vx:(Math.random()-.5)*(b?2.4:.25),vy:b?-(1+Math.random()*1.6):(Math.random()-.5)*.15,a:b?.6:.18+Math.random()*.16,life:b?1:0}}
+function burst(){for(let i=0;i<40;i++)P.push(mk(true))}
+function frame(){cx.clearRect(0,0,W,Hh);const want=Math.round((4+haze*34)*Math.max(1,W*Hh/(400*480)));let amb=P.filter(p=>!p.life);
+  while(amb.length<want){const p=mk();P.push(p);amb.push(p)}if(amb.length>want){const rm=amb[0];P.splice(P.indexOf(rm),1)}
+  for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.life){p.life-=.008;p.r+=.5;p.vx*=.99}else{if(p.x<-60)p.x=W+60;if(p.x>W+60)p.x=-60;if(p.y<-60)p.y=Hh+60;if(p.y>Hh+60)p.y=-60}
+    const a=p.life?p.a*p.life:p.a*Math.min(1,haze+.25);const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}
+  P=P.filter(p=>!p.life||p.life>0);if(!red)requestAnimationFrame(frame)}
+size();frame();if(red)setInterval(frame,2000);
+
+const fitH=()=>{let h=(window.visualViewport&&visualViewport.height)||innerHeight;const sh=screen.height||0;if(sh&&matchMedia('(pointer:coarse)').matches&&h>sh-30)h=sh-104;document.documentElement.style.setProperty('--H',Math.round(h)+'px');document.documentElement.classList.add('fit')};fitH();addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);
+render();setInterval(render,30000);
+setTimeout(()=>{if(!S.prof&&!sheet.classList.contains("on"))quiz()},4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+}
+</script>
+</body>
+</html>
