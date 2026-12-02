@@ -90,7 +90,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .ladder{display:grid;gap:8px}
 .rung{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);opacity:.55}
 .rung.on{opacity:1}.rung.cur{outline:2px solid var(--ok)}
-nav{flex:none;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:max(10px,calc(env(safe-area-inset-bottom) - 8px));z-index:20}
+nav{flex:none;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:max(10px,calc(env(safe-area-inset-bottom) - 8px));z-index:20}
 nav button{height:64px;display:grid;place-items:center;font-size:12px;color:var(--muted);gap:0;padding-top:6px}
 nav button svg{width:24px;height:24px}
 nav button[aria-current=page]{color:var(--acc);font-weight:700}
@@ -165,6 +165,21 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .ed{display:flex;gap:6px;flex:none}
 .ed button{width:44px;height:44px;border-radius:12px;background:var(--bg);display:grid;place-items:center}
 .ed svg{width:18px;height:18px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:-2px 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.wd{display:grid;justify-items:center;gap:4px;padding:4px 0;border-radius:12px;color:var(--ink)}.wd small{font-size:11px;color:var(--muted);font-weight:600}.wd svg{width:36px;height:36px}
+.wd.tdy small{color:var(--acc);font-weight:800}.wd.tdy{background:var(--bg)}.wd.miss{color:var(--muted)}
+.whenBtn{margin-top:14px;font-size:15px;color:var(--muted);padding:8px 0;text-align:left}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.srow:first-of-type{border-top:0}
+.srow b{display:block;font-size:15px}.srow small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.sw{flex:none;width:52px;height:32px;border-radius:99px;background:var(--line);position:relative;transition:background .2s}.sw i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.sw[aria-checked=true]{background:var(--ok)}.sw[aria-checked=true] i{transform:translateX(20px)}
+.stepper.sm{display:inline-flex;gap:6px;align-items:center;margin:0}.stepper.sm button{width:38px;height:38px;border-radius:11px;font-size:18px}.stepper.sm .num{min-width:28px;text-align:center;font-size:18px}
+.crow{display:grid;grid-template-columns:48px 1fr 40px 40px;gap:6px;margin:6px 0}.crow input{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;min-width:0}
+.crow .cemo{text-align:center;padding:0;font-size:20px}.crow button{height:44px;border-radius:12px;background:var(--bg);font-weight:700}.crow button:disabled{opacity:.3}
+.crow.add{grid-template-columns:48px 1fr 84px;margin-top:12px}.crow .addb{background:var(--acc);color:#fff}
+.mday{background:var(--bg);border-radius:16px;padding:12px;margin:10px 0}.mtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.mtop .opts{margin:0}
+.mrow{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:15px}
+#v-set .card h2{margin-bottom:6px}
 .setrow{display:grid;grid-template-columns:1fr 120px;gap:10px;align-items:center;margin:10px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -203,6 +218,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
   <section class="view on" id="v-now">
     <div id="bannerSlot"></div>
     <div class="card">
+      <div class="week" id="week"></div>
       <h2>Today</h2>
       <div class="grid2" id="today"></div>
     </div>
@@ -226,6 +242,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
     <div class="card"><h2>What sets it off</h2><div id="trig"></div></div>
   </section>
 
+  <section class="view" id="v-set"><div id="setBody"></div></section>
   <section class="view" id="v-rew">
     <div class="card"><h2>Your sky</h2><div class="hbar"><i id="tierBar" style="width:0"></i></div><p class="note" id="tierNote"></p><div class="ladder" id="ladder"></div></div>
     <div class="card"><h2>Badges</h2><p class="note" id="achHead"></p><div id="achNext"></div><div class="ach" id="ach"></div><button class="ghost" id="achMore" hidden></button><button class="reachedBar" id="reachedBar" hidden></button><div class="ach small" id="reached" hidden></div></div>
@@ -240,6 +257,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
   <button data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</button>
   <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Stats</button>
   <button data-v="rew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/></svg>Rewards</button>
+  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
 </nav>
 
 <div class="scrim" id="scrim"></div>
@@ -257,7 +275,13 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 <script>
 {
 const H=3.6e6, $=s=>document.querySelector(s);
-const TRIG=['At work','Chilling','After tasks','Waking up','Before sleep','Bored','Stressed','Friends','Coffee','After food'];
+const CAT0=[['At work','💼'],['Chilling','🛋️'],['After tasks','✅'],['Waking up','🌅'],['Before sleep','🌙'],['Bored','😐'],['Stressed','😣'],['Friends','👥'],['Coffee','☕'],['After food','🍽️']];
+const TRIG=CAT0.map(c=>c[0]);let EMO={};
+function cats(){return (S.cats&&S.cats.length)?S.cats:CAT0.map(([n,e])=>({n,e}))}
+function syncCats(){const c=cats();TRIG.length=0;TRIG.push(...c.map(x=>x.n));EMO={};CAT0.forEach(([n,e])=>EMO[n]=e);c.forEach(x=>EMO[x.n]=x.e||'')}
+const chipsH=sel=>TRIG.map(t=>`<button class="opt" data-t="${esc(t)}" aria-pressed="${sel.has(t)}">${EMO[t]?EMO[t]+' ':''}${esc(t)}</button>`).join('');
+const selJ=sel=>[...TRIG.filter(t=>sel.has(t)),...[...sel].filter(t=>!TRIG.includes(t))].join(', ');
+const rid=()=>Math.random().toString(36).slice(2,10);
 const TIERS=[['Smoke',0],['Haze',1000],['Mist',3500],['Drizzle',8000],['Breeze',16000],['Clear sky',30000],['Open air',55000],['Free',100000]];
 const GATE_TXT=['','','3 days in a row within your limit','Move your gap up a step','14 days in a row within your limit','Reach your goal gap','30 days in a row within your limit, at your goal gap',''];
 const PT={log:20,back:30,hour:10,ontime:50,urge:50,check:20,day:100,badge:250};
@@ -322,8 +346,8 @@ let PL={gapH:4,limit:3,lvl:null};
 function plan(){
   const p=S.prof;if(!p)return{gapH:S.set.gap,limit:S.set.limit,lvl:null};
   const start=p.start,cap=lvlOf(GOALCAP[p.goal]||240),need=PACE[p.pace]||4,floor=Math.max(0,start-2);
-  let lvl=Math.min(start,cap),good=0,bad=0,peak=lvl;const L=sorted();markSess(L);
-  L.forEach((l,i)=>{l._tgt=null;if(!i||l.t<p.t||l._cont)return;const tgt=LAD[lvl];l._tgt=tgt;const gm=awakeMs(L[i-1].t,l.t0||l.t)/6e4;
+  let lvl=Math.min(start,cap),good=0,bad=0,peak=lvl,pv=null;const L=sorted();markSess(L);
+  L.forEach((l,i)=>{l._tgt=null;if(l.est)return;const pr=pv;pv=l;if(!pr||l.t<p.t||l._cont)return;const tgt=LAD[lvl];l._tgt=tgt;const gm=awakeMs(pr.t,l.t0||l.t)/6e4;
     if(gm>=tgt*.97){good++;bad=0;if(good>=need&&lvl<cap){lvl++;good=0}}
     else{bad++;good=0;if(bad>=2&&lvl>floor){lvl--;bad=0}}peak=Math.max(peak,lvl)});
   const awake=(((p.sleep-p.wake)+24)%24)||16,gm=LAD[lvl];
@@ -335,7 +359,7 @@ const workClash=t=>{const p=S.prof;if(!p||p.work!=='No'||p.ws==null)return null;
 /* ---------- derived ---------- */
 function calc(){
   PL=plan();const L=sorted(),g=PL.gapH,now=Date.now();let pts=0,onTime=0,maxGap=0,back=0;
-  markSess(L);L.forEach((l,i)=>{pts+=l._cont?5:(l.back?PT.back:PT.log);if(l.back&&!l._cont)back++;l._gap=null;l._early=false;if(i&&!l._cont){const gh=awakeMs(L[i-1].t,l.t0||l.t)/H;pts+=Math.min(Math.floor(gh),16)*PT.hour;const tg=l._tgt?l._tgt/60:g;if(gh>=tg*.97){pts+=PT.ontime;onTime++}maxGap=Math.max(maxGap,gh);l._early=gh<tg*.97;l._gap=gh}});
+  markSess(L);let pv=null;L.forEach((l,i)=>{pts+=l._cont?5:(l.est?10:(l.back?PT.back:PT.log));if(l.back&&!l.est&&!l._cont)back++;l._gap=null;l._early=false;if(l.est)return;const pr=pv;pv=l;if(pr&&!l._cont){const gh=awakeMs(pr.t,l.t0||l.t)/H;pts+=Math.min(Math.floor(gh),16)*PT.hour;const tg=l._tgt?l._tgt/60:g;if(gh>=tg*.97){pts+=PT.ontime;onTime++}maxGap=Math.max(maxGap,gh);l._early=gh<tg*.97;l._gap=gh}});
   const last=L[L.length-1];const since=last?awakeMs(last.t,now)/H:0;
   if(last){pts+=Math.min(Math.floor(since),16)*PT.hour;maxGap=Math.max(maxGap,since)}
   const surfed=S.urges.filter(u=>u.ok).length;pts+=surfed*PT.urge+S.checks.length*PT.check+S.urges.reduce((a,u)=>a+(u.ok&&u.gp||0),0);
@@ -389,7 +413,7 @@ async function flush(){if(!ref)return;if(saving){again=true;return}saving=true;
 
 /* ---------- render ---------- */
 function render(){
-  const c=calc(),now=Date.now();
+  syncCats();const c=calc(),now=Date.now();
   $('#tierChip').textContent=`${TIERS[c.ti][0]} · ${c.pts.toLocaleString()} pts`;
   const ring=$('#ring');let prog=0;
   if(!c.last){$('#cLab').textContent='Ready when you are';$('#cBig').textContent='—';$('#cSub').textContent='Log a session to start the clock'}
@@ -402,9 +426,16 @@ function render(){
   // banner
   const lastMark=Math.max(c.last?c.last.t:0,...S.checks,...S.urges.map(u=>u.t));
   const b=$('#bannerSlot');
-  if(c.last&&now-lastMark>3*H){b.innerHTML=`<div class="banner"><p><b>Quick check-in:</b> anything unlogged since ${hm(lastMark)}?</p><button class="mini pri" id="ckClean">All clean</button><button class="mini" id="ckAdd">Add one</button></div>`;
+  const md=missedDays();
+  if(md.length){b.innerHTML=`<div class="banner"><p><b>${md.length} day${md.length>1?'s':''} with nothing logged:</b> ${md.slice(-4).map(d=>dayLbl(d).split(',')[0]).join(', ')}${md.length>4?'…':''}</p><button class="mini pri" id="mdGo">Fill in</button></div>`;$('#mdGo').onclick=()=>fillDays(md)}
+  else if(c.last&&now-lastMark>3*H){b.innerHTML=`<div class="banner"><p><b>Quick check-in:</b> anything unlogged since ${hm(lastMark)}?</p><button class="mini pri" id="ckClean">All clean</button><button class="mini" id="ckAdd">Add one</button></div>`;
     $('#ckClean').onclick=e=>{S.checks.push(Date.now());pop(e,'+20');toast('Clean check-in. +20');save()};$('#ckAdd').onclick=()=>openLog({back:true})}
   else b.innerHTML='';
+  {const z=S.zero||{},md=new Set(missedDays().map(dk)),cnt={};sessions(c.L).forEach(x=>{const k=dk(x.start);cnt[k]=(cnt[k]||0)+1});let w='';
+   for(let i=6;i>=0;i--){const d=new Date(now);d.setHours(12,0,0,0);d.setDate(d.getDate()-i);const k=dk(d),n=cnt[k]||0,lim=PL.limit||3,fr=Math.min(1,n/lim),over=n>lim,miss=md.has(k),zero=z[k]&&!n,tdy=!i;
+     const col=over?'var(--acc)':'var(--ok)',mid=miss?'<text x="18" y="22.5" text-anchor="middle" font-size="13" fill="currentColor">?</text>':zero?'<text x="18" y="23" text-anchor="middle" font-size="12">🌙</text>':(n?`<text x="18" y="22.5" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${n}</text>`:'');
+     w+=`<button class="wd${tdy?' tdy':''}${miss?' miss':''}" data-k="${k}" data-ms="${d.getTime()}" aria-label="${dayLbl(d)}: ${miss?'nothing logged':n+' sessions'}"><small>${d.toLocaleDateString([],{weekday:'narrow'})}</small><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="3.5" ${miss?'stroke-dasharray="3 3"':''}/>${n?`<circle cx="18" cy="18" r="15" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${94.2*fr} 94.2" transform="rotate(-90 18 18)"/>`:''}${mid}</svg></button>`}
+   $('#week').innerHTML=w;$('#week').querySelectorAll('.wd.miss').forEach(b=>b.onclick=()=>fillDays([new Date(+b.dataset.ms)]))}
   const tp=S.logs.filter(l=>dk(l.t)===dk(now)).reduce((a,l)=>a+(+l.puffs||0),0);
   $('#today').innerHTML=st(c.todayN+' / '+PL.limit,'sessions')+st(tp,'puffs')+st(c.pts,'points')+st(S.urges.filter(u=>dk(u.t)===dk(now)&&u.ok).length,'cravings beaten');
   // level-up suggestion
@@ -433,13 +464,13 @@ async function delSess(x){if(!await ask('Delete this session?',`${hm(x.start)}�
 function editSess(x){let puffs=x.puffs;const sel=new Set(x.logs.flatMap(l=>trigs(l.trig)));
   openSheet(`<h2>Edit session</h2><p class="note">${hm(x.start)} to ${hm(x.end)} · on and off for ${fmtD(x.end-x.start||6e4)}</p>
   <div class="lbl">Total puffs</div><div class="stepper"><button id="e5">−5</button><button id="e1">−</button><span class="num" id="ep">${puffs}</span><button id="f1">+</button><button id="f5">+5</button></div>
-  <div class="lbl">What set it off?</div><div class="opts" id="et">${TRIG.map(t=>`<button class="opt" aria-pressed="${sel.has(t)}">${t}</button>`).join('')}</div>
+  <div class="lbl">What set it off?</div><div class="opts" id="et">${chipsH(sel)}</div>
   <button class="save" id="es">Save changes</button><button class="ghost danger" id="ed">Delete this session</button><button class="ghost" id="cx">Cancel</button>`);
   const setP=v=>{puffs=Math.max(1,Math.min(300,v));$('#ep').textContent=puffs};
   $('#e5').onclick=()=>setP(puffs-5);$('#e1').onclick=()=>setP(puffs-1);$('#f1').onclick=()=>setP(puffs+1);$('#f5').onclick=()=>setP(puffs+5);
-  $('#et').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const t=b.textContent,on=!sel.has(t);on?sel.add(t):sel.delete(t);b.setAttribute('aria-pressed',on)});
+  $('#et').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const t=b.dataset.t,on=!sel.has(t);on?sel.add(t):sel.delete(t);b.setAttribute('aria-pressed',on)});
   $('#cx').onclick=closeSheet;$('#ed').onclick=()=>{closeSheet();delSess(x)};
-  $('#es').onclick=()=>{const ids=x.logs.map(l=>l.id),logs=ids.map(id=>S.logs.find(l=>l.id===id)).filter(Boolean),trig=TRIG.filter(t=>sel.has(t)).join(', '),n=logs.length;
+  $('#es').onclick=()=>{const ids=x.logs.map(l=>l.id),logs=ids.map(id=>S.logs.find(l=>l.id===id)).filter(Boolean),trig=selJ(sel),n=logs.length;
     if(puffs<n){const drop=new Set(logs.slice(1,n-puffs+1).map(l=>l.id));S.logs=S.logs.filter(l=>!drop.has(l.id))}
     const keep=logs.filter(l=>S.logs.includes(l)),m=keep.length;keep.forEach((l,i)=>{l.puffs=Math.floor(puffs/m)+(i<puffs%m?1:0);l.trig=trig});
     closeSheet();toast(`Saved · ${puffs} puffs${trig?' · '+trig:''}`);save();clearTimeout(tmr);flush()}}
@@ -583,25 +614,26 @@ scrim.onclick=closeSheet;
 function openLog({edit,back}={}){
   const last=sorted().slice(-1)[0];let puffs=edit?edit.puffs:(last?last.puffs:(S.set.puffs||3)),sel=new Set(trigs(edit&&edit.trig)),trig='',off=back?30:0,custom=edit?edit.t:null;
   const tOpts=[[0,'Now'],[15,'15m ago'],[30,'30m ago'],[60,'1h ago'],[120,'2h ago'],[-1,'Pick time']];
-  openSheet(`<h2>${edit?'Edit session':back?'Add a forgotten session':'Log this session'}</h2>${back&&!edit?'<button class="qb" id="goCU" style="width:100%;margin-bottom:6px"><b>Vaped on and off for a while?</b><small>Log it all at once: how long + about how many puffs</small></button>':''}
+  openSheet(`<h2>${edit?'Edit session':back?'Add a forgotten session':'Log this session'}</h2>${back&&!edit?'<button class="qb" id="goCU" style="width:100%;margin-bottom:6px"><b>Vaped on and off for a while?</b><small>Log it all at once: how long + about how many puffs</small></button><button class="qb" id="goDays" style="width:100%;margin-bottom:6px"><b>Forgot a whole day or more?</b><small>Fill in missed days in a few taps</small></button>':''}
   <div class="lbl">How many puffs?</div><div class="stepper"><button id="pm" aria-label="Fewer">−</button><span class="num" id="pv">${puffs}</span><button id="pp" aria-label="More">+</button></div>
-  <div class="lbl">What set it off? <small>(pick all that apply)</small></div><div class="opts" id="to">${TRIG.map(t=>`<button class="opt" aria-pressed="${sel.has(t)}">${t}</button>`).join('')}</div>
-  <div class="lbl">When?</div>${edit?'':`<div class="opts" id="wo">${tOpts.map(([m,l])=>`<button class="opt" data-m="${m}" aria-pressed="${m===off}">${l}</button>`).join('')}</div>`}
+  <div class="lbl">What set it off? <small>(optional)</small></div><div class="opts" id="to">${chipsH(sel)}</div>
+  ${edit?'<div class="lbl">When?</div>':`<button class="whenBtn" id="wb">🕒 <span id="wl">${off?off+' min ago':'Just now'}</span> · <u>change</u></button><div class="opts" id="wo" hidden>${tOpts.map(([m,l])=>`<button class="opt" data-m="${m}" aria-pressed="${m===off}">${l}</button>`).join('')}</div>`}
   <input type="datetime-local" id="dt" ${edit?'':'hidden'} style="margin-top:8px">
   <button class="save" id="sv">${edit?'Save changes':'Log it · +'+(back?30:20)+' for honesty'}</button>
   ${edit?'<button class="ghost danger" id="del">Delete this session</button>':''}<button class="ghost" id="cx">Cancel</button>`);
   const dt=$('#dt'),toLocal=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
   dt.value=toLocal(custom||Date.now());
   $('#pm').onclick=()=>{puffs=Math.max(1,puffs-1);$('#pv').textContent=puffs};$('#pp').onclick=()=>{puffs=Math.min(99,puffs+1);$('#pv').textContent=puffs};
-  $('#to').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const t=b.textContent,on=!sel.has(t);on?sel.add(t):sel.delete(t);b.setAttribute('aria-pressed',on)});
+  $('#to').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const t=b.dataset.t,on=!sel.has(t);on?sel.add(t):sel.delete(t);b.setAttribute('aria-pressed',on)});
+  if(!edit){$('#wb').onclick=()=>{$('#wo').hidden=false;$('#wb').hidden=true}}
   if(!edit)$('#wo').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{$('#wo').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');off=+b.dataset.m;dt.hidden=off!==-1;$('#sv').textContent='Log it · +'+(off?30:20)+' for honesty'});
-  $('#cx').onclick=closeSheet;if($('#goCU'))$('#goCU').onclick=catchUp;
+  $('#cx').onclick=closeSheet;if($('#goCU'))$('#goCU').onclick=catchUp;if($('#goDays'))$('#goDays').onclick=()=>fillDays();
   if(edit){$('#del').onclick=async()=>{const tgt=S.logs.find(l=>l.id===edit.id)||edit;closeSheet();await delLog(tgt)}}
-  $('#sv').onclick=e=>{trig=TRIG.filter(t=>sel.has(t)).join(', ');
+  $('#sv').onclick=e=>{trig=selJ(sel);
     let t=off===-1||edit?+new Date(dt.value):Date.now()-off*6e4;if(!t||t>Date.now()+6e4)t=edit?edit.t:Date.now();
     if(edit){const tg=S.logs.find(l=>l.id===edit.id);if(!tg){closeSheet();toast('That session changed on another device. Try again.');return}Object.assign(tg,{puffs,trig,t});closeSheet();toast(trig?'Saved · '+trig:'Changes saved');save();clearTimeout(tmr);flush();return}
     const c0=calc(),early=c0.last&&t<c0.next&&!off;
-    const l={id:Math.random().toString(36).slice(2,10),t,puffs,trig,back:!!off};S.logs.push(l);closeSheet();burst();
+    const l={id:rid(),t,puffs,trig,back:!!off};S.logs.push(l);if(!off)S.set.puffs=puffs;closeSheet();burst();
     const gainH=c0.last?Math.min(Math.floor((t-c0.last.t)/H),16):0;
     pop(e,'+'+((off?30:20)+(early?0:(c0.last?50:0))));
     toast(early?`Logged honestly. That was ${fmtD(c0.next-t)} early. Streak resets, points stay.`:c0.last?`Logged. You waited ${fmtD(t-c0.last.t)}. +${gainH*10} clean-hour points`:'First log done. The clock starts now.',()=>{S.logs=S.logs.filter(x=>x!==l);save()});save()}
@@ -659,7 +691,7 @@ function catchUp(){let dur=120,ago=0,puffs=20;const sel=new Set();
   <div class="lbl">For how long?</div><div class="opts" id="cd">${durs.map(([m,l])=>`<button class="opt" data-m="${m}" aria-pressed="${m===dur}">${l}</button>`).join('')}</div>
   <div class="lbl">When did it end?</div><div class="opts" id="ca">${agos.map(([m,l])=>`<button class="opt" data-m="${m}" aria-pressed="${m===ago}">${l}</button>`).join('')}</div>
   <div class="lbl">About how many puffs in total?</div><div class="stepper"><button id="m5" aria-label="5 fewer">−5</button><button id="m1" aria-label="1 fewer">−</button><span class="num" id="cp">${puffs}</span><button id="p1" aria-label="1 more">+</button><button id="p5" aria-label="5 more">+5</button></div>
-  <div class="lbl">What set it off? <small>(optional)</small></div><div class="opts" id="ct">${TRIG.map(t=>`<button class="opt" aria-pressed="false">${t}</button>`).join('')}</div>
+  <div class="lbl">What set it off? <small>(optional)</small></div><div class="opts" id="ct">${chipsH(new Set())}</div>
   <p class="note" id="cSum" style="margin-top:12px"></p>
   <button class="save" id="cSave">Log it · +30 for honesty</button><button class="ghost" id="cx">Cancel</button>`);
   const sum=()=>{const end=Date.now()-ago*6e4;$('#cSum').textContent=`${puffs} puffs between ${hm(end-dur*6e4)} and ${hm(end)}, saved as one session.`};sum();
@@ -667,14 +699,41 @@ function catchUp(){let dur=120,ago=0,puffs=20;const sel=new Set();
   pick('#cd',v=>dur=v);pick('#ca',v=>ago=v);
   const setP=v=>{puffs=Math.max(1,Math.min(300,v));$('#cp').textContent=puffs;sum()};
   $('#m5').onclick=()=>setP(puffs-5);$('#m1').onclick=()=>setP(puffs-1);$('#p1').onclick=()=>setP(puffs+1);$('#p5').onclick=()=>setP(puffs+5);
-  $('#ct').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const t=b.textContent,on=!sel.has(t);on?sel.add(t):sel.delete(t);b.setAttribute('aria-pressed',on)});
+  $('#ct').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const t=b.dataset.t,on=!sel.has(t);on?sel.add(t):sel.delete(t);b.setAttribute('aria-pressed',on)});
   $('#cx').onclick=closeSheet;
-  $('#cSave').onclick=e=>{const end=Date.now()-ago*6e4,start=end-dur*6e4,n=Math.max(1,Math.min(puffs,Math.ceil(dur/10)+1)),trig=TRIG.filter(t=>sel.has(t)).join(', '),grp=Math.random().toString(36).slice(2,8),added=[];
+  $('#cSave').onclick=e=>{const end=Date.now()-ago*6e4,start=end-dur*6e4,n=Math.max(1,Math.min(puffs,Math.ceil(dur/10)+1)),trig=selJ(sel),grp=Math.random().toString(36).slice(2,8),added=[];
     const l={id:Math.random().toString(36).slice(2,10),t0:Math.round(start),t:Math.round(end),puffs,trig,back:true};S.logs.push(l);added.push(l);
     closeSheet();burst();pop(e,'+30');toast(`Logged ${puffs} puffs over ${fmtD(dur*6e4)} as one session`,()=>{S.logs=S.logs.filter(x=>!added.includes(x));save()});save()}}
+/* missed days */
+function missedDays(){const L=sorted();if(!L.length)return[];const f=new Date(L[0].t);f.setHours(0,0,0,0);const has=new Set(L.map(l=>dk(l.t))),z=S.zero||{},out=[];
+  const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-1);for(let i=0;i<14&&d>=f;i++,d.setDate(d.getDate()-1)){const k=dk(d);if(!has.has(k)&&!z[k])out.push(new Date(d))}return out.reverse()}
+const dayLbl=d=>new Date(d).toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
+function typical(){const L=sorted().filter(l=>!l.est),days={};sessions(L).forEach(x=>{const k=dk(x.start);days[k]=(days[k]||0)+1});
+  const v=Object.values(days).slice(-7),n=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):4,pp=L.slice(-15).map(l=>+l.puffs||1).sort((a,b)=>a-b);
+  return{n:Math.max(1,Math.min(20,n)),p:pp.length?pp[pp.length>>1]:(S.set.puffs||3)}}
+function fillDays(list){list=(list||missedDays()).map(d=>{const x=new Date(d);x.setHours(12,0,0,0);return x});const ty=typical(),st={};
+  const draw=()=>{openSheet(`<h2>Fill in missed days</h2><p class="note">Rough numbers are fine. The sessions are spread across your waking hours and marked as estimates, so they don't change your plan or give clean-time points.</p>
+    ${list.length?'':'<p class="note"><b>No missing days found.</b> Pick a day below if you want to add one anyway.</p>'}
+    ${list.map((d,i)=>{const s=st[i]||(st[i]={mode:'',n:ty.n,p:ty.p});return`<div class="mday"><div class="mtop"><b>${dayLbl(d)}</b><span class="opts"><button class="opt" data-i="${i}" data-m="zero" aria-pressed="${s.mode==='zero'}">🌙 Didn't vape</button><button class="opt" data-i="${i}" data-m="fill" aria-pressed="${s.mode==='fill'}">I vaped</button></span></div>
+      ${s.mode==='fill'?`<div class="mrow"><span>Sessions</span><span class="stepper sm"><button data-i="${i}" data-k="n" data-d="-1">−</button><span class="num">${s.n}</span><button data-i="${i}" data-k="n" data-d="1">+</button></span></div><div class="mrow"><span>Puffs each</span><span class="stepper sm"><button data-i="${i}" data-k="p" data-d="-1">−</button><span class="num">${s.p}</span><button data-i="${i}" data-k="p" data-d="1">+</button></span></div>`:''}</div>`}).join('')}
+    <div class="mrow" style="margin-top:12px"><span>Another day</span><input type="date" id="mdAdd" style="max-width:170px"></div>
+    <button class="save" id="mdSave">Save</button><button class="ghost" id="cx">Cancel</button>`);
+    document.querySelectorAll('.mday .opt').forEach(b=>b.onclick=()=>{st[+b.dataset.i].mode=b.dataset.m;draw()});
+    document.querySelectorAll('.mday .stepper button').forEach(b=>b.onclick=()=>{const s=st[+b.dataset.i];s[b.dataset.k]=Math.max(1,Math.min(b.dataset.k==='n'?30:99,s[b.dataset.k]+ +b.dataset.d));draw()});
+    $('#mdAdd').onchange=e=>{const v=e.target.value;if(!v)return;const d=new Date(v+'T12:00');if(d>Date.now()||list.some(x=>dk(x)===dk(d)))return;list.push(d);list.sort((a,b)=>a-b);draw()};
+    $('#cx').onclick=closeSheet;
+    $('#mdSave').onclick=()=>{const added=[];let zeros=0;const p=S.prof||{},wk=p.wake!=null?p.wake:(S.set.wake||9),sl=p.sleep!=null?p.sleep:1,span=((sl-wk+24)%24)||15;
+      list.forEach((d,i)=>{const s=st[i];if(!s||!s.mode)return;if(s.mode==='zero'){S.zero=S.zero||{};S.zero[dk(d)]=1;zeros++;return}
+        const b=new Date(d);b.setHours(wk,0,0,0);for(let j=0;j<s.n;j++){const l={id:rid(),t:Math.round(b.getTime()+(j+.5)*span/s.n*H),puffs:s.p,trig:'',back:true,est:true};S.logs.push(l);added.push(l)}});
+      closeSheet();if(!added.length&&!zeros){toast('Nothing to save');return}
+      toast(`${added.length?added.length+' sessions added':''}${added.length&&zeros?' · ':''}${zeros?zeros+' clean day'+(zeros>1?'s':'')+' marked':''}`,()=>{S.logs=S.logs.filter(x=>!added.includes(x));save()});save()}};
+  draw()}
+/* quick log: one hold, no questions */
+function quickLog(e){const c0=calc(),t=Date.now(),early=c0.last&&t<c0.next,l={id:rid(),t,puffs:S.set.puffs||3,trig:'',back:false};S.logs.push(l);burst();
+  pop(e,'+'+(20+(early?0:(c0.last?50:0))));toast(`Logged · ${l.puffs} puffs${early?` · ${fmtD(c0.next-t)} early`:''}`,()=>openLog({edit:l}),'Add details');save()}
 /* hold to log */
 const hold=$('#hold');let ht=0;
-const start=e=>{e.preventDefault();hold.classList.add('holding');ht=setTimeout(()=>{hold.classList.remove('holding');openLog()},1500)};
+const start=e=>{e.preventDefault();hold.classList.add('holding');ht=setTimeout(()=>{hold.classList.remove('holding');S.set.quick?quickLog(e):openLog()},1500)};
 const stop=()=>{clearTimeout(ht);hold.classList.remove('holding')};
 hold.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(x=>hold.addEventListener(x,stop));
 hold.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLog()}});
@@ -753,25 +812,46 @@ function calm(){
   $('#cmX').onclick=()=>{close();if(S.fly)save()}}
 
 /* settings */
-$('#gear').onclick=()=>{const p=S.prof;
-  openSheet(`<h2>Your plan</h2>${p?`<p class="note">Goal: <b>${p.goal}</b> · pace: <b>${p.pace}</b> · now at ${fmtD(PL.gapH*H)} between sessions. The gap adjusts itself from your logs. If your habits changed (new job, new place, vaping more or less), reassess so the app picks the right technique for you now.</p>
-  <div class="lbl">Pace</div><div class="opts" id="pc">${Object.keys(PACE).map(k=>`<button class="opt" aria-pressed="${k===p.pace}">${k}</button>`).join('')}</div>`:'<p class="note">No plan yet. Take the setup so the app can fit the gap to you.</p>'}
-  <button class="save" id="rq">${p?'Reassess my vaping habits':'Start the 1-minute setup'}</button>
-  ${CF?'<div class="lbl">Other devices</div><div class="opts"><button class="opt" id="dl">Copy my private link</button></div><p class="note">Open that link on another phone or computer to see the same data. Keep it private: anyone with it can see your log.</p>':''}<div class="lbl">Backup</div><div class="opts"><button class="opt" id="cp">Copy my data</button><button class="opt" id="im">Paste a backup</button></div>
-  <textarea id="ta" rows="4" hidden placeholder="Paste backup here"></textarea>
-  <button class="ghost danger" id="rs">Reset everything</button><button class="ghost" id="cx">Close</button>`);
+$('#gear').onclick=()=>document.querySelector('nav [data-v=set]').click();
+function renderSet(){const p=S.prof,el=$('#setBody');if(!el)return;const C=cats();
+  el.innerHTML=`<div class="card"><h2>Logging</h2>
+    <div class="srow"><div><b>One-hold logging</b><small>Hold the button and it's logged right away with your usual puffs. Add details later if you want.</small></div><button class="sw" id="sQuick" role="switch" aria-checked="${!!S.set.quick}"><i></i></button></div>
+    <div class="srow"><div><b>Usual puffs</b><small>Used for one-hold logging and as the starting number</small></div><span class="stepper sm"><button id="sPm">−</button><span class="num" id="sPv">${S.set.puffs||3}</span><button id="sPp">+</button></span></div>
+    <div class="srow"><div><b>Missed days</b><small>Forgot to log a day? Fill it in or mark it clean</small></div><button class="mini" id="sMiss">Fill in</button></div></div>
+  <div class="card"><h2>Categories</h2><p class="note" style="margin-top:0">What sets you off. These show when you log. Tap a name or emoji to change it.</p>
+    <div id="catList">${C.map((c,i)=>`<div class="crow"><input class="cemo" data-i="${i}" value="${esc(c.e||'')}" maxlength="4" aria-label="Emoji"><input class="cname" data-i="${i}" value="${esc(c.n)}" maxlength="24" aria-label="Name"><button data-up="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-del="${i}" aria-label="Delete">✕</button></div>`).join('')}</div>
+    <div class="crow add"><input class="cemo" id="nE" placeholder="🙂" maxlength="4" aria-label="Emoji"><input class="cname" id="nN" placeholder="New category, e.g. Driving" maxlength="24"><button id="nAdd" class="addb">Add</button></div>
+    <button class="ghost" id="cReset" style="margin-top:6px">Restore the default list</button></div>
+  <div class="card"><h2>Your plan</h2>${p?`<p class="note" style="margin-top:0">Goal: <b>${p.goal}</b> · now ${fmtD(PL.gapH*H)} between sessions, up to ${PL.limit} a day. The gap adjusts itself from your logs.</p>
+    <div class="lbl">Pace</div><div class="opts" id="pc">${Object.keys(PACE).map(k=>`<button class="opt" aria-pressed="${k===p.pace}">${k}</button>`).join('')}</div>`:'<p class="note">No plan yet. Take the 1-minute setup so the app can fit the gap to you.</p>'}
+    <button class="save" id="rq">${p?'Reassess my vaping habits':'Start the 1-minute setup'}</button></div>
+  <div class="card"><h2>Devices & backup</h2>${CF?'<div class="srow"><div><b>Use on another device</b><small>Open your private link there. Keep it private.</small></div><button class="mini" id="dl">Copy link</button></div>':''}
+    <div class="srow"><div><b>Backup</b><small>Copy all your data, or paste a backup back in</small></div><span><button class="mini" id="cp">Copy</button> <button class="mini" id="im">Paste</button></span></div>
+    <textarea id="ta" rows="4" hidden placeholder="Paste backup here"></textarea>
+    <button class="ghost danger" id="rs">Reset everything</button></div>`;
+  const setC=a=>{S.cats=a;syncCats();save();renderSet()};
+  $('#sQuick').onclick=()=>{S.set.quick=!S.set.quick;save();renderSet();toast(S.set.quick?'One-hold logging on':'One-hold logging off')};
+  const sp=v=>{S.set.puffs=Math.max(1,Math.min(50,v));$('#sPv').textContent=S.set.puffs;save()};$('#sPm').onclick=()=>sp((S.set.puffs||3)-1);$('#sPp').onclick=()=>sp((S.set.puffs||3)+1);
+  $('#sMiss').onclick=()=>fillDays();
+  el.querySelectorAll('.cname[data-i]').forEach(inp=>inp.onchange=()=>{const a=cats().map(x=>({...x})),i=+inp.dataset.i,old=a[i].n,nw=inp.value.trim().replace(/,/g,' ');if(!nw||a.some((x,j)=>j!==i&&x.n===nw)){inp.value=old;return}
+    a[i].n=nw;S.logs.forEach(l=>{const t=trigs(l.trig);if(t.includes(old))l.trig=t.map(x=>x===old?nw:x).join(', ')});if(S.prof&&S.prof.trig)S.prof.trig=S.prof.trig.map(x=>x===old?nw:x);setC(a);toast('Renamed')});
+  el.querySelectorAll('.cemo[data-i]').forEach(inp=>inp.onchange=()=>{const a=cats().map(x=>({...x}));a[+inp.dataset.i].e=inp.value.trim();setC(a)});
+  el.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const a=cats().map(x=>({...x})),i=+b.dataset.up;[a[i-1],a[i]]=[a[i],a[i-1]];setC(a)});
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const a=cats().map(x=>({...x})),i=+b.dataset.del;if(!await ask(`Remove “${a[i].n}”?`,'Past sessions keep it in their history. It just won’t show when you log.','Remove'))return;a.splice(i,1);setC(a)});
+  $('#nAdd').onclick=()=>{const n=$('#nN').value.trim().replace(/,/g,' '),e=$('#nE').value.trim();if(!n)return $('#nN').focus();const a=cats().map(x=>({...x}));if(a.some(x=>x.n.toLowerCase()===n.toLowerCase()))return toast('Already in the list');a.push({n,e});setC(a);toast('Added '+n)};
+  $('#cReset').onclick=async()=>{if(!await ask('Restore default categories?','Your own categories will be removed from the list. Past sessions keep them.','Restore'))return;S.cats=null;syncCats();save();renderSet()};
   $('#rq').onclick=quiz;
-  if(p)$('#pc').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.prof={...S.prof,pace:b.textContent};closeSheet();toast('Pace: '+b.textContent);save()});
+  if(p)$('#pc').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.prof={...S.prof,pace:b.textContent};toast('Pace: '+b.textContent);save();renderSet()});
   if($('#dl'))$('#dl').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+'/#k='+KEY);toast('Private link copied')}catch(e){toast(location.origin+'/#k='+KEY)}};
   $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Copied')}catch(e){toast('Copy blocked here')}};
-  $('#im').onclick=()=>{const ta=$('#ta');if(ta.hidden){ta.hidden=false;ta.focus();return}try{S=fix(JSON.parse(ta.value));closeSheet();toast('Backup restored');save()}catch(e){toast('That backup did not read')}};
-  $('#rs').onclick=async()=>{closeSheet();if(!await ask('Erase everything?','All sessions, cravings, check-ins and points will be deleted. This cannot be undone.','Erase'))return;const keep=S.set,gone={...(S.gone||{})};S.logs.forEach(l=>gone[l.id]=Date.now());S=fix({set:keep,gone,cut:Date.now()});known=new Set();toast('Fresh start');save()};
-  $('#cx').onclick=closeSheet};
+  $('#im').onclick=()=>{const ta=$('#ta');if(ta.hidden){ta.hidden=false;ta.focus();return}try{S=fix(JSON.parse(ta.value));syncCats();toast('Backup restored');save()}catch(e){toast('That backup did not read')}};
+  $('#rs').onclick=async()=>{if(!await ask('Erase everything?','All sessions, cravings, check-ins and points will be deleted. This cannot be undone.','Erase'))return;const keep=S.set,gone={...(S.gone||{})};S.logs.forEach(l=>gone[l.id]=Date.now());S=fix({set:keep,gone,cut:Date.now()});known=new Set();toast('Fresh start');save()};
+}
 /* nav */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{closeSheet();document.querySelectorAll('nav button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');
-  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));goSec(b.dataset.v);});
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));if(b.dataset.v==='set')renderSet();goSec(b.dataset.v);});
 /* toast + float */
-let tt=0;function toast(m,undo){$('#toastMsg').textContent=m;const ub=$('#toastBtn');ub.hidden=!undo;ub.onclick=()=>{undo();$('#toast').classList.remove('on')};$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:3000)}
+let tt=0;function toast(m,undo,lbl){$('#toastMsg').textContent=m;const ub=$('#toastBtn');ub.hidden=!undo;ub.textContent=lbl||'Undo';ub.onclick=()=>{undo();$('#toast').classList.remove('on')};$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:3000)}
 function pop(e,txt){const r=(e&&e.target&&e.target.getBoundingClientRect)?e.target.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0};const f=document.createElement('div');f.className='float';f.textContent=txt;f.style.left=(r.left+r.width/2-20)+'px';f.style.top=(r.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1500)}
 
 /* ---------- sky canvas ---------- */
