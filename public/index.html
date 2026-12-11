@@ -874,5 +874,6 @@ setTimeout(()=>{if(!S.prof&&!sheet.classList.contains("on"))quiz()},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 }
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 </body>
 </html>
