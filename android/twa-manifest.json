@@ -18,7 +18,7 @@
   "isChromeOSOnly": false,
   "appVersionName": "1.0.0",
   "appVersionCode": 1,
-  "minSdkVersion": 21,
+  "minSdkVersion": 24,
   "signingKey": { "path": "./clear-air-upload.keystore", "alias": "clear-air" },
   "webManifestUrl": "https://clear-air.pages.dev/manifest.json",
   "generatorApp": "bubblewrap-cli"
