@@ -320,6 +320,13 @@ const trigs=v=>Array.isArray(v)?v:(v?String(v).split(', ').filter(Boolean):[]);
 const SESS=45*6e4;
 const markSess=L=>{L.forEach((l,i)=>{l._cont=i>0&&((l.t0||l.t)-L[i-1].t<=SESS)})};
 const countDay=(t)=>S.logs.filter(l=>!l._cont&&dk(l.t)===dk(t)).length;
+/* a past day only counts for badges, streaks and points once it is confirmed:
+   it has sessions, was marked "Didn't vape", or had an "All clean" check-in */
+const confirmed=t=>{const k=dk(t),d0=sod(t);if(countDay(t)>0||(S.zero&&S.zero[k]))return true;
+  // an "All clean" check-in vouches for everything since the session before it
+  return S.checks.some(c=>c>=d0&&!S.logs.some(l=>l.t>=d0&&l.t<c))};
+// true when a whole day between a and b was never confirmed (forgot to log, or app not opened)
+const gapHole=(a,b)=>{for(let d=sod(a)+864e5;d<sod(b);d+=864e5)if(!confirmed(d+432e5))return true;return false};
 const sessions=L=>{const out=[];L.forEach(l=>{if(!l._cont||!out.length)out.push({start:l.t0||l.t,end:l.t,puffs:+l.puffs||0,n:1,logs:[l]});else{const c=out[out.length-1];c.end=l.t;c.puffs+=+l.puffs||0;c.n++;c.logs.push(l)}});return out};
 
 function ask(t,m,ok){return new Promise(r=>{$('#cfT').textContent=t;$('#cfM').textContent=m;$('#cfOk').textContent=ok||'OK';const c=$('#cfm');c.classList.add('on');
@@ -359,13 +366,15 @@ const workClash=t=>{const p=S.prof;if(!p||p.work!=='No'||p.ws==null)return null;
 /* ---------- derived ---------- */
 function calc(){
   PL=plan();const L=sorted(),g=PL.gapH,now=Date.now();let pts=0,onTime=0,maxGap=0,back=0;
-  markSess(L);let pv=null;L.forEach((l,i)=>{pts+=l._cont?5:(l.est?10:(l.back?PT.back:PT.log));if(l.back&&!l.est&&!l._cont)back++;l._gap=null;l._early=false;if(l.est)return;const pr=pv;pv=l;if(pr&&!l._cont){const gh=awakeMs(pr.t,l.t0||l.t)/H;pts+=Math.min(Math.floor(gh),16)*PT.hour;const tg=l._tgt?l._tgt/60:g;if(gh>=tg*.97){pts+=PT.ontime;onTime++}maxGap=Math.max(maxGap,gh);l._early=gh<tg*.97;l._gap=gh}});
+  markSess(L);let pv=null;L.forEach((l,i)=>{pts+=l._cont?5:(l.est?10:(l.back?PT.back:PT.log));if(l.back&&!l.est&&!l._cont)back++;l._gap=null;l._early=false;if(l.est)return;const pr=pv;pv=l;if(pr&&!l._cont&&!gapHole(pr.t,l.t0||l.t)){const gh=awakeMs(pr.t,l.t0||l.t)/H;pts+=Math.min(Math.floor(gh),16)*PT.hour;const tg=l._tgt?l._tgt/60:g;if(gh>=tg*.97){pts+=PT.ontime;onTime++}maxGap=Math.max(maxGap,gh);l._early=gh<tg*.97;l._gap=gh}});
   const last=L[L.length-1];const since=last?awakeMs(last.t,now)/H:0;
-  if(last){pts+=Math.min(Math.floor(since),16)*PT.hour;maxGap=Math.max(maxGap,since)}
+  // time since the last session only earns once it's confirmed: same/next day, every day marked, or an "All clean" check-in
+  let sinceOk=since;if(last&&gapHole(last.t,now)){const conf=Math.max(0,...S.checks.filter(c=>c>last.t));sinceOk=conf?awakeMs(last.t,conf)/H:0}
+  if(last){pts+=Math.min(Math.floor(sinceOk),16)*PT.hour;maxGap=Math.max(maxGap,sinceOk)}
   const surfed=S.urges.filter(u=>u.ok).length;pts+=surfed*PT.urge+S.checks.length*PT.check+S.urges.reduce((a,u)=>a+(u.ok&&u.gp||0),0);
   let daysMet=0,streak=0,oneADay=0,weekRun=0,bestRun=0,zr=0,zeroBest=0;
-  if(L.length){for(let d=sod(L[0].t);d<sod(now);d+=864e5){const c=countDay(d+36e5*12);if(c<=PL.limit){daysMet++;weekRun++;bestRun=Math.max(bestRun,weekRun)}else weekRun=0;if(c<=1)oneADay++;if(c===0){zr++;zeroBest=Math.max(zeroBest,zr)}else zr=0}
-    for(let d=sod(now)-864e5;d>=sod(L[0].t);d-=864e5){if(countDay(d+36e5*12)<=PL.limit)streak++;else break}}
+  if(L.length){for(let d=sod(L[0].t);d<sod(now);d+=864e5){if(!confirmed(d+36e5*12))continue;const c=countDay(d+36e5*12);if(c<=PL.limit){daysMet++;weekRun++;bestRun=Math.max(bestRun,weekRun)}else weekRun=0;if(c<=1)oneADay++;if(c===0){zr++;zeroBest=Math.max(zeroBest,zr)}else zr=0}
+    for(let d=sod(now)-864e5;d>=sod(L[0].t);d-=864e5){if(!confirmed(d+36e5*12))continue;if(countDay(d+36e5*12)<=PL.limit)streak++;else break}}
   pts+=daysMet*PT.day;
   const todayN=countDay(now);let next=last?addAwake(last.t,g*H):now;
   if(todayN>=PL.limit){const t=new Date(sod(now)+864e5);t.setHours(S.prof?S.prof.wake:S.set.wake);next=Math.max(next,+t)}
@@ -523,7 +532,7 @@ function buildACH(c){
   const p=S.prof;if(!p)return BASE_ACH.concat([{id:'week',t:'Locked in',d:'7 days in a row within your limit',v:c=>c.bestRun,g:7,col:'#9ccc65',ic:'cal'}]);
   const P=c.P,st=LAD[p.start],goal=GOALCAP[p.goal]||240,cap=lvlOf(goal),now=Date.now();
   const L=c.L.filter(l=>l.t>=p.t);const hr=t=>{const d=new Date(t);return d.getHours()+d.getMinutes()/60};
-  const days=[];for(let d=sod(p.t)+864e5;d<sod(now);d+=864e5)days.push(d);
+  const days=[];for(let d=sod(p.t)+864e5;d<sod(now);d+=864e5)if(confirmed(d+432e5))days.push(d);
   const on=d=>L.filter(l=>l.t>=d&&l.t<d+864e5);
   const cnt=f=>days.filter(d=>f(on(d),d)).length;
   const A=[...BASE_ACH];
@@ -706,7 +715,7 @@ function catchUp(){let dur=120,ago=0,puffs=20;const sel=new Set();
     closeSheet();burst();pop(e,'+30');toast(`Logged ${puffs} puffs over ${fmtD(dur*6e4)} as one session`,()=>{S.logs=S.logs.filter(x=>!added.includes(x));save()});save()}}
 /* missed days */
 function missedDays(){const L=sorted();if(!L.length)return[];const f=new Date(L[0].t);f.setHours(0,0,0,0);const has=new Set(L.map(l=>dk(l.t))),z=S.zero||{},out=[];
-  const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-1);for(let i=0;i<14&&d>=f;i++,d.setDate(d.getDate()-1)){const k=dk(d);if(!has.has(k)&&!z[k])out.push(new Date(d))}return out.reverse()}
+  const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-1);for(let i=0;i<14&&d>=f;i++,d.setDate(d.getDate()-1)){const k=dk(d);if(!has.has(k)&&!z[k]&&!confirmed(+d))out.push(new Date(d))}return out.reverse()}
 const dayLbl=d=>new Date(d).toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
 function typical(){const L=sorted().filter(l=>!l.est),days={};sessions(L).forEach(x=>{const k=dk(x.start);days[k]=(days[k]||0)+1});
   const v=Object.values(days).slice(-7),n=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):4,pp=L.slice(-15).map(l=>+l.puffs||1).sort((a,b)=>a-b);
