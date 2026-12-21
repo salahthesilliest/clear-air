@@ -13,6 +13,15 @@ export async function onRequest({ request, env }) {
   if (al) id = al.target;
 
   if (request.method === 'GET') {
+    const qs = new URL(request.url).searchParams;
+    if (qs.get('backups')) {
+      const r = await env.DB.prepare("SELECT day, length(doc) AS size, json_array_length(json_extract(doc,'$.logs')) AS logs FROM backups WHERE id = ?1 ORDER BY day DESC LIMIT 60").bind(id).all();
+      return json(JSON.stringify(r.results || []));
+    }
+    if (qs.get('day')) {
+      const r = await env.DB.prepare('SELECT doc FROM backups WHERE id = ?1 AND day = ?2').bind(id, qs.get('day')).first();
+      return json(r ? r.doc : 'null');
+    }
     const row = await env.DB.prepare('SELECT doc FROM docs WHERE id = ?1').bind(id).first();
     return json(row ? row.doc : 'null');
   }
@@ -23,6 +32,10 @@ export async function onRequest({ request, env }) {
     try { doc = JSON.parse(body); } catch { return json('{"error":"bad json"}', 400); }
     if (!doc || typeof doc !== 'object' || !Array.isArray(doc.logs)) return json('{"error":"bad data"}', 400);
     const now = Date.now(), day = new Date(now).toISOString().slice(0, 10);
+    // safety net: if this save removes many sessions or starts over, keep a copy of what was there
+    const old = await env.DB.prepare("SELECT json_array_length(json_extract(doc,'$.logs')) AS n, json_extract(doc,'$.cut') AS cut, doc FROM docs WHERE id = ?1").bind(id).first();
+    if (old && ((old.n || 0) - doc.logs.length >= 3 || (Number(doc.cut) || 0) > (Number(old.cut) || 0)))
+      await env.DB.prepare('INSERT OR IGNORE INTO backups (id, day, doc) VALUES (?1, ?2, ?3)').bind(id, 'before-' + new Date(now).toISOString().slice(0, 16), old.doc).run();
     await env.DB.batch([
       env.DB.prepare('INSERT INTO docs (id, doc, u, updated_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(id) DO UPDATE SET doc = ?2, u = ?3, updated_at = ?4')
         .bind(id, body, Number(doc.u) || 0, now),
