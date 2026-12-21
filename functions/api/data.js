@@ -31,5 +31,15 @@ export async function onRequest({ request, env }) {
     ]);
     return json('{"ok":true}');
   }
+  if (request.method === 'DELETE') {
+    // the user asked to remove everything: the log, every daily backup, linked devices and trends
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM docs WHERE id = ?1').bind(id),
+      env.DB.prepare('DELETE FROM backups WHERE id = ?1').bind(id),
+      env.DB.prepare('DELETE FROM alias WHERE target = ?1 OR id = ?1').bind(id),
+      env.DB.prepare('DELETE FROM anon WHERE uid = ?1').bind(id),
+    ]);
+    return json('{"ok":true}');
+  }
   return json('{"error":"method"}', 405);
 }

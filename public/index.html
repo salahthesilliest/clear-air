@@ -182,6 +182,83 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 #v-set .card h2{margin-bottom:6px}
 .setrow{display:grid;grid-template-columns:1fr 120px;gap:10px;align-items:center;margin:10px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== v2: onboarding, My Vape, missions, health, cloud character, motion ===== */
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes shine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(120%)}}
+@keyframes popIn{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+.view.on>.card,.view.on>#bannerSlot>*{animation:rise .5s cubic-bezier(.2,.9,.25,1.15) both}
+.view.on>.card:nth-child(2){animation-delay:.05s}.view.on>.card:nth-child(3){animation-delay:.1s}.view.on>.card:nth-child(4){animation-delay:.15s}.view.on>.card:nth-child(5){animation-delay:.2s}.view.on>.card:nth-child(n+6){animation-delay:.25s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* cloud character in the hero */
+.mood{width:64px;height:46px;margin:0 auto 2px;animation:bob 4s ease-in-out infinite;filter:drop-shadow(0 4px 10px #0004)}
+
+/* My Vape card */
+.dev{position:relative;overflow:hidden;padding:0!important}
+.dev .dtop{display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:center;padding:18px 18px 6px;background:radial-gradient(130% 120% at 0% 0%,color-mix(in srgb,var(--ok) 22%,transparent),transparent 60%)}
+.dev .ph{width:118px;height:132px;display:grid;place-items:center;position:relative}
+.dev .ph img{max-width:100%;max-height:132px;object-fit:contain;filter:drop-shadow(0 14px 18px #0005);animation:bob 5s ease-in-out infinite}
+.dev .ph.raw img{border-radius:18px;object-fit:cover;width:104px;height:124px;animation:none}
+.dev .ph .noimg{width:74px;height:120px;border-radius:22px;background:linear-gradient(160deg,var(--sky2),var(--sky));display:grid;place-items:center;color:#fff;font:700 24px Unbounded;box-shadow:0 14px 22px #0004}
+.dev h3{margin:0;font-size:18px;line-height:1.2}.dev .model{color:var(--muted);font-size:14px;margin-top:2px}
+.dchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.dchip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--bg)}
+.dchip.n{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.dev .dbody{padding:8px 18px 18px}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden;position:relative;margin:8px 0 6px}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ok),#2f80ff);transition:width .9s cubic-bezier(.2,.9,.25,1)}
+.meter i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#fff6 50%,transparent 70%);animation:shine 3s ease-in-out infinite}
+.dline{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.dstats div{background:var(--bg);border-radius:14px;padding:10px 8px;text-align:center}.dstats b{display:block;font:700 17px Unbounded}.dstats small{color:var(--muted);font-size:11.5px}
+.drow{display:flex;gap:8px;margin-top:12px}.drow button{flex:1}
+.est{font-size:11px;color:var(--muted);margin-top:8px}
+
+/* mission */
+.mission{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center}
+.mission .mi{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:linear-gradient(140deg,#ffd54f33,#ff8a6533)}
+.mission b{display:block}.mission small{color:var(--muted)}
+.mission.done .mi{background:color-mix(in srgb,var(--ok) 25%,transparent);animation:popIn .5s both}
+
+/* health timeline */
+.htl{list-style:none;margin:0;padding:0;position:relative}
+.htl li{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:8px 0;position:relative}
+.htl li::before{content:"";position:absolute;left:16px;top:34px;bottom:-8px;width:2px;background:var(--line)}.htl li:last-child::before{display:none}
+.htl .dot2{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-size:15px;position:relative;z-index:1}
+.htl li.ok .dot2{background:var(--ok);color:#06211b}
+.htl li.nx .dot2{background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0)}.htl li.nx .dot2 span{width:26px;height:26px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.htl b{display:block;font-size:14.5px}.htl small{color:var(--muted);font-size:13px}
+
+/* onboarding */
+#ob{position:fixed;inset:0;z-index:80;background:radial-gradient(120% 80% at 50% 0%,var(--sky2),var(--sky) 75%);color:var(--on);display:none;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom))}
+#ob.on{display:flex}
+#ob .obbar{height:6px;border-radius:99px;background:#ffffff24;overflow:hidden}#ob .obbar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .5s cubic-bezier(.2,.9,.25,1)}
+#ob .obtop{display:flex;align-items:center;gap:12px}#ob .obtop .obbar{flex:1}#ob .obback{width:40px;height:40px;border-radius:50%;background:#ffffff1a;font-size:18px}
+#ob .obb{flex:1;overflow-y:auto;padding:18px 0 10px;display:flex;flex-direction:column;animation:rise .45s cubic-bezier(.2,.9,.25,1.1) both}
+#ob h2{font-size:26px;line-height:1.2;margin:10px 0 8px}#ob p.lead{color:#d6ece6;margin:0 0 18px}
+#ob .ocard{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:18px;background:#ffffff14;border:2px solid transparent;margin-bottom:10px;color:#fff;transition:transform .15s,background .2s}
+#ob .ocard:active{transform:scale(.98)}#ob .ocard[aria-pressed=true]{background:#ffffff2b;border-color:var(--ok)}
+#ob .ocard .oi{font-size:26px;text-align:center}#ob .ocard b{display:block;font-size:16px}#ob .ocard small{color:#cfe5df}
+#ob .ochips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#ob .ochip{padding:10px 14px;border-radius:99px;background:#ffffff1a;border:2px solid transparent;color:#fff;font-weight:600}#ob .ochip[aria-pressed=true]{border-color:var(--ok);background:#ffffff2b}
+#ob label.f{display:block;font-size:13px;color:#cfe5df;margin:10px 0 6px}
+#ob input[type=text],#ob input[type=number],#ob select{width:100%;height:54px;border-radius:16px;border:0;background:#ffffff1f;color:#fff;padding:0 16px;font:inherit;font-size:17px}
+#ob input::placeholder{color:#ffffff80}#ob select option{color:#000}
+#ob .obgo{height:58px;border-radius:18px;background:#fff;color:var(--sky);font:700 17px "DM Sans";margin-top:8px;transition:transform .15s,opacity .2s}#ob .obgo:active{transform:scale(.98)}#ob .obgo:disabled{opacity:.4}
+#ob .obskip{height:46px;color:#d6ece6;font-weight:600}
+#ob .hero2{display:grid;place-items:center;flex:1;margin-bottom:10px}#ob .hero2 svg{width:min(62vw,240px);height:auto;animation:bob 5s ease-in-out infinite;filter:drop-shadow(0 20px 30px #0005)}
+#ob .dots{display:flex;gap:6px;justify-content:center;margin:12px 0}#ob .dots i{width:8px;height:8px;border-radius:99px;background:#ffffff40;transition:width .3s}#ob .dots i.on{width:22px;background:#fff}
+#ob .phbox{height:220px;border-radius:24px;background:#ffffff12;display:grid;place-items:center;position:relative;overflow:hidden;margin-bottom:12px;border:2px dashed #ffffff40}
+#ob .phbox img{max-height:200px;max-width:90%;object-fit:contain;filter:drop-shadow(0 16px 20px #0006)}
+#ob .phbox .busy{position:absolute;inset:0;display:grid;place-items:center;background:#0008;font-weight:700}
+#ob .sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#ob .sug button{padding:6px 12px;border-radius:99px;background:#ffffff14;font-size:13px;color:#fff}
+#ob .cons{background:#ffffff12;border-radius:18px;padding:14px 16px;margin-bottom:10px;font-size:14.5px;color:#e4f3ef}
+#ob .cons b{color:#fff}
+#ob .tgl{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#ffffff12;border-radius:18px;padding:14px 16px;margin-bottom:10px}#ob .tgl small{display:block;color:#cfe5df;font-size:13px}
+.reveal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px}.reveal div{background:#ffffff16;border-radius:18px;padding:16px;text-align:center;animation:popIn .6s both}.reveal div:nth-child(2){animation-delay:.15s}.reveal b{display:block;font:700 24px Unbounded}.reveal small{color:#cfe5df}
+
 </style>
 </head>
 <body>
@@ -392,7 +469,7 @@ const CF=!(typeof claude!=='undefined'&&claude&&claude.use);let KEY='';
 if(CF){try{const m=location.hash.match(/k=([\w-]{16,})/);if(m)localStorage.setItem('clearair_key',m[1])
   KEY=localStorage.getItem('clearair_key')||'';if(!KEY){KEY=[...crypto.getRandomValues(new Uint8Array(18))].map(b=>b.toString(36).padStart(2,'0')).join('');localStorage.setItem('clearair_key',KEY)}if(!m)history.replaceState(null,'',location.pathname+'#k='+KEY)}catch(e){}}
 const clean=o=>JSON.parse(JSON.stringify(o,(k,v)=>k[0]==='_'?undefined:v));
-const api=async(m,body)=>{const r=await fetch('/api/data',{method:m,headers:{'x-key':KEY,'content-type':'application/json'},body,cache:'no-store'});if(!r.ok)throw new Error('sync '+r.status);return m==='GET'?r.json():null};
+const api=async(m,body)=>{if(S.consent&&S.consent.sync===false)return null;const r=await fetch('/api/data',{method:m,headers:{'x-key':KEY,'content-type':'application/json'},body,cache:'no-store'});if(!r.ok)throw new Error('sync '+r.status);return m==='GET'?r.json():null};
 async function cfPull(){const r=await api('GET');if(!r)return true;const rr=fix(r),m=union(S,rr);
   if(sig(m)!==sig(S)){S=m;known=new Set(S.logs.map(l=>l.id));try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}render()}return sig(m)!==sig(rr)}
 function save(){trackDel();S.u=Date.now();try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}clearTimeout(tmr);tmr=setTimeout(flush,400);render()}
@@ -878,8 +955,208 @@ function frame(){cx.clearRect(0,0,W,Hh);const want=Math.round((4+haze*34)*Math.m
 size();frame();if(red)setInterval(frame,2000);
 
 const fitH=()=>{let h=(window.visualViewport&&visualViewport.height)||innerHeight;const sh=screen.height||0;const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!app&&sh&&matchMedia('(pointer:coarse)').matches&&h>sh-30)h=sh-104;document.documentElement.style.setProperty('--H',app?'100vh':Math.round(h)+'px');document.documentElement.classList.add('fit')};fitH();addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);
+
+/* ===================== Clear Air v2 =====================
+   onboarding · My Vape · nicotine · missions · health timeline · cloud mood · privacy */
+const NIC={salt:'Nicotine salt',free:'Freebase',syn:'Synthetic',zero:'0 mg (no nicotine)',unsure:'Not sure'};
+const DTYPE={disp:['Disposable','🧃','Pre-filled, used until empty'],pod:['Closed pod','💊','Battery + pre-filled pods'],refill:['Refillable pod','🧪','Pods you fill with liquid'],mod:['Pen or mod','🔋','Tank, coils, adjustable power']};
+const BRANDS=['Geek Bar','Lost Mary','Elf Bar','Vuse','Juul','RAZ','Breeze','Hyde','Vozol','Mr Fog','Smok','Vaporesso','Uwell','Geekvape','Voopoo','Oxva'];
+const COUNTRIES={'Morocco':0,'France':20,'Spain':20,'Belgium':20,'Netherlands':20,'Germany':20,'Italy':20,'United Kingdom':20,'Canada':20,'United States':0,'Australia':-1,'UAE':0,'Saudi Arabia':0,'Other':0};
+const MISSIONS=[
+ ['⏰','Push your first vape back 30 minutes after waking'],['💧','Drink a full glass of water when a craving starts'],['🚶','Swap one session for a 5-minute walk'],
+ ['🚪','Leave your vape in another room for one hour'],['🌬️','Beat one craving with the breathing screen'],['✍️','Log every session today, even the small ones'],
+ ['🗣️','Tell one person you are cutting down'],['⌛','Wait 30 minutes past one open window'],['🛏️','Keep the vape out of the bedroom tonight'],
+ ['🍬','Replace your after-food session with gum or a mint'],['📝','Write one line on why you want to stop'],['🧘','Stretch for 2 minutes when you would usually vape'],
+ ['☕','Have your coffee without the vape'],['📵','Put the vape away during your next meal'],['🎮','Play Fly the cloud once instead of vaping'],
+ ['🌙','No vaping in the last hour before sleep'],['🚿','Take a cold splash of water on your face during a craving'],['🎧','Play one song and wait until it ends before vaping'],
+ ['🧮','Check your stats and spot your busiest hour'],['🤝','Spend 30 minutes with someone who does not vape'],['🥕','Keep something crunchy nearby today'],
+ ['🏃','Do 10 squats or push-ups when a craving hits'],['📆','Hit your daily limit with one session to spare'],['🔕','Skip the session you have right after work'],
+ ['🫁','Take 5 slow breaths before every session today'],['🧹','Clear out old empty pods and devices'],['💬','Name the trigger every time you log today'],['🌞','Get 10 minutes of daylight outside']];
+const HEALTH=[[20/60,'Heart rate and blood pressure start to settle'],[2,'Nicotine in your blood has roughly halved'],[8,'Most nicotine has left your bloodstream'],
+ [24,'Nicotine is mostly cleared. Cravings can feel strong, that is normal'],[72,'Cravings usually peak around now, then start to ease'],[168,'Taste and smell often get sharper'],
+ [336,'Breathing and circulation begin to improve'],[720,'Coughing and short breath often ease'],[2160,'New habits start to feel automatic']];
+
+const v2esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function cloudFace(m){const eyes=m==='sad'?'<path d="M38 41q4-4 8 0M58 41q4-4 8 0" stroke="#24524a" stroke-width="3" fill="none" stroke-linecap="round"/>':m==='happy'?'<path d="M38 43q4-5 8 0M58 43q4-5 8 0" stroke="#24524a" stroke-width="3" fill="none" stroke-linecap="round"/>':'<circle cx="42" cy="42" r="3.4" fill="#24524a"/><circle cx="62" cy="42" r="3.4" fill="#24524a"/>';
+  const mouth=m==='sad'?'<path d="M45 55q7-5 14 0" stroke="#24524a" stroke-width="3" fill="none" stroke-linecap="round"/>':m==='happy'?'<path d="M43 50q9 9 18 0" stroke="#24524a" stroke-width="3" fill="#ff8a7a" stroke-linecap="round"/>':'<path d="M46 52q6 4 12 0" stroke="#24524a" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  const col=m==='sad'?'#cfd8dc':'#ffffff';
+  return `<svg viewBox="0 0 104 74" aria-hidden="true"><g fill="${col}"><circle cx="30" cy="44" r="20"/><circle cx="52" cy="32" r="26"/><circle cx="76" cy="44" r="20"/><rect x="18" y="44" width="70" height="22" rx="11"/></g>${m==='happy'?'<circle cx="33" cy="51" r="4" fill="#ffb4a3" opacity=".8"/><circle cx="71" cy="51" r="4" fill="#ffb4a3" opacity=".8"/>':''}${eyes}${mouth}</svg>`}
+
+/* ---------- nicotine + device maths ---------- */
+function devStats(d){if(!d)return null;const L=sorted().filter(l=>!l.est&&l.t>=(d.start||0)&&(!d.end||l.t<=d.end));
+  const used=L.reduce((a,l)=>a+(+l.puffs||0),0),now=Date.now(),wk=S.logs.filter(l=>!l.est&&l.t>now-7*864e5).reduce((a,l)=>a+(+l.puffs||0),0)/7;
+  const lpp=(d.ml&&d.rated)?d.ml/d.rated:0.005,mgp=(d.nic&&d.nic.kind!=='zero'&&+d.nic.mg)?(+d.nic.mg)*lpp:0;
+  const left=d.rated?Math.max(0,d.rated-used):null,days=left!=null&&wk>0?left/wk:null;
+  const todayP=S.logs.filter(l=>dk(l.t)===dk(now)).reduce((a,l)=>a+(+l.puffs||0),0);
+  return{used,left,days,mgp,todayMg:todayP*mgp,wkMg:wk*mgp,pct:d.rated?Math.min(100,used/d.rated*100):null,ndays:Math.max(1,Math.round((now-(d.start||now))/864e5))}}
+const nicTxt=d=>!d||!d.nic?'':(d.nic.kind==='zero'?'0 mg':`${NIC[d.nic.kind]&&d.nic.kind!=='unsure'?NIC[d.nic.kind].replace('Nicotine ','')+' · ':''}${d.nic.mg?d.nic.mg+' mg/ml':'strength unknown'}`);
+const fmtMg=x=>x>=10?Math.round(x)+' mg':(Math.round(x*10)/10)+' mg';
+
+function renderDev(){let el=$('#devCard');if(!el){el=document.createElement('div');el.className='card dev';el.id='devCard';const t=$('#v-now .card');t.parentNode.insertBefore(el,t)}
+  const d=S.dev;if(!d){el.innerHTML=`<div class="dbody" style="padding-top:18px"><h2>Add your vape</h2><p class="note">Snap a photo, add the brand and nicotine, and Clear Air shows puffs left and how much nicotine you take each day.</p><button class="save" id="devAdd">Add my vape</button></div>`;$('#devAdd').onclick=()=>onboard({only:'dev'});return}
+  const s=devStats(d),T=DTYPE[d.type]||DTYPE.disp;
+  el.innerHTML=`<div class="dtop"><div class="ph${d.raw?' raw':''}">${d.photo?`<img src="${d.photo}" alt="Your ${v2esc(d.brand||'vape')}">`:`<div class="noimg">${v2esc((d.brand||T[0])[0])}</div>`}</div>
+    <div><small class="note" style="margin:0">Your current device</small><h3>${v2esc(d.brand||T[0])}</h3><div class="model">${v2esc(d.model||T[0])}</div>
+    <div class="dchips"><span class="dchip n">${v2esc(nicTxt(d))}</span><span class="dchip">${T[1]} ${T[0]}</span>${d.counter?'<span class="dchip">Built-in counter</span>':''}</div></div></div>
+    <div class="dbody">${d.rated?`<div class="meter"><i style="width:${s.pct}%"></i></div><div class="dline"><span>${s.used.toLocaleString()} puffs logged</span><span>of ${(+d.rated).toLocaleString()}</span></div>`:''}
+    <div class="dstats"><div><b>${fmtMg(s.todayMg)}</b><small>nicotine today</small></div><div><b>${s.days!=null?(s.days>99?'99+':Math.max(0,Math.round(s.days))):s.ndays}</b><small>${s.days!=null?'days left at your pace':'days on this device'}</small></div><div><b>${fmtMg(s.wkMg)}</b><small>daily average</small></div></div>
+    <p class="est">Nicotine is an estimate from ${d.ml&&d.rated?'your device size':'an average puff'}. ${d.counter?'Your vape counts its own puffs: you can enter its number when you log.':''}</p>
+    <div class="drow"><button class="mini" id="devFin">Finished it</button><button class="mini" id="devEd">Edit</button></div></div>`;
+  $('#devEd').onclick=()=>onboard({only:'dev'});
+  $('#devFin').onclick=()=>finishDev()}
+function finishDev(){const d=S.dev,s=devStats(d);openSheet(`<h2>Device finished</h2><p class="note">This one lasted ${s.ndays} day${s.ndays>1?'s':''} with ${s.used.toLocaleString()} puffs logged. What's next?</p>
+  <div class="qo"><button class="qb" data-n="down"><b>Step down in nicotine</b><small>Same habit, less nicotine · +100</small></button><button class="qb" data-n="stop"><b>Stop here</b><small>No new device · +250</small></button><button class="qb" data-n="same"><b>Get the same again</b><small>That's okay, keep logging honestly</small></button></div><button class="ghost" id="cx">Cancel</button>`);
+  $('#cx').onclick=closeSheet;
+  document.querySelectorAll('.qb[data-n]').forEach(b=>b.onclick=()=>{const n=b.dataset.n,now=Date.now();S.devs=S.devs||[];S.devs.push({...d,end:now,next:n});S.bonus=(S.bonus||0)+(n==='down'?100:n==='stop'?250:0);
+    if(n==='stop'){S.dev=null;closeSheet();burst();vib([20,40,20]);toast('Device retired. That is a big step. +250');save();return}
+    S.dev={...d,id:rid(),start:now,end:null,photo:d.photo};closeSheet();if(n==='down'){onboard({only:'nic'});toast('Pick your new lower strength. +100')}else{toast('New device started');save()}})}
+
+/* ---------- daily mission ---------- */
+function todayMission(){const n=Math.floor((sod(Date.now())-sod(new Date(2026,0,1)))/864e5);return MISSIONS[((n%MISSIONS.length)+MISSIONS.length)%MISSIONS.length]}
+function renderMission(){let el=$('#misCard');if(!el){el=document.createElement('div');el.className='card';el.id='misCard';const lc=$('#levelCard');lc.parentNode.insertBefore(el,lc)}
+  const [ic,t]=todayMission(),k=dk(Date.now()),done=(S.mis||{})[k];
+  el.innerHTML=`<div class="mission${done?' done':''}"><div class="mi">${done?'✅':ic}</div><div><small>Today's mission · +40</small><b>${v2esc(t)}</b></div>${done?'<small>Done</small>':'<button class="mini pri" id="misOk">Done</button>'}</div>`;
+  if(!done)$('#misOk').onclick=e=>{S.mis=S.mis||{};S.mis[k]=1;pop(e,'+40');burst();vib(25);toast('Mission complete. +40');save()}}
+
+/* ---------- health timeline ---------- */
+function renderHealth(){let el=$('#hlCard');if(!el){el=document.createElement('div');el.className='card';el.id='hlCard';const v=$('#v-stats');v.insertBefore(el,v.firstChild)}
+  const L=sorted().filter(l=>!l.est),last=L[L.length-1];if(!last){el.innerHTML='<h2>Your body since the last session</h2><p class="note">Log a session to start this timeline.</p>';return}
+  const h=(Date.now()-last.t)/H;let nx=-1;HEALTH.forEach((x,i)=>{if(nx<0&&h<x[0])nx=i});
+  const lbl=x=>x<1?Math.round(x*60)+' min':x<48?x+' h':x<336?Math.round(x/24)+' days':x<1440?Math.round(x/168)+' weeks':Math.round(x/720)+' months';
+  el.innerHTML=`<h2>Your body since the last session</h2><p class="note" style="margin-top:-6px">${fmtD(Date.now()-last.t)} without nicotine. Real time, sleep included.</p><ul class="htl">${HEALTH.map((x,i)=>{const ok=h>=x[0],isn=i===nx,pr=isn?Math.round(Math.min(1,h/x[0])*100):0;
+    return `<li class="${ok?'ok':isn?'nx':''}" style="--p:${pr}"><div class="dot2">${ok?'✓':isn?'<span>'+pr+'%</span>':''}</div><div><b>${lbl(x[0])}</b><small>${x[1]}</small></div></li>`}).join('')}</ul>
+    <p class="est">Typical timings from research on nicotine and quitting smoking. Vaping varies by person and device; this is not medical advice.</p>`}
+
+/* ---------- nicotine stats + device history ---------- */
+function renderNicStats(){let el=$('#nicCard');if(!el){el=document.createElement('div');el.className='card';el.id='nicCard';const v=$('#v-stats'),h=$('#hlCard');v.insertBefore(el,h?h.nextSibling:v.firstChild)}
+  const d=S.dev||(S.devs||[]).slice(-1)[0];if(!d){el.innerHTML='<h2>Nicotine</h2><p class="note">Add your vape to see nicotine per day.</p>';return}
+  const mgp=devStats(d).mgp,now=Date.now(),days=[...Array(7)].map((_,i)=>sod(now)-(6-i)*864e5),vals=days.map(t=>S.logs.filter(l=>dk(l.t)===dk(t)).reduce((a,l)=>a+(+l.puffs||0),0)*mgp),mx=Math.max(...vals,0.1);
+  const past=(S.devs||[]).slice(-4).reverse();
+  el.innerHTML=`<h2>Nicotine per day</h2><div class="bars" style="height:120px">${vals.map((v,i)=>`<div class="bar"><i style="height:${v/mx*100}%"></i><small>${new Date(days[i]).toLocaleDateString([],{weekday:'narrow'})}</small></div>`).join('')}</div>
+    <p class="note">Estimated from your puffs and ${v2esc(nicTxt(d))}. This week ≈ ${fmtMg(vals.reduce((a,b)=>a+b,0))}.</p>
+    ${past.length?`<h2 style="margin-top:14px">Past devices</h2>${past.map(p=>`<div class="row" style="padding:8px 0"><span class="t">${new Date(p.end).toLocaleDateString([],{day:'numeric',month:'short'})}</span><span class="d">${v2esc(p.brand||DTYPE[p.type][0])} · ${v2esc(nicTxt(p))}<br><small>${Math.max(1,Math.round((p.end-p.start)/864e5))} days · ${p.next==='down'?'stepped down':p.next==='stop'?'stopped':'replaced'}</small></span></div>`).join('')}`:''}`}
+
+/* ---------- image cut-out (on the phone) ---------- */
+function fileToImg(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
+function shrink(img,max,type,q){const k=Math.min(1,max/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)),c=document.createElement('canvas');c.width=Math.round((img.naturalWidth||img.width)*k);c.height=Math.round((img.naturalHeight||img.height)*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL(type,q)}
+function trimAlpha(img){const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const x=c.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,e=0,f=0;
+  for(let y=0;y<c.height;y+=2)for(let X=0;X<c.width;X+=2)if(d[(y*c.width+X)*4+3]>20){if(X<a)a=X;if(X>e)e=X;if(y<b)b=y;if(y>f)f=y}
+  if(e<=a||f<=b)return img;const o=document.createElement('canvas');o.width=e-a+8;o.height=f-b+8;o.getContext('2d').drawImage(c,a-4,b-4,o.width,o.height,0,0,o.width,o.height);const im=new Image();im.src=o.toDataURL();return new Promise(r=>{im.onload=()=>r(im)})}
+async function cutout(file,onp){const img=await fileToImg(file),small=shrink(img,900,'image/jpeg',.9);
+  try{const mod=await Promise.race([import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm'),new Promise((_,r)=>setTimeout(()=>r('timeout'),20000))]);
+    const rb=mod.removeBackground||mod.default;const blob=await Promise.race([rb(small,{model:'isnet_quint8',output:{format:'image/png'},progress:(k,c,t)=>onp&&onp(t?Math.round(c/t*100):0)}),new Promise((_,r)=>setTimeout(()=>r('timeout'),120000))]);
+    const url=URL.createObjectURL(blob),im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url}),tr=await trimAlpha(im);
+    return{photo:shrink(tr,360,'image/webp',.85),raw:false}}
+  catch(e){const png=/png|webp/.test(file.type);return{photo:shrink(img,360,png?'image/webp':'image/jpeg',.82),raw:!png}}}
+
+/* ---------- onboarding ---------- */
+function onboard(opt={}){let ov=$('#ob');if(!ov){ov=document.createElement('div');ov.id='ob';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');document.body.appendChild(ov)}
+  const me=S.me||{},d0=S.dev||{};const A={name:me.name||'',by:me.by||'',country:me.country||'',type:d0.type||'',brand:d0.brand||'',model:d0.model||'',photo:d0.photo||'',raw:!!d0.raw,
+    kind:(d0.nic&&d0.nic.kind)||'',mg:(d0.nic&&d0.nic.mg)||'',rated:d0.rated||'',ml:d0.ml||'',counter:!!d0.counter,price:d0.price||'',cur:d0.cur||'MAD',anon:!!(S.consent&&S.consent.anon)};
+  const full=!opt.only,isNew=!S.prof;
+  let steps=opt.only==='dev'?['type','device','nic','size','price']:opt.only==='nic'?['nic']:opt.only==='me'?['about']:['welcome','about','type','device','nic','size','price','data'];
+  let i=0,slide=0;
+  const close=()=>{ov.classList.remove('on');document.documentElement.style.overflow=''};
+  const finish=()=>{const now=Date.now();S.me={name:A.name.trim(),by:+A.by||null,country:A.country};
+    if(A.type){const same=S.dev&&S.dev.type===A.type&&S.dev.brand===A.brand;S.dev={id:same?S.dev.id:rid(),start:same?S.dev.start:(S.dev&&opt.only==='nic'?S.dev.start:now),type:A.type,brand:A.brand.trim(),model:A.model.trim(),photo:A.photo,raw:A.raw,nic:{kind:A.kind||'unsure',mg:+A.mg||0},rated:+A.rated||0,ml:+A.ml||0,counter:A.counter,price:+A.price||0,cur:A.cur}}
+    if(full)S.consent={sync:true,anon:A.anon,t:now};S.ob=2;close();save();setTimeout(v2Anon,1500);
+    if(full&&isNew)setTimeout(quiz,350);else toast(opt.only?'Saved':'You are all set')};
+  const bar=()=>`<div class="obtop">${i>0||slide>0?'<button class="obback" id="obB" aria-label="Back">‹</button>':(opt.only||!isNew?'<button class="obback" id="obX" aria-label="Close">✕</button>':'')}<div class="obbar"><i style="width:${(i+1)/steps.length*100}%"></i></div></div>`;
+  const go=n=>{i=n;draw()};
+  const cardOpt=(k,v,ic,t,s)=>`<button class="ocard" data-k="${k}" data-v="${v}" aria-pressed="${A[k]===v}"><span class="oi">${ic}</span><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span></button>`;
+  const chip=(k,v,t)=>`<button class="ochip" data-k="${k}" data-v="${v}" aria-pressed="${String(A[k])===String(v)}">${t}</button>`;
+  const S2={
+   welcome:()=>{const W=isNew?[['Take back control','Track every session in one tap, and let the gap between them grow on its own.','calm'],['Beat cravings','Breathe, play, and ride out the urge. Cravings peak in about 3 minutes.','happy'],['See real progress','Your device, your nicotine, your streaks and badges, all in one place.','happy']]
+      :[['Clear Air just got bigger','Your vape, your nicotine and daily missions are now part of the app.','happy'],['Your data, your call','A few questions, all optional except your age. Change them any time.','calm']];
+      const w=W[Math.min(slide,W.length-1)];
+      return `<div class="hero2">${cloudFace(w[2])}</div><h2>${w[0]}</h2><p class="lead">${w[1]}</p><div class="dots">${W.map((_,k)=>`<i class="${k===slide?'on':''}"></i>`).join('')}</div>
+        <button class="obgo" id="obN">${slide<W.length-1?'Next':isNew?'Let’s set you up':'Show me'}</button>`},
+   about:()=>{const y=new Date().getFullYear();return `<h2>About you</h2><p class="lead">So the plan fits your life. Only your birth year is required.</p>
+      <label class="f" for="obName">First name (optional)</label><input type="text" id="obName" autocomplete="given-name" value="${v2esc(A.name)}" placeholder="Your name">
+      <label class="f" for="obBy">Birth year</label><input type="number" id="obBy" inputmode="numeric" min="1920" max="${y}" value="${v2esc(A.by)}" placeholder="e.g. 1996">
+      <label class="f" for="obC">Country</label><select id="obC"><option value="">Choose…</option>${Object.keys(COUNTRIES).map(c=>`<option ${A.country===c?'selected':''}>${c}</option>`).join('')}</select>
+      <div style="flex:1"></div><button class="obgo" id="obN">Continue</button>`},
+   adult:()=>`<div class="hero2">${cloudFace('calm')}</div><h2>Clear Air is for adults</h2><p class="lead">This app is for people 18 and over. If you want help to stop vaping, talk to a parent, a school nurse or a doctor. They can help you without judging.</p><div style="flex:1"></div><button class="obgo" id="obBk">Go back</button>`,
+   type:()=>`<h2>What do you vape?</h2><p class="lead">Pick the closest one.</p>${Object.entries(DTYPE).map(([k,v])=>cardOpt('type',k,v[1],v[0],v[2])).join('')}`,
+   device:()=>`<h2>Your device</h2><p class="lead">Add a photo and Clear Air will cut it out for your card. It stays on your phone and in your private sync.</p>
+      <div class="phbox" id="obPh">${A.photo?`<img src="${A.photo}" alt="Your device">`:'<span>📷 Tap to add a photo</span>'}</div><input type="file" id="obFile" accept="image/*" hidden>
+      <label class="f" for="obBr">Brand</label><input type="text" id="obBr" value="${v2esc(A.brand)}" placeholder="e.g. Lost Mary" autocomplete="off"><div class="sug">${BRANDS.slice(0,8).map(b=>`<button data-b="${b}">${b}</button>`).join('')}</div>
+      <label class="f" for="obMo">Model (optional)</label><input type="text" id="obMo" value="${v2esc(A.model)}" placeholder="e.g. MT35000">
+      <div style="flex:1"></div><button class="obgo" id="obN">Continue</button>`,
+   nic:()=>{const cap=COUNTRIES[A.country];return `<h2>Nicotine</h2><p class="lead">It's on the box or pod, often as mg/ml or %. 5% = 50 mg/ml.</p>
+      <div class="ochips">${Object.entries(NIC).map(([k,v])=>chip('kind',k,v)).join('')}</div>
+      ${A.kind==='zero'?'':`<label class="f">Strength (mg/ml)</label><div class="ochips">${[3,6,10,12,18,20,35,50].map(v=>chip('mg',v,v)).join('')}</div>`}
+      ${cap>0?`<p class="lead" style="font-size:13.5px">In ${v2esc(A.country)} the legal maximum is ${cap} mg/ml.</p>`:cap<0?`<p class="lead" style="font-size:13.5px">In ${v2esc(A.country)} nicotine vapes need a prescription.</p>`:''}
+      <div style="flex:1"></div><button class="obgo" id="obN" ${A.kind?'':'disabled'}>Continue</button>`},
+   size:()=>A.type==='disp'||A.type==='pod'?`<h2>How big is it?</h2><p class="lead">The puff number on the box. Skip if you don't know.</p><div class="ochips">${[600,2500,5000,10000,15000,25000,35000,60000].map(v=>chip('rated',v,v.toLocaleString())).join('')}</div>
+      <label class="f" for="obMl">Liquid in ml (optional)</label><input type="number" id="obMl" inputmode="decimal" value="${v2esc(A.ml)}" placeholder="e.g. 2">
+      <button class="ocard" id="obCt" aria-pressed="${A.counter}"><span class="oi">🔢</span><span><b>It has a screen with a puff counter</b><small>Then you can enter its number</small></span></button>
+      <div style="flex:1"></div><button class="obgo" id="obN">Continue</button><button class="obskip" id="obS">Skip</button>`
+     :`<h2>How much liquid?</h2><p class="lead">Pod or tank size in ml. Skip if you don't know.</p><div class="ochips">${[1,2,3,4,5,6].map(v=>chip('ml',v,v+' ml')).join('')}</div><div style="flex:1"></div><button class="obgo" id="obN">Continue</button><button class="obskip" id="obS">Skip</button>`,
+   price:()=>`<h2>What does one cost?</h2><p class="lead">Optional. Only you see it.</p><div style="display:grid;grid-template-columns:1fr 110px;gap:8px"><input type="number" id="obPr" inputmode="decimal" value="${v2esc(A.price)}" placeholder="Price"><select id="obCu">${['MAD','EUR','USD','GBP','CAD','AED','SAR'].map(c=>`<option ${A.cur===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div style="flex:1"></div><button class="obgo" id="obN">${full?'Continue':'Save'}</button><button class="obskip" id="obS">Skip</button>`,
+   data:()=>`<h2>Your data, your call</h2><div class="cons"><b>What we keep:</b> your logs, plan, device and answers, so the app can coach you.</div>
+      <div class="cons"><b>Where:</b> on this phone and in your private, encrypted-in-transit sync, linked only to your private link. Your photo is never shown to anyone else.</div>
+      <div class="cons"><b>Your rights:</b> export or delete everything in Settings at any time.</div>
+      <div class="tgl"><span><b>Share anonymous trends</b><small>Country, age band, device type and daily averages, never photos, names or brands. Helps us improve plans.</small></span><button class="sw" id="obAn" role="switch" aria-checked="${A.anon}"><i></i></button></div>
+      <div style="flex:1"></div><button class="obgo" id="obN">${isNew?'Agree and continue':'Agree and finish'}</button>`};
+  const draw=()=>{const k=steps[i];ov.innerHTML=bar()+`<div class="obb">${S2[k]()}</div>`;ov.classList.add('on');document.documentElement.style.overflow='hidden';
+    const n=$('#obN'),nx=()=>{vib(10);if(i<steps.length-1)go(i+1);else finish()};
+    if($('#obB'))$('#obB').onclick=()=>{if(steps[i]==='welcome'&&slide>0){slide--;draw()}else go(Math.max(0,i-1))};
+    if($('#obX'))$('#obX').onclick=()=>{S.ob=S.ob||1;close();save()};
+    if($('#obS'))$('#obS').onclick=nx;
+    ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const kk=b.dataset.k,v=b.dataset.v;A[kk]=isNaN(+v)?v:+v;vib(8);
+      if(kk==='type'){A.rated=A.rated||'';setTimeout(nx,160);draw();return}draw()});
+    if(k==='welcome')n.onclick=()=>{const W=isNew?3:2;if(slide<W-1){slide++;draw()}else nx()};
+    if(k==='about')n.onclick=()=>{A.name=$('#obName').value;A.by=$('#obBy').value;A.country=$('#obC').value;const y=new Date().getFullYear(),by=+A.by;
+      if(!by||by<1920||by>y){$('#obBy').focus();toast('Please enter your birth year');return}
+      if(y-by<18){ov.innerHTML=bar()+`<div class="obb">${S2.adult()}</div>`;$('#obBk').onclick=draw;return}nx()};
+    if(k==='device'){const ph=$('#obPh'),fi=$('#obFile');ph.onclick=()=>fi.click();
+      fi.onchange=async()=>{const f=fi.files[0];if(!f)return;ph.innerHTML='<div class="busy" id="obBusy">Cutting out your vape…</div>';
+        const r=await cutout(f,p=>{const b=$('#obBusy');if(b)b.textContent=p?`Getting the cut-out tool ready… ${p}%`:'Cutting out your vape…'});A.photo=r.photo;A.raw=r.raw;ph.innerHTML=`<img src="${A.photo}" alt="Your device">`;
+        if(r.raw)toast('Saved your photo. The cut-out tool could not load, you can try again later.')};
+      ov.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{$('#obBr').value=b.dataset.b});
+      n.onclick=()=>{A.brand=$('#obBr').value;A.model=$('#obMo').value;nx()}}
+    if(k==='nic'||k==='type')n&&(n.onclick=nx);
+    if(k==='size'){if($('#obCt'))$('#obCt').onclick=()=>{A.counter=!A.counter;$('#obCt').setAttribute('aria-pressed',A.counter)};n.onclick=()=>{if($('#obMl'))A.ml=$('#obMl').value;nx()}}
+    if(k==='price')n.onclick=()=>{A.price=$('#obPr').value;A.cur=$('#obCu').value;nx()};
+    if(k==='data'){$('#obAn').onclick=()=>{A.anon=!A.anon;$('#obAn').setAttribute('aria-checked',A.anon)};n.onclick=nx}};
+  draw()}
+
+/* ---------- settings additions ---------- */
+function v2Set(){const el=$('#setBody');if(!el)return;const d=S.dev,me=S.me||{};
+  el.insertAdjacentHTML('afterbegin',`<div class="card"><h2>You and your vape</h2>
+    <div class="srow"><div><b>${v2esc(me.name||'Your profile')}</b><small>${me.by?'Born '+me.by:'Birth year not set'}${me.country?' · '+v2esc(me.country):''}</small></div><button class="mini" id="sMe">Edit</button></div>
+    <div class="srow"><div><b>${d?v2esc(d.brand||DTYPE[d.type][0]):'No device yet'}</b><small>${d?v2esc(nicTxt(d))+(d.rated?' · '+(+d.rated).toLocaleString()+' puffs':''):'Add it to see puffs left and nicotine'}</small></div><button class="mini" id="sDev">${d?'Edit':'Add'}</button></div>
+    <div class="srow"><div><b>Run the setup again</b><small>Welcome, device, nicotine and privacy</small></div><button class="mini" id="sOb">Open</button></div></div>`);
+  el.insertAdjacentHTML('beforeend',`<div class="card"><h2>Privacy</h2>
+    <div class="srow"><div><b>Share anonymous trends</b><small>Country, age band, device type and daily averages. Never photos, names or brands.</small></div><button class="sw" id="sAn" role="switch" aria-checked="${!!(S.consent&&S.consent.anon)}"><i></i></button></div>
+    ${CF&&S.consent&&S.consent.sync===false?'<div class="srow"><div><b>Cloud sync is off</b><small>Your log stays on this phone only.</small></div><button class="mini" id="sSync">Turn on</button></div>':''}${CF&&!(S.consent&&S.consent.sync===false)?'<div class="srow"><div><b>Delete my data from the cloud</b><small>Removes your synced log and backups. This phone keeps its copy until you reset.</small></div><button class="mini" id="sDel">Delete</button></div>':''}</div>`);
+  $('#sMe').onclick=()=>onboard({only:'me'});$('#sDev').onclick=()=>onboard({only:'dev'});$('#sOb').onclick=()=>onboard({});
+  $('#sAn').onclick=()=>{S.consent={...(S.consent||{}),anon:!(S.consent&&S.consent.anon),t:Date.now()};save();renderSet()};
+  if($('#sSync'))$('#sSync').onclick=()=>{S.consent={...S.consent,sync:true};save();renderSet();toast('Cloud sync is on')};
+  if($('#sDel'))$('#sDel').onclick=async()=>{if(!await ask('Delete your cloud data?','Your synced log and all daily backups are deleted from the server. Other devices will stop syncing. This cannot be undone.','Delete'))return;
+    try{const r=await fetch('/api/data',{method:'DELETE',headers:{'x-key':KEY}});if(!r.ok)throw 0;S.consent={...(S.consent||{}),sync:false};try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}toast('Cloud data deleted');renderSet()}catch(e){toast('Could not delete right now. Try again.')}}}
+
+/* ---------- anonymous trends (opt-in, once a day) ---------- */
+async function v2Anon(){if(!CF||!S.consent||!S.consent.anon||S.consent.sync===false)return;const k=dk(Date.now());if(S.anonDay===k)return;
+  const y=new Date().getFullYear(),age=S.me&&S.me.by?y-S.me.by:null,band=age==null?null:age<25?'18-24':age<35?'25-34':age<45?'35-44':age<55?'45-54':'55+';
+  const wk=sessions(sorted().filter(l=>!l.est&&l.t>Date.now()-7*864e5)),pf=wk.reduce((a,x)=>a+x.puffs,0);
+  const body={country:(S.me&&S.me.country)||null,age:band,type:S.dev?S.dev.type:null,nic:S.dev&&S.dev.nic?S.dev.nic.kind:null,mg:S.dev&&S.dev.nic?+S.dev.nic.mg||0:null,sessions:Math.round(wk.length/7*10)/10,puffs:Math.round(pf/7*10)/10,goal:S.prof?S.prof.goal:null};
+  try{const r=await fetch('/api/anon',{method:'POST',headers:{'x-key':KEY,'content-type':'application/json'},body:JSON.stringify(body)});if(r.ok){S.anonDay=k;try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}}}catch(e){}}
+
+/* ---------- hero mood ---------- */
+function renderMood(c){let m=$('#mood');if(!m){m=document.createElement('div');m.className='mood';m.id='mood';const ce=$('.center');ce.insertBefore(m,ce.firstChild)}
+  const over=c.todayN>PL.limit,mood=!c.last?'calm':over?'sad':(Date.now()>=c.next?'happy':'calm');if(m.dataset.m!==mood){m.dataset.m=mood;m.innerHTML=cloudFace(mood)}}
+
+/* ---------- wire into the app ---------- */
+{const _render=render;render=function(){_render();try{const c=calc();renderMood(c);renderDev();renderMission();renderHealth();renderNicStats()}catch(e){console.error(e)}}}
+{const _calc=calc;calc=function(){const c=_calc();c.pts+=Object.keys(S.mis||{}).length*40+(S.bonus||0);return c}}
+{const _rs=renderSet;renderSet=function(){_rs();v2Set()}}
+setTimeout(()=>{if(!S.ob&&!document.querySelector('#calm.on'))onboard({});v2Anon()},700);
+
 render();setInterval(render,30000);
-setTimeout(()=>{if(!S.prof&&!sheet.classList.contains("on"))quiz()},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 }
 </script>
