@@ -239,6 +239,8 @@ svg.ic{width:20px;height:20px;flex:none}
 
 #ob.glow{background:radial-gradient(120% 60% at 50% 32%,rgba(111,195,255,.26),transparent 72%),var(--bg)}
 
+.obs #scrim{z-index:66}.obs #sheet{z-index:67}
+
 .still .rise,.still .dl,.still .fi,.still .gb,.still .rf,.still .dpp,.still .meter i{animation:none!important}
 
 </style>
@@ -620,7 +622,7 @@ function wire(root){root.querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{
   root.querySelectorAll('[data-tabgo]').forEach(b=>b.onclick=()=>setTab(b.dataset.tabgo))}
 /* ---- sheets, dialogs, toasts ---- */
 let sheetClose=null;
-function openSheet(html,bind,onClose){const sh=$('#sheet');sh.innerHTML=`<div class="grab"></div><div class="in">${html}</div>`;sh.scrollTop=0;
+function openSheet(html,bind,onClose){const sh=$('#sheet');app.classList.toggle('obs',$('#ob').classList.contains('on'));sh.innerHTML=`<div class="grab"></div><div class="in">${html}</div>`;sh.scrollTop=0;
   $('#scrim').classList.add('on');requestAnimationFrame(()=>sh.classList.add('on'));sheetClose=onClose||null;if(bind)bind(sh);wire(sh);vib(6)}
 function closeSheet(){const sh=$('#sheet');if(!sh.classList.contains('on'))return;sh.classList.remove('on');$('#scrim').classList.remove('on');const f=sheetClose;sheetClose=null;if(f)f()}
 function ask(t,m,ok,danger){return new Promise(r=>{const d=$('#dlg');d.innerHTML=`<div class="box"><h3>${t}</h3><p class="note">${m}</p><div class="two"><button class="btn ghost" id="dN">Cancel</button><button class="btn ${danger?'danger':''}" id="dY" style="height:50px">${ok||'OK'}</button></div></div>`;
