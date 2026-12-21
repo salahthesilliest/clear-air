@@ -237,6 +237,8 @@ svg.ic{width:20px;height:20px;flex:none}
 .obh #scrim{z-index:66}.obh #sheet{z-index:67}
 #bgSeg button.on{background:var(--tx);color:var(--bg)}#bgSeg button:disabled{opacity:.4}
 
+#ob.glow{background:radial-gradient(120% 60% at 50% 32%,rgba(111,195,255,.26),transparent 72%),var(--bg)}
+
 .still .rise,.still .dl,.still .fi,.still .gb,.still .rf,.still .dpp,.still .meter i{animation:none!important}
 
 </style>
@@ -1209,7 +1211,7 @@ function onboard(){const ov=$('#ob'),A={name:'',by:'',country:'',type:'',brand:'
   const go=n=>{i=n;draw()},next=(p=0)=>{pts+=p;vib(8);i++;if(steps[i]==='HABIT'){app.classList.add('obh');habitFlow(()=>{app.classList.remove('obh');i++;draw()},()=>{app.classList.remove('obh');i--;draw()})}else draw()};
   const V={
     welcome:()=>{const W=[['Vape less. Breathe more.','Track every session in one tap, ride out cravings, and watch the time between them grow, at your own pace.'],['Cravings pass in 3 minutes','Breathe with Nimbo or play a quick game until it fades.'],['Progress you can see','Your vape, your nicotine, your money and your body, all in one place.']][slide];
-      return{b:`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(90% 55% at 50% 30%,rgba(111,195,255,.28),transparent 70%)"><div class="bob">${cloud('happy',190)}</div><div class="h" style="font-size:44px;margin-top:18px">Nimbo</div><div style="font-size:17px;font-weight:600;color:${COL.sk};margin-top:2px">${W[0]}</div><p class="mu" style="font-size:16px;line-height:1.5;margin:18px 6px 0">${W[1]}</p><div class="row" style="gap:8px;margin-top:20px">${[0,1,2].map(k=>`<span style="width:${k===slide?22:8}px;height:8px;border-radius:99px;background:${k===slide?'var(--tx)':'rgba(127,127,127,.35)'};transition:width .3s"></span>`).join('')}</div></div>`,
+      return{b:`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><div class="bob">${cloud('happy',190)}</div><div class="h" style="font-size:44px;margin-top:18px">Nimbo</div><div style="font-size:17px;font-weight:600;color:${COL.sk};margin-top:2px">${W[0]}</div><p class="mu" style="font-size:16px;line-height:1.5;margin:18px 6px 0">${W[1]}</p><div class="row" style="gap:8px;margin-top:20px">${[0,1,2].map(k=>`<span style="width:${k===slide?22:8}px;height:8px;border-radius:99px;background:${k===slide?'var(--tx)':'rgba(127,127,127,.35)'};transition:width .3s"></span>`).join('')}</div></div>`,
         f:`<button class="btn" id="obN">${slide<2?'Next':'Get started'}</button><p class="mu sm" style="text-align:center;margin:12px 0 0">For adults 18+. Not medical advice.</p>`,on:()=>{$('#obN').onclick=()=>{if(slide<2){slide++;draw()}else next()}}}},
     hook:()=>({b:`<div style="text-align:center"><div class="bob" style="display:inline-block">${cloud('happy',110)}</div><h1 style="margin-top:12px">2 minutes now, a plan made only for you</h1><p class="mu">Answer a few questions and Nimbo builds all of this for you:</p></div>
       <div class="grid2" style="margin-top:16px">${[['Your quit date','Mar 14','your plan'],['Money you’ll save','4,300 MAD','price'],['Nicotine per day','7.8 mg','nicotine'],['Your vape card','','your vape']].map(([t,v,s])=>`<div class="tile" style="text-align:left;padding:14px;border-radius:20px"><div class="mu sm">${t}</div><div class="h blur" style="font-size:20px">${v||'&nbsp;'}</div><div style="font-size:11.5px;color:${COL.gr};font-weight:700;margin-top:4px">unlocks with ${s}</div></div>`).join('')}</div>
@@ -1242,7 +1244,7 @@ function onboard(){const ov=$('#ob'),A={name:'',by:'',country:'',type:'',brand:'
       f:`<button class="btn" id="obN">Turn on reminders</button><button class="btn ghost" style="margin-top:10px;border:0" id="obS">Not now</button>`,on:()=>{const fin=async on=>{if(on&&'Notification' in window){try{const p=await Notification.requestPermission();S.rem={on:p==='granted'}}catch(e){}}finish()};$('#obN').onclick=()=>fin(true);$('#obS').onclick=()=>fin(false)}})};
   const finish=()=>{const now=Date.now();S.me={name:A.name,by:+A.by||null,country:A.country};if(A.type||A.brand)S.dev={id:rid(),start:now,type:A.type||'disp',brand:A.brand,model:A.model,serial:A.serial,photo:A.photo,raw:A.raw,nic:{kind:A.kind||'unsure',mg:+A.mg||0},rated:+A.rated||0,ml:+A.ml||0,counter:A.counter,price:+A.price||0,cur:A.cur,podPrice:+A.podPrice||0,podPack:+A.podPack||0,podPuffs:+A.podPuffs||0,podFills:+A.podFills||0,jMl:+A.jMl||0,jPrice:+A.jPrice||0};
     S.consent={sync:true,anon:false,t:now};S.ob=3;S.bonus=(S.bonus||0)+pts+300;ov.classList.remove('on');save();planReveal()};
-  const draw=()=>{const k=steps[i],v=V[k]();ov.innerHTML=(k==='welcome'?'':head())+`<div class="body">${v.b}</div><div class="foot">${v.f}</div>`;ov.classList.add('on');ov.scrollTop=0;
+  const draw=()=>{const k=steps[i],v=V[k]();ov.innerHTML=(k==='welcome'?'':head())+`<div class="body">${v.b}</div><div class="foot">${v.f}</div>`;ov.classList.add('on');ov.classList.toggle('glow',k==='welcome');ov.scrollTop=0;
     const b=$('#obB');if(b)b.onclick=()=>{if(steps[i-1]==='HABIT'){i-=2}else i--;draw()};v.on&&v.on()};
   draw()}
 function habitFlow(done,back){const A=Object.assign({wake:9,sleep:1,ws:9,we:17},S.prof||{});let i=0;
