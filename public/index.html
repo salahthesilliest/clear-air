@@ -234,6 +234,7 @@ label.fl{display:block;font-size:12.5px;color:var(--mu);margin:12px 0 6px}
 svg.ic{width:20px;height:20px;flex:none}
 
 .obh #scrim{z-index:66}.obh #sheet{z-index:67}
+#bgSeg button.on{background:var(--tx);color:var(--bg)}#bgSeg button:disabled{opacity:.4}
 
 .still .rise,.still .dl,.still .fi,.still .gb,.still .rf,.still .dpp,.still .meter i{animation:none!important}
 
@@ -1135,20 +1136,6 @@ function counterSheet(){const d=S.dev,R=(S.reads||[]).filter(r=>r.dev===d.id),la
     sh.querySelector('#csv').onclick=()=>{const v=+inp.value.replace(/\D/g,'');if(!v)return;S.reads=S.reads||[];if(last){const since=Math.max(0,v-last.v),logged=S.logs.filter(l=>l.t>last.t).reduce((a,l)=>a+(+l.puffs||0),0);if(since>logged)S.logs.push({id:rid(),t0:last.t,t:Date.now(),puffs:since-logged,trig:'',back:true,est:true,cnt:true})}
       S.reads.push({dev:d.id,v,t:Date.now()});closeSheet();toast('Reading saved');save()}})}
 /* ---- photo: camera, gallery, web ---- */
-function photoSheet(cb){openSheet(`<h2>Add a photo of it</h2><p class="note">Your own shot or a clean picture from the web. Nimbo cuts out the background on your phone.</p>
-  <div id="prev" style="height:200px;border-radius:24px;margin-top:14px;background:repeating-conic-gradient(rgba(127,127,127,.12) 0 25%,transparent 0 50%) 0 0/20px 20px,var(--s2);display:grid;place-items:center;overflow:hidden"><span class="mu sm">Your vape, cut out</span></div>
-  <div class="grid3" style="margin-top:12px">${[['cam','Take photo','camera',COL.gr],['gal','From gallery','image',COL.sk],['web','From the web','globe',COL.pu]].map(([id,t,i,c])=>`<button class="tile" id="${id}" style="padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:600;font-size:13px">${ic(i,24,c)}${t}</button>`).join('')}</div>
-  <div id="webf" hidden><label class="fl">Image link</label><div class="row"><input class="f" id="wu" placeholder="https://…/vape.png" style="flex:1;min-width:0"><button class="mini" id="wp">Paste</button></div><button class="btn sk" style="margin-top:10px" id="wg">Load picture</button></div>
-  <input type="file" accept="image/*" capture="environment" id="fc" hidden><input type="file" accept="image/*" id="fg" hidden>
-  <button class="btn" style="margin-top:14px" id="use" disabled>Use this photo</button>`,sh=>{let res=null;const pv=sh.querySelector('#prev'),use=sh.querySelector('#use');
-    const handle=async blob=>{pv.innerHTML='<span class="mu sm" id="pst">Cutting out the background…</span>';use.disabled=true;const r=await cutout(blob,p=>{const n=sh.querySelector('#pst');if(n)n.textContent=p?`Getting the cut-out tool ready… ${p}%`:'Cutting out the background…'});res=r;pv.innerHTML=`<img src="${r.photo}" style="max-width:100%;max-height:100%;object-fit:contain" alt="Preview">`;use.disabled=false;if(r.raw)toast('Saved the photo as it is. The cut-out tool could not load.')};
-    sh.querySelector('#cam').onclick=()=>sh.querySelector('#fc').click();sh.querySelector('#gal').onclick=()=>sh.querySelector('#fg').click();
-    ['#fc','#fg'].forEach(s=>sh.querySelector(s).onchange=e=>{const f=e.target.files[0];if(f)handle(f)});
-    sh.querySelector('#web').onclick=()=>{sh.querySelector('#webf').hidden=false;sh.querySelector('#wu').focus()};
-    sh.querySelector('#wp').onclick=async()=>{try{sh.querySelector('#wu').value=await navigator.clipboard.readText()}catch(e){toast('Long-press the box to paste')}};
-    sh.querySelector('#wg').onclick=async()=>{const u=sh.querySelector('#wu').value.trim();if(!/^https?:\/\//.test(u))return toast('Paste an image link that starts with https://');pv.innerHTML='<span class="mu sm">Loading…</span>';
-      try{const r=await fetch('/api/img?u='+encodeURIComponent(u));if(!r.ok)throw 0;const b=await r.blob();if(!/^image\//.test(b.type))throw 0;handle(new File([b],'web',{type:b.type}))}catch(e){pv.innerHTML='<span class="mu sm">That link didn’t load. Save the picture to your phone and use “From gallery”.</span>'}};
-    use.onclick=()=>{if(res){closeSheet();cb(res)}}})}
 /* ---- share card ---- */
 async function shareCard(){const c=calc(),sv=saved();const W=1080,Hh=1920,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const g=cv.getContext('2d');
   const gr=g.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,'#1d5a4e');gr.addColorStop(.7,'#0b1f1c');g.fillStyle=gr;g.fillRect(0,0,W,Hh);const rg=g.createRadialGradient(W/2,520,20,W/2,520,700);rg.addColorStop(0,'rgba(111,195,255,.35)');rg.addColorStop(1,'rgba(111,195,255,0)');g.fillStyle=rg;g.fillRect(0,0,W,Hh);
@@ -1232,11 +1219,11 @@ function onboard(){const ov=$('#ob'),A={name:'',by:'',country:'',type:'',brand:'
         if(y-by<18){$('#ob .body').innerHTML=`<div style="text-align:center;margin-top:40px">${cloud('calm',120)}<h1 style="margin-top:16px">Nimbo is for adults</h1><p class="mu">If you want help to stop vaping, talk to a parent, a school nurse or a doctor. They can help without judging.</p></div>`;$('#ob .foot').innerHTML=`<button class="btn ghost" id="obK">Go back</button>`;$('#obK').onclick=draw;return}next(20)}}),
     type:()=>({b:`<h1>What do you vape?</h1><p class="mu" style="margin:0 0 16px">Pick the closest one. It decides what Nimbo asks next.</p>${Object.entries(DTYPE).map(([k,v])=>`<button class="opt" data-t="${k}" aria-pressed="${A.type===k}"><span class="oi">${ic(DICON[k],24,A.type===k?COL.gr:'var(--tx)')}</span><span style="flex:1"><b>${v[0]}</b><small>${v[2]}</small></span></button>`).join('')}${unl()}`,f:'',
       on:()=>ov.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{A.type=b.dataset.t;ov.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));setTimeout(()=>next(10),220)})}),
-    device:()=>({b:`<h1>Your device</h1><button id="aph" style="height:150px;border-radius:22px;margin:6px 0 4px;background:repeating-conic-gradient(rgba(127,127,127,.12) 0 25%,transparent 0 50%) 0 0/20px 20px,var(--s1);display:grid;place-items:center;overflow:hidden;width:100%;border:1.5px dashed var(--line)">${A.photo?`<img src="${A.photo}" style="max-height:100%;object-fit:contain" alt="Your vape">`:`<span class="mu">${ic('camera',26)}<br>Add a photo (optional)</span>`}</button>
+    device:()=>({b:`<h1>Your device</h1><button id="aph" style="height:150px;border-radius:22px;margin:6px 0 4px;background:repeating-conic-gradient(rgba(127,127,127,.12) 0 25%,transparent 0 50%) 0 0/20px 20px,var(--s1);display:grid;place-items:center;overflow:hidden;width:100%;border:1.5px dashed var(--line)">${A.photo?`<img src="${A.photo}" style="height:100%;width:auto;object-fit:contain" alt="Your vape">`:`<span class="mu">${ic('camera',26)}<br>Add a photo (optional)</span>`}</button>
       <label class="fl">Brand</label><input class="f" id="dbr" value="${esc(A.brand)}" placeholder="e.g. Waka, Lost Mary" list="brl2"><datalist id="brl2">${BRANDS.map(b=>`<option>${b}</option>`).join('')}</datalist>
       <div class="grid2"><div><label class="fl">Model · optional</label><input class="f" id="dmo" value="${esc(A.model)}" placeholder="e.g. Solo 2"></div><div><label class="fl">Serial · optional</label><input class="f" id="dse" value="${esc(A.serial)}" placeholder="from the box" style="font-family:ui-monospace,monospace"></div></div>${why('your vape card shows its photo, puffs left and how long each one lasts.')}`,
       f:`<button class="btn" id="obN">Continue</button><button class="btn ghost" style="margin-top:10px;border:0" id="obS">Skip</button>`,
-      on:()=>{$('#aph').onclick=()=>photoSheet(p=>{A.photo=p.photo;A.raw=p.raw;$('#aph').innerHTML=`<img src="${p.photo}" style="max-height:100%;object-fit:contain" alt="Your vape">`});const sv=()=>{A.brand=$('#dbr').value.trim();A.model=$('#dmo').value.trim();A.serial=$('#dse').value.trim()};$('#obN').onclick=()=>{sv();next(A.brand?30:0)};$('#obS').onclick=()=>next()}}),
+      on:()=>{$('#aph').onclick=()=>photoSheet(p=>{A.photo=p.photo;A.raw=p.raw;$('#aph').innerHTML=`<img src="${p.photo}" style="height:100%;width:auto;object-fit:contain" alt="Your vape">`});const sv=()=>{A.brand=$('#dbr').value.trim();A.model=$('#dmo').value.trim();A.serial=$('#dse').value.trim()};$('#obN').onclick=()=>{sv();next(A.brand?30:0)};$('#obS').onclick=()=>next()}}),
     nic:()=>({b:`<h1>What's in your vape?</h1><p class="mu" style="margin:0">On the box or pod. 2% means 20 mg/ml.</p><div class="lab">Type</div><div id="nk">${chipsH(Object.values(NIC),NIC[A.kind]||'')}</div><div id="nmw" ${A.kind==='zero'?'hidden':''}><div class="lab">Strength (mg/ml)</div><div id="nm">${chipsH(['3','6','10','12','18','20','35','50'],String(A.mg))}</div></div><div id="cap"></div><div id="gotN"></div>${unl()}`,
       f:`<button class="btn" id="obN" ${A.kind?'':'disabled'}>Continue</button>`,on:()=>{const capf=()=>{const cp=COUNTRIES[A.country];$('#cap').innerHTML=cp>0?`<p class="note">In ${esc(A.country)} the legal maximum is ${cp} mg/ml.</p>`:cp<0?`<p class="note">In ${esc(A.country)} nicotine vapes need a prescription.</p>`:''};capf();
         const got=()=>{if(A.kind&&(A.mg||A.kind==='zero')){const mg=A.kind==='zero'?0:+A.mg,b=(S.set.puffs||5)*10;$('#gotN').innerHTML=`<div class="got row"><span style="flex:1"><span class="mu sm">Just unlocked</span><br><b>About ${fmtMg(b*mg*.005)} nicotine a day</b></span>${ic('M12 3v18M3 12h18',22,COL.pu)}</div>`}};got();
@@ -1282,6 +1269,72 @@ function checkBadges(){const c=calc();if(!Array.isArray(S.seenB)){S.seenB=c.unl.
 function remindTick(){if(!S.rem||!S.rem.on||!('Notification' in window)||Notification.permission!=='granted')return;const c=calc(),now=Date.now(),k=dk(now);S._rs=S._rs||{};const show=(id,t,b)=>{if(S._rs[id])return;S._rs[id]=1;try{navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:'/icon-192.png',tag:id})).catch(()=>new Notification(t,{body:b}))}catch(e){}};
   if(asleep(now))return;if(S.rem.win!==false&&c.last&&now>=c.next&&now-c.next<30*6e4)show('win'+c.next,'Your window is open',`You waited ${fmtD(now-c.last.t)}. Nice.`);
   const h=new Date().getHours()+new Date().getMinutes()/60;if(S.rem.eve!==false&&h>=21.5&&h<22.5)show('eve'+k,'Evening check-in','Log anything you missed today.');if(S.rem.risk!==false&&h>=22&&c.todayN===0&&c.streak>0)show('risk'+k,'Keep your streak',`Log today or mark it clean to keep ${c.streak} days.`)}
+
+/* ================= photo picker + editor ================= */
+const PW=360,PH=480; /* saved photo size: 3:4 portrait, same shape as every vape box */
+function urlToImg(u){return new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u})}
+async function cutBg(img,onp){
+  const small=shrink(img,1000,'image/png');
+  const mod=await Promise.race([import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm'),new Promise((_,r)=>setTimeout(()=>r('timeout'),25000))]);
+  const rb=mod.removeBackground||mod.default;
+  const blob=await Promise.race([rb(small,{model:'isnet_quint8',output:{format:'image/png'},progress:(k,c,t)=>onp&&onp(t?Math.round(c/t*100):0)}),new Promise((_,r)=>setTimeout(()=>r('timeout'),120000))]);
+  const im=await urlToImg(URL.createObjectURL(blob));return trimAlpha(im)}
+function photoSheet(cb){
+  openSheet(`<h2>Add a photo of it</h2><p class="note">Your own shot or a picture from the web. You choose the background and how it sits in the frame.</p>
+  <div id="pick"><div class="grid3" style="margin-top:14px">${[['cam','Take photo','camera',COL.gr],['gal','From gallery','image',COL.sk],['web','From the web','globe',COL.pu]].map(([id,t,i,c])=>`<button class="tile" id="${id}" style="padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:600;font-size:13px">${ic(i,24,c)}${t}</button>`).join('')}</div>
+    <div id="webf" hidden><label class="fl">Image link</label><div class="row"><input class="f" id="wu" placeholder="https://…/vape.png" style="flex:1;min-width:0"><button class="mini" id="wp">Paste</button></div><button class="btn sk" style="margin-top:10px" id="wg">Load picture</button></div>
+    <p class="mu sm" id="pmsg" style="margin-top:10px"></p></div>
+  <div id="edit" hidden>
+    <div class="seg" id="bgSeg" style="margin-top:12px"><button data-b="1" class="on">Remove background</button><button data-b="0">Keep background</button></div>
+    <div style="position:relative;width:216px;height:288px;margin:16px auto 0;border-radius:22px;overflow:hidden;background:repeating-conic-gradient(rgba(127,127,127,.14) 0 25%,transparent 0 50%) 0 0/18px 18px,var(--s2);touch-action:none;box-shadow:0 0 0 1.5px var(--line)" id="frame">
+      <canvas id="pc" style="width:100%;height:100%;display:block"></canvas>
+      <div id="pbusy" style="position:absolute;inset:0;display:none;place-items:center;background:rgba(11,31,28,.55);color:#EAF4F1;font-size:13px;font-weight:600;text-align:center;padding:16px"></div></div>
+    <p class="mu sm" style="text-align:center;margin:8px 0 0">Drag to move · pinch or slide to resize</p>
+    <div class="row" style="gap:10px;margin-top:10px;align-items:center">${ic('image',16,'var(--mu)')}<input type="range" id="pz" min="0" max="100" value="50" style="flex:1;accent-color:${COL.gr}">${ic('image',24,'var(--mu)')}</div>
+    <div class="grid3" style="margin-top:10px"><button class="mini" id="pfit">Fit whole</button><button class="mini" id="pfill">Fill frame</button><button class="mini" id="prot">Rotate</button></div>
+    <div class="row" style="gap:10px;margin-top:14px"><button class="btn ghost" id="pback" style="flex:1">Other photo</button><button class="btn" id="use" style="flex:1.4">Use this photo</button></div></div>
+  <input type="file" accept="image/*" capture="environment" id="fc" hidden><input type="file" accept="image/*" id="fg" hidden>`,sh=>{
+    const q=s=>sh.querySelector(s),cv=q('#pc'),g=cv.getContext('2d'),busy=q('#pbusy'),dpr=Math.min(3,devicePixelRatio||1);
+    cv.width=216*dpr;cv.height=288*dpr;
+    let orig=null,cut=null,cutFail=false,useCut=true,rot=0,T={s:1,x:0,y:0},base=1,job=0;
+    const src=()=>useCut&&cut?cut:orig;
+    const dims=()=>{const im=src(),w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;return rot%2?[h,w]:[w,h]};
+    const fit=mode=>{const [w,h]=dims(),pad=useCut&&cut?.92:1,k=mode==='fill'?Math.max(216/w,288/h):Math.min(216/w,288/h)*pad;base=k;T={s:k,x:0,y:0};q('#pz').value=50;draw()};
+    function paint(ctx,W,Hh,sc){const im=src();if(!im)return;const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;ctx.save();ctx.translate(W/2+T.x*sc,Hh/2+T.y*sc);ctx.rotate(rot*Math.PI/2);ctx.scale(T.s*sc,T.s*sc);ctx.imageSmoothingQuality='high';ctx.drawImage(im,-w/2,-h/2);ctx.restore()}
+    function draw(){g.clearRect(0,0,cv.width,cv.height);paint(g,cv.width,cv.height,dpr)}
+    const setBusy=t=>{busy.style.display=t?"grid":"none";if(t)busy.textContent=t};
+    let cutP=null;
+    function ensureCut(){if(cut||cutFail)return Promise.resolve();const my=job;
+      if(!cutP)cutP=cutBg(orig,p=>{if(my===job&&useCut)setBusy(p&&p<100?`Getting the cut-out tool ready… ${p}%`:'Removing the background…')}).then(c=>{if(my===job)cut=c}).catch(()=>{if(my!==job)return;cutFail=true;if(useCut){useCut=false;segUI();toast('Couldn’t remove the background here. Keeping it as it is.')}}).finally(()=>{if(my===job)cutP=null});
+      setBusy('Removing the background…');return cutP.then(()=>{if(my===job)setBusy('')})}
+    function segUI(){q('#bgSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.b==='1')===useCut));q('#bgSeg [data-b="1"]').disabled=cutFail}
+    async function load(img){job++;cutP=null;orig=await urlToImg(shrink(img,1400,'image/png'));cut=null;cutFail=false;rot=0;useCut=true;
+      q('#pick').hidden=true;q('#edit').hidden=false;segUI();fit('fit');await ensureCut();if(useCut&&cut)fit('fit')}
+    const fromFile=async f=>{q('#pmsg').textContent='Opening…';try{await load(await fileToImg(f));q('#pmsg').textContent=''}catch(e){q('#pmsg').textContent='That file isn’t a picture we can open. Try another one.'}};
+    q('#cam').onclick=()=>q('#fc').click();q('#gal').onclick=()=>q('#fg').click();
+    ['#fc','#fg'].forEach(s=>q(s).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)fromFile(f)});
+    q('#web').onclick=()=>{q('#webf').hidden=false;q('#wu').focus()};
+    q('#wp').onclick=async()=>{try{q('#wu').value=await navigator.clipboard.readText()}catch(e){toast('Long-press the box to paste')}};
+    q('#wg').onclick=async()=>{const u=q('#wu').value.trim();if(!/^https?:\/\//.test(u))return toast('Paste an image link that starts with https://');q('#pmsg').textContent='Loading…';
+      try{const r=await fetch('/api/img?u='+encodeURIComponent(u));if(!r.ok)throw 0;const b=await r.blob();if(!/^image\//.test(b.type))throw 0;await fromFile(new File([b],'web',{type:b.type}))}
+      catch(e){q('#pmsg').textContent='That link didn’t load. Long-press the picture on the website, save it, then use “From gallery”.'}};
+    q('#bgSeg').onclick=async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;useCut=b.dataset.b==='1';segUI();if(useCut){fit('fit');await ensureCut();if(useCut)fit('fit')}else{setBusy('');fit('fit')}};
+    q('#pz').oninput=e=>{T.s=base*Math.pow(4,(e.target.value-50)/50);draw()};
+    q('#pfit').onclick=()=>fit('fit');q('#pfill').onclick=()=>fit('fill');q('#prot').onclick=()=>{rot=(rot+1)%4;fit('fit')};
+    q('#pback').onclick=()=>{job++;cutP=null;setBusy('');q('#edit').hidden=true;q('#pick').hidden=false};
+    /* drag + pinch */
+    const pts=new Map();let st=null;const fr=q('#frame');
+    const snap=()=>{const a=[...pts.values()];st={T:{...T},a:a.map(p=>({...p})),d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0,m:a.length>1?{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}:a[0]}};
+    fr.onpointerdown=e=>{fr.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});snap()};
+    fr.onpointermove=e=>{if(!pts.has(e.pointerId)||!st)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pts.values()];
+      if(a.length>1&&st.d){const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),m={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};T.s=Math.max(base*.25,Math.min(base*4,st.T.s*d/st.d));T.x=st.T.x+m.x-st.m.x;T.y=st.T.y+m.y-st.m.y}
+      else{T.x=st.T.x+a[0].x-st.m.x;T.y=st.T.y+a[0].y-st.m.y}
+      q('#pz').value=Math.round(50+50*Math.log(T.s/base)/Math.log(4));draw()};
+    const up=e=>{pts.delete(e.pointerId);if(pts.size)snap();else st=null};fr.onpointerup=up;fr.onpointercancel=up;
+    fr.addEventListener('wheel',e=>{e.preventDefault();T.s=Math.max(base*.25,Math.min(base*4,T.s*(e.deltaY<0?1.08:1/1.08)));q('#pz').value=Math.round(50+50*Math.log(T.s/base)/Math.log(4));draw()},{passive:false});
+    q('#use').onclick=()=>{if(!orig||busy.style.display==="grid")return;const o=document.createElement('canvas');o.width=PW;o.height=PH;paint(o.getContext('2d'),PW,PH,PW/216);
+      const photo=o.toDataURL('image/webp',.86);closeSheet();cb({photo,raw:!(useCut&&cut)})};
+  })}
 
 
 /* ================= start ================= */
