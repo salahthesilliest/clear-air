@@ -135,7 +135,7 @@ label.fl{display:block;font-size:12.5px;color:var(--mu);margin:12px 0 6px}
 .hold.done{background:#187A52;animation:popb .5s var(--sp)}
 .hold.done .t1{opacity:0;transform:translateY(-8px)}.hold.done .t2{opacity:1;transform:none}.hold.done .fill{opacity:0;transition:opacity .3s}
 @keyframes popb{0%{transform:scale(.96)}50%{transform:scale(1.04)}100%{transform:none}}
-.qrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.qrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1.3fr;gap:8px}
 .qrow button{height:50px;border-radius:16px;background:var(--s1);border:1px solid var(--line);font-weight:600;transition:transform .2s var(--sn)}
 .qrow button:active{transform:scale(.92)}
 .wk{display:flex;justify-content:space-between}
@@ -240,6 +240,14 @@ svg.ic{width:20px;height:20px;flex:none}
 #ob.glow{background:radial-gradient(120% 60% at 50% 32%,rgba(111,195,255,.26),transparent 72%),var(--bg)}
 
 .obs #scrim{z-index:66}.obs #sheet{z-index:67}
+
+.qrow button.hit{animation:qhit 1.1s var(--sm)}
+@keyframes qhit{0%{background:rgba(61,220,151,.22);border-color:var(--gr);color:var(--gr)}70%{background:rgba(61,220,151,.14);border-color:var(--gr);color:var(--gr)}100%{}}
+#toast{left:50%!important;right:auto!important;bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 8px)!important;transform:translate(-50%,-24px) scale(.9)!important;width:max-content;max-width:calc(100% - 32px);border-radius:99px!important;padding:6px 6px 6px 16px!important;min-height:48px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.4);gap:10px!important;transition:transform .45s var(--sn),opacity .25s!important}
+#toast.on{transform:translate(-50%,0) scale(1)!important}
+#toast span{flex:none!important;padding-right:10px}
+#toast button{border-radius:99px!important}
+#toast:has(button) span{padding-right:0}
 
 .still .rise,.still .dl,.still .fi,.still .gb,.still .rf,.still .dpp,.still .meter i{animation:none!important}
 
@@ -688,7 +696,7 @@ function rToday(el){const c=calc(),now=Date.now(),[st,stc]=statusOf(c),name=(S.m
   <div class="pad rise" style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
     <button class="crave" id="crave">${ic('wave',30,'#062019',2.4)}<span><b>I'm craving</b><span>ride it out in 3 minutes · +50</span></span></button>
     <button class="hold" id="hold" aria-label="Hold to log a session"><span class="fill"></span><span class="t1"><b>Hold to log a session</b><span>press and hold · logging never costs points</span></span><span class="t2"><i>${ic('check',20,'#187A52',3.2)}</i><span id="hdT">Logged</span></span></button>
-    <div class="qrow"><button data-add="1">+1</button><button data-add="5">+5</button><button data-add="10">+10</button><button id="forgot">Forgot</button></div></div>
+    <div class="qrow"><button data-add="1">+1</button><button data-add="2">+2</button><button data-add="3">+3</button><button data-add="5">+5</button><button id="forgot">Forgot</button></div></div>
   ${miss.length?`<div class="banner rise"><span style="flex:1"><b>${miss.length===1?'1 day':''+miss.length+' days'} with nothing logged</b><br><span class="mu sm">${miss.slice(0,3).map(x=>wday(x)).join(', ')}. Unlogged days never count for streaks.</span></span><button class="mini" style="background:${COL.go};color:#2a1f00" id="fillD">Fill in</button></div>`:''}
   <section class="card rise"><div class="between"><h2>This week</h2><button class="sm" style="color:var(--sk);font-weight:700" data-go="calendar">Calendar</button></div><div class="wk" style="margin-top:12px">${wk}</div>
     <div class="legend"><span><i style="background:${COL.gr}"></i>within limit</span><span><i style="background:${COL.pu}"></i>vape-free</span><span><i style="background:${COL.cob}"></i>over</span><span><i style="background:${COL.sk}"></i>today</span></div></section>
@@ -711,7 +719,7 @@ function bindToday(el,c){kitWire(el);
   const stop=()=>{clearTimeout(ht);hold.classList.remove('holding')};
   hold.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(x=>hold.addEventListener(x,stop));hold.addEventListener('contextmenu',e=>e.preventDefault());
   hold.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const l=logNow();sessionSheet(l,true)}});
-  el.querySelectorAll('[data-add]').forEach(b=>b.onclick=e=>addPuffs(+b.dataset.add,e));
+  el.querySelectorAll('[data-add]').forEach(b=>b.onclick=e=>{b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');addPuffs(+b.dataset.add,e)});
   el.querySelector('#forgot').onclick=forgotSheet;
   const fd=el.querySelector('#fillD');if(fd)fd.onclick=e=>{e.stopPropagation();fillDays()};
   const mo=el.querySelector('#misOk');if(mo)mo.onclick=e=>{e.stopPropagation();S.mis=S.mis||{};S.mis[dk(Date.now())]=1;pop(e,'+40');vib([10,30,10]);toast('Mission done · +40');save()};
@@ -720,7 +728,7 @@ function bindToday(el,c){kitWire(el);
 function logNow(){const c0=calc(),t=Date.now(),early=c0.last&&t<c0.next,l={id:rid(),t,puffs:S.set.puffs||5,trig:'',back:false};S.logs.push(l);l._pts=20+(early?0:(c0.last?50:0));save();return l}
 function addPuffs(n,e){const L0=sorted(),prev=L0[L0.length-1],now=Date.now(),cont=prev&&now-prev.t<=SESS&&!prev.est;vib(8);
   if(cont){const was={t0:prev.t0,t:prev.t,puffs:prev.puffs,quick:prev.quick};prev.t0=prev.t0||prev.t;prev.t=now;prev.puffs=(+prev.puffs||0)+n;prev.quick=true;pop(e,'+'+n+' puff'+(n>1?'s':''));
-    toast(`This session is now ${prev.puffs} puffs`,()=>{Object.assign(prev,was);if(was.t0==null)delete prev.t0;save()});save();return}
+    toast(`Now ${prev.puffs} puffs`,()=>{Object.assign(prev,was);if(was.t0==null)delete prev.t0;save()});save();return}
   const l={id:rid(),t:now,puffs:n,trig:'',back:false,quick:true};S.logs.push(l);pop(e,'+20');toast(`${plural(n,'puff')} logged · new session`,()=>{S.logs=S.logs.filter(x=>x!==l);save()});save()}
 /* quit mode */
 function rQuit(el,c){const q=S.quit,ms=Date.now()-q.t,h=ms/H,d=Math.floor(h/24),hh=Math.floor(h%24),b=baseline(),nt=b?Math.round(b.puffs*ms/DAY):0,nx=[24,72,168,336,720,2160].find(x=>x>h)||4320;
