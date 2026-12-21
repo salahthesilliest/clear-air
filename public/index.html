@@ -866,6 +866,7 @@ function rMe(el){const d=S.dev,ds=d&&devStats(d),me=S.me||{},past=(S.devs||[]).s
   ${costPerPuff()?`<section class="card rise" data-go="savings"><div class="mu sm">Saved since you started</div><div class="row" style="align-items:baseline;gap:8px"><span class="h" style="font-size:32px;color:${COL.gr}">${money(sv)}</span><span class="mu sm">vs your old pace</span></div>
     ${area(savedSeries(),{h:100,col:COL.gr})}
     <div class="row" style="margin-top:12px;padding:12px;border-radius:16px;background:var(--s2);gap:12px">${g?`<span style="position:relative;display:grid;place-items:center">${ring(Math.min(1,sv/g.price),54,6,COL.go)}<b style="position:absolute;font-size:12px">${Math.min(100,Math.round(sv/g.price*100))}%</b></span><span style="flex:1"><b>Saving for: ${esc(g.name)}</b><br><span class="mu sm">${money(sv)} of ${money(g.price)}</span></span>`:`<span style="flex:1"><b>Set a savings goal</b><br><span class="mu sm">Give the money a purpose</span></span><span class="chev mu">›</span>`}</div></section>`:''}
+  <section class="card rise row" data-go="talk" style="gap:14px;background:linear-gradient(135deg,rgba(255,143,177,.16),rgba(183,156,255,.12));border-color:rgba(255,143,177,.3)"><div class="bob" style="flex:none">${cloud('happy',58,false)}</div><div style="flex:1"><b style="font-size:16px">Talk to Nimbo</b><div class="mu sm">${S.fbUnread?`<b style="color:${COL.co}">${S.fbUnread} new repl${S.fbUnread>1?'ies':'y'} from the team</b>`:'Report a bug, share an idea, vote on what’s next'}</div></div><span class="chip" style="color:${COL.go};background:rgba(245,196,81,.14);font-weight:700">+40</span></section>
   <section class="card rise" style="padding-top:6px">${[
     lrow({t:me.name?esc(me.name):'Your profile',s:[me.by?'Born '+me.by:'',me.country||''].filter(Boolean).join(' · ')||'Name, age, country, theme',icon:'me',go:'profile'}),
     lrow({t:'Reminders',s:'Window open, evening check-in',icon:'bell',go:'reminders'}),
@@ -876,7 +877,7 @@ function rMe(el){const d=S.dev,ds=d&&devStats(d),me=S.me||{},past=(S.devs||[]).s
     lrow({t:'Privacy & data',s:'Sync, export, delete',icon:'shield',go:'privacy'}),
     lrow({t:'7-day starter course',s:'Short lessons, one action a day',icon:'book',go:'course'}),
     lrow({t:'Quit buddies',s:'Quit together in a small pod',icon:'users',go:'buddies'}),
-    lrow({t:'Talk to Nimbo',s:S.fbUnread?`${S.fbUnread} new repl${S.fbUnread>1?'ies':'y'} from the team`:'Report a bug, share an idea, vote · earn points',icon:'chat',col:S.fbUnread?COL.co:undefined,go:'talk'})+lrow({t:'Get help',s:'Quit lines and support',icon:'phone',go:'help'}),
+    lrow({t:'Get help',s:'Quit lines and support',icon:'phone',go:'help'}),
     lrow({t:'Stopped completely?',s:'Switch to quit mode',icon:'moon',id:'qm'})].join('')}</section>
   <p class="mu sm pad" style="text-align:center;margin-top:16px">${esc($('#syncNote').textContent)}</p>`;
   const nv=el.querySelector('#newV');if(nv)nv.onclick=buySheet;kitWire(el);
@@ -1611,6 +1612,8 @@ let ex0=0;app.addEventListener('touchstart',e=>{ex0=e.touches[0].clientX},{passi
 const _render=render;render=function(){_render();checkBadges()};
 const fitH=()=>{let h=(window.visualViewport&&visualViewport.height)||innerHeight;const sh=screen.height||0;const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!app&&sh&&matchMedia('(pointer:coarse)').matches&&h>sh-30)h=sh-104;document.documentElement.style.setProperty('--H',app?'100vh':Math.round(h)+'px');document.documentElement.classList.add('fit')};fitH();addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);
 
+const BUILD='1797883648';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!$('#sheet').classList.contains('on')&&!$('#ob').classList.contains('on')){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
 window.NB={get S(){return S},calc,sorted,trigs};setTab('today');checkBadges();
 if(!S.prof&&!S.logs.length&&!S.ob)onboard();
 else if(!S.v3){S.v3=1;setTimeout(()=>{openSheet(`<div style="text-align:center"><div class="bob" style="display:inline-block">${cloud('happy',110)}</div><h2 style="margin-top:10px">Clear Air is now Nimbo</h2><p class="note">Same data, same plan, a brand-new app: charts, health, a calendar, your vape card, missions and the craving game.</p></div>
