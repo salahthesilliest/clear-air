@@ -249,6 +249,12 @@ svg.ic{width:20px;height:20px;flex:none}
 #toast button{border-radius:99px!important}
 #toast:has(button) span{padding-right:0}
 
+#bugfab{position:absolute;right:16px;bottom:100px;z-index:70;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;border-radius:99px;background:rgba(18,48,43,.95);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.45);animation:up .5s var(--sn) both}
+#bugfab span{font-size:13px;font-weight:600;color:var(--mu)}
+#bugfab #bfGo{width:56px;height:56px;border-radius:50%;background:var(--co);display:grid;place-items:center;animation:bfp 1.6s ease-in-out infinite}
+#bugfab #bfX{width:32px;height:32px;border-radius:50%;background:var(--s2);display:grid;place-items:center}
+@keyframes bfp{0%,100%{box-shadow:0 0 0 0 rgba(255,107,87,.5)}50%{box-shadow:0 0 0 10px rgba(255,107,87,0)}}
+
 .still .rise,.still .dl,.still .fi,.still .gb,.still .rf,.still .dpp,.still .meter i{animation:none!important}
 
 </style>
@@ -707,11 +713,12 @@ function rToday(el){const c=calc(),now=Date.now(),[st,stc]=statusOf(c),name=(S.m
     ${d.rated?`<div class="meter" style="margin:12px 0 6px"><i style="width:${ds.pct}%"></i></div><div class="between sm mu"><span>${num(ds.used)} of ${num(d.rated)} puffs</span><b style="color:var(--tx)">${ds.days!=null?'≈ '+Math.max(0,Math.round(ds.days))+' days left':''}</b></div>`:`<div class="mu sm" style="margin-top:10px">${fmtMg(ds.todayMg)} nicotine today</div>`}</div></div>${kitStatusH(d)}
     ${d.counter?`<button class="btn ghost" id="readC" style="margin-top:12px">${ic('counter',18)}&nbsp; Read its puff counter</button>`:''}</section>`:
     `<section class="card rise row" data-go="devedit"><div class="ph" style="width:56px;height:70px;border-radius:14px;background:var(--s2);display:grid;place-items:center">${ic('vape',28,'var(--mu)')}</div><div style="flex:1"><b>Add your vape</b><div class="mu sm">See puffs left, nicotine per day and money saved.</div></div><span class="chev mu">›</span></section>`}
+  ${fbPromptH()}
   <section class="card rise row mission" style="gap:14px" data-go="missions"><div style="width:52px;height:52px;flex:none;border-radius:16px;background:rgba(245,196,81,.18);display:grid;place-items:center">${ic(mdone?'check':'sparkle',26,COL.go,2)}</div><div style="flex:1"><div style="font-size:12px;font-weight:700;color:${COL.go}">TODAY'S MISSION · +40</div><div style="font-weight:600;margin-top:2px">${esc(mtx)}</div></div>${mdone?`<span class="chip" style="color:${COL.gr}">Done</span>`:`<button class="mini" style="background:${COL.go};color:#2a1f00" id="misOk">Done</button>`}</section>
   <div style="height:10px"></div>`;
   bindToday(el,c)}
 function greet(){const h=new Date().getHours();return h<5?'Good night':h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
-function bindToday(el,c){kitWire(el);
+function bindToday(el,c){kitWire(el);fbPromptBind(el);
   el.querySelector('#crave').onclick=()=>calm();
   const hold=el.querySelector('#hold');let ht=0;
   const start=e=>{e.preventDefault();if(hold.classList.contains('done'))return;hold.classList.add('holding');vib(10);let k=0;const iv=setInterval(()=>{if(!hold.classList.contains('holding'))return clearInterval(iv);if(++k<5)vib(6)},200);
@@ -869,7 +876,7 @@ function rMe(el){const d=S.dev,ds=d&&devStats(d),me=S.me||{},past=(S.devs||[]).s
     lrow({t:'Privacy & data',s:'Sync, export, delete',icon:'shield',go:'privacy'}),
     lrow({t:'7-day starter course',s:'Short lessons, one action a day',icon:'book',go:'course'}),
     lrow({t:'Quit buddies',s:'Quit together in a small pod',icon:'users',go:'buddies'}),
-    lrow({t:'Get help',s:'Quit lines and support',icon:'phone',go:'help'}),
+    lrow({t:'Talk to Nimbo',s:S.fbUnread?`${S.fbUnread} new repl${S.fbUnread>1?'ies':'y'} from the team`:'Report a bug, share an idea, vote · earn points',icon:'chat',col:S.fbUnread?COL.co:undefined,go:'talk'})+lrow({t:'Get help',s:'Quit lines and support',icon:'phone',go:'help'}),
     lrow({t:'Stopped completely?',s:'Switch to quit mode',icon:'moon',id:'qm'})].join('')}</section>
   <p class="mu sm pad" style="text-align:center;margin-top:16px">${esc($('#syncNote').textContent)}</p>`;
   const nv=el.querySelector('#newV');if(nv)nv.onclick=buySheet;kitWire(el);
@@ -1463,6 +1470,134 @@ P.backups=()=>({title:'Backups',html:`<div class="pad"><p class="mu sm" style="m
       box.querySelectorAll('[data-day]').forEach(bt=>bt.onclick=async()=>{if(!(await ask('Restore this copy?','Its sessions are added back next to what you have now.','Restore')))return;
         try{const r=await fetch('/api/data?day='+encodeURIComponent(bt.dataset.day),{headers:{'x-key':KEY}}),d=await r.json();if(!d||!Array.isArray(d.logs))throw 0;const n0=S.logs.length;restoreDoc(d);burst(40);toast(`Restored · ${S.logs.length-n0} sessions back`)}catch(e){toast('Could not restore right now')}})}
     catch(e){box.innerHTML='<p class="mu sm">Can’t reach the server right now.</p>'}}});
+
+/* ================= feedback: Talk to Nimbo ================= */
+ICONS.bug='<path d="M8 9h8v7a4 4 0 0 1-8 0zM9 9V7a3 3 0 0 1 6 0v2M4 13h4M16 13h4M5 8l3 2M19 8l-3 2M5 19l3-2M19 19l-3-2"/>';
+ICONS.bulb='<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>';
+ICONS.heart='<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>';
+ICONS.vote='<path d="M12 4l7 8h-4v8H9v-8H5z"/>';
+ICONS.undo='<path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-1"/>';
+IC.bug='M8 9h8v7a4 4 0 0 1-8 0zM9 9V7a3 3 0 0 1 6 0v2M4 13h4M16 13h4';IC.chat='M4 5h16v11H9l-5 4z';
+BASE_ACH.push({id:'bughunt',t:'Bug Hunter',d:'Report your first bug',v:()=>(S.fb&&S.fb.bugs)||0,g:1,col:'#FF6B57',ic:'bug'},
+  {id:'fbfriend',t:'Feedback Friend',d:'Send 5 notes to Nimbo',v:()=>(S.fb&&S.fb.n)||0,g:5,col:'#FF8FB1',ic:'chat'});
+const FBP={bug:40,idea:40,rate:20,nice:20};
+function mcloud(l,w){const I='#24524a',col=['#9fb0b4','#cfd8dc','#fff','#fff','#fff'][l];
+  const eyes=[`<path d="M38 44l8-3M58 41l8 3" stroke="${I}" stroke-width="3" stroke-linecap="round"/>`,`<path d="M38 41q4-4 8 0M58 41q4-4 8 0" stroke="${I}" stroke-width="3" fill="none" stroke-linecap="round"/>`,`<circle cx="42" cy="42" r="3.4" fill="${I}"/><circle cx="62" cy="42" r="3.4" fill="${I}"/>`,`<path d="M38 43q4-5 8 0M58 43q4-5 8 0" stroke="${I}" stroke-width="3" fill="none" stroke-linecap="round"/>`,`<path d="M38 43q4-5 8 0M58 43q4-5 8 0" stroke="${I}" stroke-width="3" fill="none" stroke-linecap="round"/>`][l];
+  const mouth=[`<path d="M44 56q8-7 16 0" stroke="${I}" stroke-width="3" fill="none" stroke-linecap="round"/>`,`<path d="M46 54q6-3 12 0" stroke="${I}" stroke-width="3" fill="none" stroke-linecap="round"/>`,`<path d="M46 53h12" stroke="${I}" stroke-width="3" stroke-linecap="round"/>`,`<path d="M45 50q7 6 14 0" stroke="${I}" stroke-width="3" fill="none" stroke-linecap="round"/>`,`<path d="M43 50q9 10 18 0" stroke="${I}" stroke-width="3" fill="#ff8a7a" stroke-linecap="round"/>`][l];
+  const blush=l>=3?'<circle cx="33" cy="51" r="4" fill="#ffb4a3" opacity=".8"/><circle cx="71" cy="51" r="4" fill="#ffb4a3" opacity=".8"/>':'';
+  const rain=l===0?`<path d="M34 70l-3 8M52 70l-3 8M70 70l-3 8" stroke="${COL.sk}" stroke-width="3" stroke-linecap="round"/>`:'';
+  const sun=l===4?`<g stroke="${COL.go}" stroke-width="3" stroke-linecap="round"><path d="M86 6v6M100 12l-4 4M104 26h-6M72 12l4 4"/></g><circle cx="86" cy="26" r="11" fill="${COL.go}"/>`:'';
+  return`<svg width="${w}" height="${Math.round(w*90/110)}" viewBox="0 0 110 90" aria-hidden="true">${sun}<g fill="${col}"><circle cx="30" cy="44" r="20"/><circle cx="52" cy="32" r="26"/><circle cx="76" cy="44" r="20"/><rect x="18" y="44" width="70" height="22" rx="11"/></g>${blush}${eyes}${mouth}${rain}</svg>`}
+const MOODW=['Stormy','Cloudy','Okay','Good','Sunny!'];
+const fbApi=async(body,qs)=>{const r=await fetch('/api/feedback'+(qs||''),{method:body?'POST':'GET',headers:{'x-key':KEY,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'err'),{status:r.status});return d};
+let FBMINE=null;
+async function fbRefresh(){try{FBMINE=await fbApi(null,'?mine=1');const seen=(S.fb&&S.fb.seenR)||0,unread=(FBMINE.notes||[]).filter(n=>n.reply_t&&n.reply_t>seen).length;S.fbUnread=unread;refreshTop();if(TAB==='me'&&!STACK.length)renderTab('me',false)}catch(e){}}
+function fbInfo(){const ua=navigator.userAgent,m=ua.match(/iPhone OS ([\d_]+)|Android [\d.]+/);return`Nimbo web · ${m?m[0].replace(/_/g,'.'):'browser'} · ${innerWidth}×${innerHeight} · ${navigator.standalone||matchMedia('(display-mode: standalone)').matches?'home screen':'browser'}`}
+async function fbSend(note){const btn=document.activeElement;try{if(btn&&btn.tagName==='BUTTON')btn.disabled=true;await fbApi({act:'note',...note})}catch(e){if(btn)btn.disabled=false;toast(e.status===429?'That’s a lot of notes! Try again in a bit.':'Couldn’t send. Check your internet and try again.');return false}
+  S.fb=S.fb||{};S.fb.n=(S.fb.n||0)+1;if(note.kind==='bug')S.fb.bugs=(S.fb.bugs||0)+1;if(note.kind==='rate')S.fb.lastRate=Date.now();
+  const p=FBP[note.kind]||20;S.bonus=(S.bonus||0)+p;S.seenB=[...new Set([...(S.seenB||[]),...(S.fb.bugs>=1?['bughunt']:[]),...(S.fb.n>=5?['fbfriend']:[])])];save();while(STACK.length)pop1();fbThanks(note.kind,p);fbRefresh();return true}
+function fbThanks(kind,p){const d=$('#cel'),c=calc(),badge=kind==='bug'&&S.fb.bugs===1?BASE_ACH.find(a=>a.id==='bughunt'):S.fb.n===5?BASE_ACH.find(a=>a.id==='fbfriend'):null;
+  const msg={bug:'Your bug is in the jar. You’ll see a message in Talk to Nimbo when it’s fixed.',idea:'Your idea is on our list. If we build it, you’ll be the first to know.',rate:'Thanks for rating your week. It helps us know what works.',nice:'That made our day. Thank you!'}[kind];
+  d.innerHTML=`<div class="box" style="position:relative;background:radial-gradient(80% 60% at 50% 20%,rgba(61,220,151,.28),transparent 70%),var(--s1)"><div class="bob" style="display:inline-block;position:relative">${mcloud(4,130)}<span style="position:absolute;left:50px;bottom:-6px">${ic('heart',30,'#FF8FB1')}</span></div>
+  <h3 style="font-size:26px;margin-top:12px">Got it. Thank you!</h3><p class="note">${msg}</p><div class="chips" style="justify-content:center;margin-top:8px"><span class="chip" style="color:${COL.go};font-size:16px;font-weight:800">+${p} points</span></div>
+  ${badge?`<div class="row" style="gap:12px;margin-top:14px;padding:12px;border-radius:18px;background:var(--s2);text-align:left"><span style="width:48px;height:48px;border-radius:16px;background:linear-gradient(140deg,${COL.go},#FF8FB1);display:grid;place-items:center;flex:none">${ic(badge.id==='bughunt'?'bug':'heart',24,'#2a1f00',2.2)}</span><span style="flex:1"><div style="font-size:11px;font-weight:800;color:${COL.go};letter-spacing:.06em">BADGE UNLOCKED</div><b>${badge.t}</b><div class="mu sm">${badge.d} · +250</div></span></div>`:''}
+  <div class="two"><button class="btn ghost" id="fA">Send another</button><button class="btn" id="fC" style="height:50px">Back to Nimbo</button></div></div>`;
+  if(badge){S.seenB=[...new Set([...(S.seenB||[]),badge.id])];save()}
+  d.classList.add('on');burst(60);vib([10,40,10]);d.querySelector('#fC').onclick=()=>d.classList.remove('on');d.querySelector('#fA').onclick=()=>{d.classList.remove('on');setTab('me');push('talk')}}
+/* --- hub --- */
+P.talk=()=>{const n=(S.fb&&S.fb.n)||0,notes=(FBMINE&&FBMINE.notes)||[],rep=notes.filter(x=>x.reply);
+  const opts=[['bug','bug',COL.co,'Squash a bug','Something broke or looks off'],['idea','bulb',COL.go,'Share an idea','What would make Nimbo better?'],['rate','rewards',COL.sk,'Rate your week','Five clouds, one tap'],['vote','vote',COL.pu,'Vote on what’s next','Pick the features we build'],['nice','heart','#FF8FB1','Say something nice','It makes our day']];
+  return{title:'Talk to Nimbo',html:`<div class="pad"><div style="text-align:center"><div class="bob" style="display:inline-block;position:relative">${cloud('happy',104)}<span style="position:absolute;right:-34px;top:-8px;padding:6px 10px;border-radius:14px 14px 14px 4px;background:var(--tx);color:var(--bg);font-weight:700;font-size:13px;white-space:nowrap">I’m all ears!</span></div>
+  <p class="mu sm" style="margin:8px 20px 0">Every note is read by a real person. Good or bad, we want it.</p></div>
+  <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">${opts.map(([k,i,c,t,s])=>`<button class="opt rise" data-fb="${k}" style="margin:0"><span class="oi" style="background:${c}22">${ic(i,24,c)}</span><span style="flex:1"><b>${t}</b><small>${s}</small></span><span class="chip" style="color:${COL.go};background:rgba(245,196,81,.14);font-weight:700">+${k==='vote'?10:FBP[k]}</span></button>`).join('')}</div>
+  ${rep.length?`<div class="lab">From the Nimbo team</div>${rep.map(x=>`<section class="card flat" style="margin-bottom:10px"><div class="row" style="gap:12px;align-items:flex-start"><span style="width:40px;height:40px;border-radius:50%;background:var(--s2);display:grid;place-items:center;flex:none">${cloud('happy',28,false)}</span><div style="flex:1"><div class="mu" style="font-size:12px">About your ${x.kind==='bug'?'bug':x.kind==='idea'?'idea':'note'} · ${dshort(x.reply_t)}</div><div style="margin-top:3px">${esc(x.reply)}</div>${x.text?`<div class="mu sm" style="margin-top:6px;border-left:2px solid var(--line);padding-left:8px">${esc(x.text.slice(0,120))}</div>`:''}</div></div></section>`).join('')}`:''}
+  <section class="card flat rise row" style="gap:12px;margin-top:12px"><span style="width:44px;height:44px;border-radius:50%;background:conic-gradient(${COL.go} 0 ${Math.min(100,n/5*100)}%,var(--s2) 0);display:grid;place-items:center;flex:none"><span style="width:34px;height:34px;border-radius:50%;background:var(--s1);display:grid;place-items:center">${ic('heart',18,COL.go)}</span></span><span style="flex:1"><b>Feedback Friend badge</b><div class="mu sm">${Math.min(n,5)} of 5 notes sent</div></span></section>
+  ${FBMINE&&FBMINE.owner?`<button class="btn sk" style="margin-top:16px" data-go="inbox">Open the feedback inbox</button>`:''}</div>`,
+  bind(el){S.fb=S.fb||{};if(S.fbUnread){S.fb.seenR=Date.now();S.fbUnread=0;try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}}el.querySelectorAll('[data-fb]').forEach(b=>b.onclick=()=>{const k=b.dataset.fb;if(k==='bug')bugStart();else push(k==='vote'?'fbvote':'fb'+k)});if(!FBMINE)fbRefresh()}}};
+/* --- rate --- */
+P.fbrate=arg=>{let mood=arg!=null&&arg!==''?+arg:-1;const sel=new Set();const C=['The clock','Craving game','Charts','Missions','Points','The plan','My vape card','Health'];
+  return{title:'Rate your week',html:`<div class="pad"><h2 style="font-size:24px;line-height:1.2;margin:4px 0 0">How’s Nimbo treating you this week?</h2>
+  <div id="mr" style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:24px;height:96px">${[0,1,2,3,4].map(i=>`<button data-m="${i}" aria-label="${MOODW[i]}" class="mbt" style="display:grid;place-items:center;width:18%;height:70px;border-radius:20px;border:1px solid var(--line);background:var(--s1);padding:0;transition:all .35s var(--sn)">${mcloud(i,44)}</button>`).join('')}</div>
+  <div class="between mu" style="margin-top:8px;font-size:12px"><span>Stormy</span><b id="mw" style="color:${COL.gr}"></b><span>Sunny</span></div>
+  <div id="mc" style="opacity:.35;pointer-events:none;transition:opacity .3s"><div class="lab" id="ml">What made it like that?</div>${chipsH(C,'')}
+  <textarea class="f" id="mt" rows="3" placeholder="Anything else? (optional)" style="margin-top:14px;height:auto;padding:14px;resize:none"></textarea>
+  <button class="btn" style="margin-top:16px" id="ms">Send · +20</button></div></div>`,
+  bind(el){const set=i=>{mood=i;el.querySelectorAll('.mbt').forEach(b=>{const on=+b.dataset.m===i;b.style.height=on?'86px':'70px';b.style.borderColor=on?COL.gr:'';b.style.background=on?'rgba(61,220,151,.12)':'';b.style.transform=on?'translateY(-6px)':'';b.style.opacity=on||i<0?1:.7});el.querySelector('#mw').textContent=i<0?'':MOODW[i];el.querySelector('#ml').textContent=i>=3?'What made it sunny?':i<=1?'What made it stormy?':'What would make it better?';const mc=el.querySelector('#mc');mc.style.opacity=i<0?.35:1;mc.style.pointerEvents=i<0?'none':'auto';vib(8)};
+    el.querySelectorAll('.mbt').forEach(b=>b.onclick=()=>set(+b.dataset.m));if(mood>=0)set(mood);pickChips(el.querySelector('#mc'),sel,true);
+    el.querySelector('#ms').onclick=()=>fbSend({kind:'rate',mood,chips:[...sel],text:el.querySelector('#mt').value.trim(),info:fbInfo()})}}};
+/* --- idea / nice --- */
+const fbText=(kind,title,q,ph,btn)=>()=>({title,html:`<div class="pad"><div style="text-align:center"><div class="bob" style="display:inline-block">${kind==='idea'?`<span style="display:inline-grid;place-items:center;width:84px;height:84px;border-radius:28px;background:rgba(245,196,81,.16)">${ic('bulb',44,COL.go)}</span>`:mcloud(4,110)}</div></div>
+  <h2 style="font-size:23px;line-height:1.2;margin:14px 0 0;text-align:center">${q}</h2><textarea class="f" id="tx" rows="6" placeholder="${ph}" style="margin-top:16px;height:auto;padding:14px;resize:none"></textarea>
+  ${'webkitSpeechRecognition' in window||'SpeechRecognition' in window?`<button class="btn ghost" style="margin-top:10px;height:46px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px" id="sp">${ic('mic',18)}&nbsp; Say it instead</button>`:''}
+  <button class="btn" style="margin-top:14px;${kind==='idea'?`background:${COL.go};color:#2a1f00`:''}" id="go">${btn}</button></div>`,
+  bind(el){const tx=el.querySelector('#tx');setTimeout(()=>tx.focus(),350);speakInto(el.querySelector('#sp'),tx);el.querySelector('#go').onclick=()=>{const t=tx.value.trim();if(t.length<3){tx.focus();return toast('Write a few words first')}fbSend({kind,text:t,info:fbInfo()})}}});
+P.fbidea=fbText('idea','Share an idea','What would make Nimbo better for you?','A feature, a change, anything…','Send my idea · +40');
+P.fbnice=fbText('nice','Say something nice','What do you like about Nimbo?','It helped me when…','Send · +20');
+function speakInto(btn,tx){if(!btn)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;let r=null;btn.onclick=()=>{if(r){r.stop();return}r=new R();r.lang=navigator.language||'en-US';r.interimResults=true;const base=tx.value?tx.value+' ':'';
+  r.onresult=e=>{tx.value=base+[...e.results].map(x=>x[0].transcript).join('')};r.onend=()=>{r=null;btn.innerHTML=`${ic('mic',18)}&nbsp; Say it instead`};r.onerror=()=>toast('Couldn’t hear you. Try typing.');btn.innerHTML=`${ic('mic',18,COL.co)}&nbsp; Listening… tap to stop`;r.start()}}
+/* --- bug: pick a screen, grab it, draw on it --- */
+let BUGSHOT=null;
+function bugStart(){openSheet(`<h2>Squash a bug</h2><p class="note">Show us where it happens. Go to that screen and tap the red bug button. Nimbo grabs the screen and you circle the problem.</p>
+  <button class="btn" style="margin-top:14px;background:${COL.co};color:#2a0800;display:flex;align-items:center;justify-content:center;gap:6px" id="bg1">${ic('bug',20,'#2a0800')}&nbsp; Show me the screen</button>
+  <button class="btn ghost" style="margin-top:10px" id="bg2">Use a screenshot from my photos</button><button class="btn ghost" style="margin-top:10px;border:0" id="bg3">Just describe it</button>`,sh=>{
+  sh.querySelector('#bg1').onclick=()=>{closeSheet();while(STACK.length)pop1();setTimeout(bugFab,350)};
+  sh.querySelector('#bg2').onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{const x=f.files[0];if(!x)return;try{const im=await fileToImg(x);BUGSHOT=shrink(im,900,'image/jpeg');closeSheet();push('fbbug')}catch(e){toast('That picture didn’t open')}};f.click()};
+  sh.querySelector('#bg3').onclick=()=>{BUGSHOT=null;closeSheet();push('fbbug')}})}
+function bugFab(){let f=$('#bugfab');if(f)f.remove();f=document.createElement('div');f.id='bugfab';f.innerHTML=`<button id="bfGo" aria-label="Report this screen">${ic('bug',26,'#2a0800',2)}</button><span>Go to the screen, then tap</span><button id="bfX" aria-label="Cancel">${ic('x',16)}</button>`;app.appendChild(f);
+  f.querySelector('#bfX').onclick=()=>f.remove();f.querySelector('#bfGo').onclick=async()=>{f.style.display='none';vib(10);
+    try{if(!window.htmlToImage)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);setTimeout(no,15000)});
+      const u=await htmlToImage.toJpeg(app,{quality:.82,pixelRatio:Math.min(2,devicePixelRatio||1),skipFonts:true,backgroundColor:getComputedStyle(app).backgroundColor||'#0B1F1C',filter:n=>n.id!=='bugfab'});
+      BUGSHOT=shrink(await urlToImg(u),900,'image/jpeg')}catch(e){BUGSHOT=null;toast('Couldn’t grab the screen. Add a screenshot instead.')}
+    f.remove();const fl=document.createElement('div');fl.style.cssText='position:fixed;inset:0;background:#fff;z-index:99;opacity:.8;transition:opacity .4s;pointer-events:none';document.body.appendChild(fl);setTimeout(()=>fl.style.opacity=0,30);setTimeout(()=>fl.remove(),450);push('fbbug')}}
+P.fbbug=()=>({title:'Squash a bug',html:`<div class="pad"><p class="mu sm" style="margin-top:0">${BUGSHOT?'Circle what’s wrong with your finger.':'No screen added. You can still describe it.'}</p>
+  ${BUGSHOT?`<div style="display:grid;place-items:center;margin-top:6px"><div style="position:relative;width:62%;border-radius:22px;overflow:hidden;border:4px solid #2b4b45;box-shadow:0 16px 40px rgba(0,0,0,.4);transform:rotate(-1.5deg);touch-action:none"><img id="bimg" src="${BUGSHOT}" style="display:block;width:100%" alt="Your screen"><canvas id="bcv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div></div>
+  <div class="row" style="justify-content:center;gap:12px;margin-top:14px">${[COL.co,COL.go,'#EAF4F1'].map((c,i)=>`<button class="pen" data-c="${c}" aria-label="Pen colour" style="width:44px;height:44px;border-radius:50%;background:${c};border:${i?'0':'3px solid var(--tx)'}"></button>`).join('')}<button id="bun" aria-label="Undo" style="width:44px;height:44px;border-radius:50%;background:var(--s2);display:grid;place-items:center">${ic('undo',18)}</button></div>`:`<button class="btn ghost" id="badd" style="display:flex;align-items:center;justify-content:center;gap:6px">${ic('image',18)}&nbsp; Add a screenshot</button>`}
+  <textarea class="f" id="btx" rows="3" placeholder="What happened? e.g. the clock shows the wrong time" style="margin-top:14px;height:auto;padding:14px;resize:none"></textarea>
+  ${'webkitSpeechRecognition' in window||'SpeechRecognition' in window?`<button class="btn ghost" style="margin-top:10px;height:46px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px" id="bsp">${ic('mic',18)}&nbsp; Say it instead</button>`:''}
+  <div class="row" style="gap:10px;margin-top:14px"><span class="mu sm" style="flex:1">Add phone and app version</span>${sw(true,'binf')}</div>
+  <button class="btn" style="margin-top:16px;background:${COL.co};color:#2a0800" id="bgo">Drop it in the bug jar · +40</button></div>`,
+  bind(el){const tx=el.querySelector('#btx'),sb=el.querySelector('#binf');sb.onclick=()=>sb.setAttribute('aria-checked',sb.getAttribute('aria-checked')!=='true');speakInto(el.querySelector('#bsp'),tx);const ba=el.querySelector('#badd');if(ba)ba.onclick=()=>{closeSheet();bugStart()};
+    let strokes=[],col=COL.co;const cv=el.querySelector('#bcv'),im=el.querySelector('#bimg');
+    if(cv){const fit=()=>{cv.width=im.naturalWidth;cv.height=im.naturalHeight;redraw()},g=cv.getContext('2d');
+      const redraw=()=>{g.clearRect(0,0,cv.width,cv.height);g.lineCap=g.lineJoin='round';g.lineWidth=cv.width/70;strokes.forEach(s=>{g.strokeStyle=s.c;g.beginPath();s.p.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()})};
+      if(im.complete)fit();else im.onload=fit;let cur=null;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height]};
+      cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);cur={c:col,p:[pt(e)]};strokes.push(cur);redraw()};cv.onpointermove=e=>{if(cur){cur.p.push(pt(e));redraw()}};cv.onpointerup=cv.onpointercancel=()=>cur=null;
+      el.querySelectorAll('.pen').forEach(b=>b.onclick=()=>{col=b.dataset.c;el.querySelectorAll('.pen').forEach(x=>x.style.border=x===b?'3px solid var(--tx)':'0')});
+      el.querySelector('#bun').onclick=()=>{strokes.pop();redraw()};
+      cv._out=()=>{const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const og=o.getContext('2d');og.drawImage(im,0,0);og.drawImage(cv,0,0);return o.toDataURL('image/jpeg',.72)}}
+    el.querySelector('#bgo').onclick=()=>{const t=tx.value.trim();if(!t&&!BUGSHOT){tx.focus();return toast('Tell us what happened')}
+      fbSend({kind:'bug',text:t,shot:cv?cv._out():BUGSHOT,info:sb.getAttribute('aria-checked')==='true'?fbInfo():''}).then(ok=>{if(ok)BUGSHOT=null})}}});
+/* --- ideas board --- */
+let FBTAB='top';
+P.fbvote=()=>({title:'What’s next?',html:`<div class="pad"><div class="between"><span class="mu sm" id="vl">You have 3 votes. Use them well.</span><span id="vd" style="display:flex;gap:6px"></span></div>
+  <div class="row" style="gap:8px;margin-top:14px" id="vt">${[['top','Top'],['new','New'],['shipped','Shipped']].map(([k,t])=>`<button class="chip" data-t="${k}" style="height:36px;padding:0 14px;${k===FBTAB?'background:var(--tx);color:var(--bg)':''}">${t}</button>`).join('')}</div>
+  <div id="vlist" style="display:flex;flex-direction:column;gap:10px;margin-top:14px"><p class="mu sm">Loading…</p></div>
+  <button class="btn" style="margin-top:18px;background:var(--tx);color:var(--bg)" data-go="fbidea">+ Add my own idea</button></div>`,
+  async bind(el){let D=null;const draw=()=>{const left=D.max-D.mine.length;el.querySelector('#vl').textContent=left?`You have ${left} vote${left>1?'s':''} left. Use them well.`:'All votes used. Tap one to take it back.';
+      el.querySelector('#vd').innerHTML=[0,1,2].map(k=>`<i style="width:12px;height:12px;border-radius:50%;background:${k<D.mine.length?COL.pu:'var(--s2)'};display:inline-block"></i>`).join('');
+      let L=D.ideas.filter(i=>FBTAB==='shipped'?i.tag==='shipped':i.tag!=='shipped');if(FBTAB==='new')L=L.slice().sort((a,b)=>b.t-a.t);
+      el.querySelector('#vlist').innerHTML=L.length?L.map(i=>{const on=D.mine.includes(i.id),tg={planned:['Planned',COL.sk],building:['Building now',COL.gr],shipped:['Shipped',COL.go]}[i.tag];return`<div class="row rise" style="gap:12px;padding:12px 14px;border-radius:18px;background:var(--s1);border:1px solid var(--line)"><button data-v="${i.id}" aria-pressed="${on}" ${i.tag==='shipped'?'disabled':''} style="width:56px;height:62px;border-radius:14px;border:${on?'0':'1px solid var(--line)'};background:${on?COL.pu:'var(--s2)'};color:${on?'#1b1040':'var(--tx)'};display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;flex:none;transition:transform .3s var(--sn)">${ic('vote',18,on?'#1b1040':'var(--tx)',2.2)}${i.n}</button><span style="flex:1"><b>${esc(i.title)}</b><div class="mu sm">${esc(i.sub||'')}</div>${tg?`<span style="display:inline-block;margin-top:5px;padding:2px 8px;border-radius:99px;background:${tg[1]}22;color:${tg[1]};font-size:11.5px;font-weight:700">${tg[0]}</span>`:''}</span></div>`}).join(''):'<p class="mu sm">Nothing here yet.</p>';
+      el.querySelectorAll('[data-v]').forEach(b=>b.onclick=async e=>{const id=b.dataset.v,on=!D.mine.includes(id);if(on&&D.mine.length>=D.max)return toast('No votes left. Tap one of yours to take it back.');b.style.transform='scale(.85)';
+        try{D=await fbApi({act:'vote',idea:id,on});S.fb=S.fb||{};S.fb.voted=S.fb.voted||{};if(on&&!S.fb.voted[id]){S.fb.voted[id]=1;S.bonus=(S.bonus||0)+10;pop(e,'+10');save()}vib(on?[8,30,8]:6);draw()}catch(x){toast('Couldn’t vote right now');b.style.transform=''}})};
+    el.querySelectorAll('#vt [data-t]').forEach(b=>b.onclick=()=>{FBTAB=b.dataset.t;el.querySelectorAll('#vt [data-t]').forEach(x=>{const on=x===b;x.style.background=on?'var(--tx)':'';x.style.color=on?'var(--bg)':''});if(D)draw()});
+    try{D=await fbApi(null,'?ideas=1');draw()}catch(e){el.querySelector('#vlist').innerHTML='<p class="mu sm">Can’t reach the server right now.</p>'}}});
+/* --- weekly one-tap on Today --- */
+function fbPromptH(){const f=S.fb||{},first=S.logs.length?Math.min(...S.logs.map(l=>l.t)):Date.now();if(Date.now()-first<3*DAY||Date.now()-(f.lastRate||0)<7*DAY||Date.now()-(f.skip||0)<2*DAY)return'';
+  return`<section class="card rise" id="fbq"><div class="between"><b>Quick one: how was this week?</b><button class="ib" id="fbqx" aria-label="Not now" style="width:32px;height:32px">${ic('x',14)}</button></div>
+  <div style="display:flex;justify-content:space-between;margin-top:12px">${[0,1,2,3,4].map(i=>`<button data-q="${i}" aria-label="${MOODW[i]}" style="display:grid;place-items:center;width:18%;height:58px;border-radius:16px;border:1px solid var(--line);background:var(--s2);padding:0">${mcloud(i,40)}</button>`).join('')}</div><div class="mu sm" style="margin-top:8px">One tap · +20 points</div></section>`}
+function fbPromptBind(el){const q=el.querySelector('#fbq');if(!q)return;q.querySelector('#fbqx').onclick=e=>{e.stopPropagation();S.fb=S.fb||{};S.fb.skip=Date.now();save()};q.querySelectorAll('[data-q]').forEach(b=>b.onclick=e=>{e.stopPropagation();push('fbrate',b.dataset.q)})}
+/* --- owner inbox --- */
+P.inbox=()=>({title:'Feedback inbox',html:`<div class="pad"><div id="ib"><p class="mu sm">Loading…</p></div></div>`,
+  async bind(el){const box=el.querySelector('#ib');let L;try{L=await fbApi(null,'?all=1')}catch(e){box.innerHTML='<p class="mu sm">Only the owner can open this.</p>';return}
+    if(!L.length){box.innerHTML='<p class="mu sm">No feedback yet.</p>';return}
+    const K={bug:['Bug',COL.co],idea:['Idea',COL.go],rate:['Rating',COL.sk],nice:['Kind words','#FF8FB1']};
+    box.innerHTML=`<div class="grid3" style="margin-bottom:12px">${['bug','idea','rate'].map(k=>`<div class="tile"><div class="h" style="font-size:20px">${L.filter(x=>x.kind===k).length}</div><small>${K[k][0]}s</small></div>`).join('')}</div>`+L.map(x=>`<section class="card flat" style="margin-bottom:10px"><div class="between"><span class="chip" style="color:${K[x.kind][1]};background:${K[x.kind][1]}22;font-weight:700">${K[x.kind][0]}${x.mood!=null?' · '+MOODW[x.mood]:''}</span><span class="mu" style="font-size:12px">${dshort(x.t)} · ${new Date(x.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span></div>
+      ${x.text?`<p style="margin:10px 0 0">${esc(x.text)}</p>`:''}${x.chips&&x.chips!=='[]'?`<div class="mu sm" style="margin-top:6px">${esc(JSON.parse(x.chips).join(' · '))}</div>`:''}${x.info?`<div class="mu" style="font-size:11.5px;margin-top:6px">${esc(x.info)}</div>`:''}
+      ${x.shotLen?`<button class="mini" style="margin-top:10px" data-shot="${x.id}">See the screen</button><div data-si="${x.id}"></div>`:''}
+      ${x.reply?`<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--s2)"><div class="mu" style="font-size:12px">You replied</div>${esc(x.reply)}</div>`:`<div class="row" style="gap:8px;margin-top:10px"><input class="f" placeholder="Reply… e.g. Fixed, thanks!" data-rin="${x.id}" style="flex:1;min-width:0;height:44px"><button class="mini" data-rep="${x.id}">Send</button></div>`}</section>`).join('');
+    box.querySelectorAll('[data-shot]').forEach(b=>b.onclick=async()=>{try{const r=await fbApi(null,'?shot='+b.dataset.shot);box.querySelector(`[data-si="${b.dataset.shot}"]`).innerHTML=`<img src="${r.shot}" style="width:70%;margin-top:10px;border-radius:14px" alt="">`;b.remove()}catch(e){toast('Couldn’t load it')}});
+    box.querySelectorAll('[data-rep]').forEach(b=>b.onclick=async()=>{const v=box.querySelector(`[data-rin="${b.dataset.rep}"]`).value.trim();if(!v)return;try{await fbApi({act:'reply',id:b.dataset.rep,reply:v});toast('Reply sent');refreshTop()}catch(e){toast('Couldn’t send')}})}});
+setTimeout(fbRefresh,2500);
 
 
 /* ================= start ================= */
