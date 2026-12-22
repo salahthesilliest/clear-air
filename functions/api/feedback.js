@@ -6,6 +6,8 @@ const MAX_VOTES = 3;
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const json = (body, status = 200) =>
   new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+// a picture, or a copied screen {v:1, html, css, ink}. The owner's inbox shows it in a frame where no script can run
+const okShot = s => { if (typeof s !== 'string' || s.length > 1200000) return false; if (/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(s)) return true; if (!s.startsWith('{"v":1')) return false; try { const x = JSON.parse(s); return typeof x.html === 'string' && typeof x.css === 'string'; } catch { return false; } };
 const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
 async function who(request, env) {
@@ -49,7 +51,7 @@ export async function onRequest({ request, env }) {
     const act = b.act || 'note';
     if (act === 'note') {
       if (!KINDS.includes(b.kind)) return json({ error: 'bad kind' }, 400);
-      const text = String(b.text || '').slice(0, 2000), shot = typeof b.shot === 'string' && b.shot.startsWith('data:image/') ? b.shot.slice(0, 900000) : null;
+      const text = String(b.text || '').slice(0, 2000), shot = okShot(b.shot) ? b.shot : null;
       const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM fb WHERE uid = ?1 AND t > ?2').bind(uid, Date.now() - 3600e3).first();
       if (recent && recent.n >= 20) return json({ error: 'slow down' }, 429);
       const id = rid();
