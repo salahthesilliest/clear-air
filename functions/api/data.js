@@ -15,12 +15,21 @@ export async function onRequest({ request, env }) {
   if (request.method === 'GET') {
     const qs = new URL(request.url).searchParams;
     if (qs.get('backups')) {
-      const r = await env.DB.prepare("SELECT day, length(doc) AS size, json_array_length(json_extract(doc,'$.logs')) AS logs FROM backups WHERE id = ?1 ORDER BY day DESC LIMIT 60").bind(id).all();
+      const r = await env.DB.prepare("SELECT day, length(doc) AS size, json_array_length(json_extract(doc,'$.logs')) AS logs FROM backups WHERE id = ?1 AND day NOT LIKE 'pending%' ORDER BY day DESC LIMIT 60").bind(id).all();
       return json(JSON.stringify(r.results || []));
     }
     if (qs.get('day')) {
       const r = await env.DB.prepare('SELECT doc FROM backups WHERE id = ?1 AND day = ?2').bind(id, qs.get('day')).first();
       return json(r ? r.doc : 'null');
+    }
+    // a copy put aside to be merged by the app itself, so a restore always reaches the phone
+    if (qs.get('pending') === 'ack') {
+      await env.DB.prepare("UPDATE OR REPLACE backups SET day = 'restored-' || ?2 WHERE id = ?1 AND day = 'pending-restore'").bind(id, new Date().toISOString().slice(0, 16)).run();
+      return json('{"ok":true}');
+    }
+    if (qs.get('pending')) {
+      const r = await env.DB.prepare("SELECT doc FROM backups WHERE id = ?1 AND day = 'pending-restore'").bind(id).first();
+      return json('{"pending":' + (r ? r.doc : 'null') + '}');
     }
     const row = await env.DB.prepare('SELECT doc FROM docs WHERE id = ?1').bind(id).first();
     return json(row ? row.doc : 'null');
