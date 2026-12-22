@@ -703,8 +703,8 @@ function rToday(el){const c=calc(),now=Date.now(),[st,stc]=statusOf(c),name=(S.m
     <div class="mid"><div class="bob">${cloud(moodFor(c),84)}</div>${mid}<div class="status" style="color:${stc};background:${stc}22"><i></i>${st}</div></div></section>
   <div class="grid3 pad rise" style="margin-top:16px"><div class="tile"><div class="h">${c.todayN}<span class="mu" style="font-size:13px">/${c.P.limit}</span></div><small>sessions today</small></div><div class="tile"><div class="h">${c.last?fmtD(since):'–'}</div><small>since last</small></div><div class="tile"><div class="h" style="color:${ch<=0?COL.gr:COL.co}">${lw?(ch>0?'+':'')+ch+'%':'–'}</div><small>vs last week</small></div></div>
   <div class="pad rise" style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
-    <button class="crave" id="crave">${ic('wave',30,'#062019',2.4)}<span><b>I'm craving</b><span>ride it out in 3 minutes · +50</span></span></button>
-    <button class="hold" id="hold" aria-label="Hold to log a session"><span class="fill"></span><span class="t1"><b>Hold to log a session</b><span>press and hold · logging never costs points</span></span><span class="t2"><i>${ic('check',20,'#187A52',3.2)}</i><span id="hdT">Logged</span></span></button>
+    <button class="crave" id="crave">${ic('wave',30,'#062019',2.4)}<span><b>I'm craving</b></span></button>
+    <button class="hold" id="hold" aria-label="Hold to log a session"><span class="fill"></span><span class="t1"><b>Hold to log a session</b></span><span class="t2"><i>${ic('check',20,'#187A52',3.2)}</i><span id="hdT">Logged</span></span></button>
     <div class="qrow"><button data-add="1">+1</button><button data-add="2">+2</button><button data-add="3">+3</button><button data-add="5">+5</button><button id="forgot">Forgot</button></div></div>
   ${miss.length?`<div class="banner rise"><span style="flex:1"><b>${miss.length===1?'1 day':''+miss.length+' days'} with nothing logged</b><br><span class="mu sm">${miss.slice(0,3).map(x=>wday(x)).join(', ')}. Unlogged days never count for streaks.</span></span><button class="mini" style="background:${COL.go};color:#2a1f00" id="fillD">Fill in</button></div>`:''}
   <section class="card rise"><div class="between"><h2>This week</h2><button class="sm" style="color:var(--sk);font-weight:700" data-go="calendar">Calendar</button></div><div class="wk" style="margin-top:12px">${wk}</div>
@@ -746,7 +746,7 @@ function rQuit(el,c){const q=S.quit,ms=Date.now()-q.t,h=ms/H,d=Math.floor(h/24),
   <section class="card rise" style="text-align:center;padding:26px 18px;background:radial-gradient(100% 80% at 50% 0%,rgba(183,156,255,.3),transparent 70%),var(--s1)"><div class="bob" style="display:inline-block">${cloud('happy',110)}</div><div class="mu sm" style="margin-top:6px">Vape-free for</div><div class="h" style="font-size:56px;line-height:1.05">${d}<span style="font-size:24px">d</span> ${hh}<span style="font-size:24px">h</span></div><div class="mu sm">since ${dshort(q.t)}, ${hm(q.t)}</div></section>
   <div class="grid3 pad rise" style="margin-top:12px"><div class="tile"><div class="h" style="color:${COL.pu}">${num(nt)}</div><small>puffs not taken</small></div><div class="tile"><div class="h" style="color:${COL.gr}">${costPerPuff()?money(nt*costPerPuff()):'–'}</div><small>saved</small></div><div class="tile"><div class="h" style="color:${COL.sk}">${S.urges.filter(u=>u.ok&&u.t>q.t).length}</div><small>cravings beaten</small></div></div>
   <section class="card rise"><div class="between"><h2>Next milestone</h2><span class="mu sm">${fmtD(nx*H)}</span></div><div class="meter" style="margin-top:10px"><i style="width:${Math.min(100,h/nx*100)}%;background:${COL.pu}"></i></div><div class="mu sm" style="margin-top:6px">${fmtD((nx-h)*H)} to go</div></section>
-  <div class="pad rise" style="display:flex;flex-direction:column;gap:10px;margin-top:14px"><button class="crave" id="crave">${ic('wave',30,'#062019',2.4)}<span><b>I'm craving</b><span>ride it out in 3 minutes · +50</span></span></button><button class="btn ghost" data-go="slip">I slipped</button></div>`;
+  <div class="pad rise" style="display:flex;flex-direction:column;gap:10px;margin-top:14px"><button class="crave" id="crave">${ic('wave',30,'#062019',2.4)}<span><b>I'm craving</b></span></button><button class="btn ghost" data-go="slip">I slipped</button></div>`;
   el.querySelector('#crave').onclick=()=>calm()}
 /* ---------- STATS ---------- */
 let SRANGE='Month',SVIEW='trends';
@@ -1117,7 +1117,7 @@ function sessionSheet(l,fresh){let puffs=+l.puffs||1;const sel=new Set(trigs(l.t
   ()=>{const h=$('#hold');if(h)setTimeout(()=>h.classList.remove('done'),300)})}
 function forgotSheet(day){const isPast=day&&sod(+day)<sod(Date.now()),base=isPast?sod(+day):sod(Date.now());let puffs=S.set.puffs||5;const sel=new Set(),now=new Date();
   const hh=t=>String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'),def=isPast?'13:00':hh(new Date(Date.now()-30*6e4));
-  openSheet(`<h2>${isPast?'Add a session':'Add one you forgot'}</h2><p class="note">${isPast?new Date(base).toLocaleDateString([],{weekday:'long',day:'numeric',month:'short'})+'. ':''}Honest logs never cost points.</p>
+  openSheet(`<h2>${isPast?'Add a session':'Add one you forgot'}</h2><p class="note">${isPast?new Date(base).toLocaleDateString([],{weekday:'long',day:'numeric',month:'short'})+'. ':''}</p>
   ${isPast?'':`<div class="lab">When</div><div id="wh">${chipsH(['Just now','30 min ago','1 hour ago','Earlier today'],'30 min ago')}</div>`}
   <div id="rng" ${isPast?'':'hidden'}><div class="grid2" style="margin-top:10px"><div><label class="fl">From</label><input class="f" type="time" id="tf" value="${def}"></div><div><label class="fl">To (if on and off)</label><input class="f" type="time" id="tt" value=""></div></div></div>
   <div class="lab">Roughly how many puffs?</div>${stepper('fp',puffs,'puffs in total')}
@@ -1631,7 +1631,7 @@ let ex0=0;app.addEventListener('touchstart',e=>{ex0=e.touches[0].clientX},{passi
 const _render=render;render=function(){_render();checkBadges()};
 const fitH=()=>{let h=(window.visualViewport&&visualViewport.height)||innerHeight;const sh=screen.height||0;const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!app&&sh&&matchMedia('(pointer:coarse)').matches&&h>sh-30)h=sh-104;document.documentElement.style.setProperty('--H',app?'100vh':Math.round(h)+'px');document.documentElement.classList.add('fit')};fitH();addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);
 
-const BUILD='1797898767';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!$('#sheet').classList.contains('on')&&!$('#ob').classList.contains('on')){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
+const BUILD='1797901622';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!$('#sheet').classList.contains('on')&&!$('#ob').classList.contains('on')){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
 window.NB={get S(){return S},calc,sorted,trigs};setTab('today');checkBadges();
 if(!S.prof&&!S.logs.length&&!S.ob)onboard();
