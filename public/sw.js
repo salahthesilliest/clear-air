@@ -1,7 +1,7 @@
 // Nimbo offline support: keeps the app opening without internet.
 // The app page is fetched fresh when online and served from the saved copy when offline.
 // Sync calls (/api/...) are never cached.
-const CACHE = 'nimbo-v16';
+const CACHE = 'nimbo-v17';
 const SHELL = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/privacy.html'];
 
 self.addEventListener('install', e => {
@@ -27,4 +27,19 @@ self.addEventListener('fetch', e => {
       const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res;
     })));
   }
+});
+
+// alerts from a quit buddy, even with Nimbo closed
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (x) { /* an empty alert still has to show something */ }
+  e.waitUntil(self.registration.showNotification(d.t || 'Nimbo', { body: d.b || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || 'nimbo', renotify: true, data: { go: d.go || '' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const go = (e.notification.data || {}).go || '';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => {
+    const c = L.find(x => new URL(x.url).origin === location.origin);
+    if (c) { c.postMessage({ go }); return c.focus(); }
+    return self.clients.openWindow('/?go=' + encodeURIComponent(go));
+  }));
 });

@@ -61,6 +61,12 @@ export async function onRequest({ request, env }) {
       env.DB.prepare('DELETE FROM alias WHERE target = ?1 OR id = ?1').bind(id),
       env.DB.prepare('DELETE FROM anon WHERE uid = ?1').bind(id),
       env.DB.prepare('DELETE FROM accounts WHERE uid = ?1').bind(id),
+      // quit buddies: everything shared goes too
+      ...['bud_days', 'bud_wit', 'bud_msg'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE pair IN (SELECT id FROM buds WHERE a = ?1 OR b = ?1)`).bind(id)),
+      env.DB.prepare('DELETE FROM buds WHERE a = ?1 OR b = ?1').bind(id),
+      env.DB.prepare('DELETE FROM bud_msg WHERE uid = ?1 OR frm = ?1').bind(id),
+      env.DB.prepare('DELETE FROM bud_sos WHERE uid = ?1 OR who = ?1').bind(id),
+      ...['bud_state', 'bud_code', 'bud_try', 'push'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE uid = ?1`).bind(id)),
     ]);
     return json('{"ok":true}');
   }
