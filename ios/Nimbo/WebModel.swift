@@ -1,19 +1,19 @@
+import AuthenticationServices
 import SwiftUI
 import UserNotifications
 import WebKit
 
 /// Runs Nimbo and gives it what a web page can't do on its own:
-/// reminders while the app is closed, vibration, and saving files.
+/// signing in with Google, reminders while the app is closed, vibration, and saving files.
 @MainActor
 final class WebModel: NSObject, ObservableObject {
     enum State { case loading, ready, offline }
 
     @Published var state = State.loading
     @Published var scheme: ColorScheme?
-    @Published var asking = false
 
     let home = URL(string: "https://getnimbo.pages.dev/")!
-    private var pendingKey: String?
+    private var signInWindow: ASWebAuthenticationSession?
     private var savedFile: URL?
 
     lazy var view: WKWebView = {
@@ -40,27 +40,23 @@ final class WebModel: NSObject, ObservableObject {
         view.load(URLRequest(url: home))
     }
 
-    // MARK: Private link (nimbo://k=…)
+    // MARK: Sign in with Google
 
-    func askToOpen(_ url: URL) {
-        guard url.scheme == "nimbo",
-              let match = url.absoluteString.firstMatch(of: /k=([\w-]{16,64})/) else { return }
-        pendingKey = String(match.1)
-        asking = true
-    }
-
-    func openLog() {
-        guard let key = pendingKey else { return }
-        pendingKey = nil
-        view.callAsyncJavaScript("""
-            const r = await fetch('/api/data', { headers: { 'x-key': key } }), d = await r.json();
-            if (!d || !Array.isArray(d.logs)) return false;
-            localStorage.setItem('clearair_key', key);
-            localStorage.setItem('clearair', JSON.stringify(d));
-            location.replace('/#k=' + key);
-            setTimeout(() => location.reload(), 50);
-            return true;
-            """, arguments: ["key": key], in: nil, in: .page)
+    /// Google doesn't allow its sign-in page inside an app, so iOS shows it in its own window.
+    /// The page at /signin then answers with nimbo://signin?…
+    private func signIn(_ address: String?) async -> String? {
+        guard let address, let url = URL(string: address), url.host == "accounts.google.com" else { return nil }
+        signInWindow?.cancel()
+        let answer: URL? = await withCheckedContinuation { done in
+            let window = ASWebAuthenticationSession(url: url, callbackURLScheme: "nimbo") { back, _ in
+                done.resume(returning: back)
+            }
+            window.presentationContextProvider = self
+            signInWindow = window
+            window.start()
+        }
+        signInWindow = nil
+        return answer?.absoluteString
     }
 
     // MARK: Messages from Nimbo
@@ -81,6 +77,8 @@ final class WebModel: NSObject, ObservableObject {
             }
         case "reminders":
             await schedule(body["list"] as? [[String: Any]] ?? [])
+        case "signin":
+            return await signIn(body["url"] as? String)
         default: break
         }
         return nil
@@ -124,6 +122,12 @@ final class WebModel: NSObject, ObservableObject {
                   let body = message.body as? [String: Any] else { return (nil, "Not allowed") }
             return (await model?.handle(body) ?? NSNull(), nil)
         }
+    }
+}
+
+extension WebModel: ASWebAuthenticationPresentationContextProviding {
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        view.window ?? ASPresentationAnchor()
     }
 }
 

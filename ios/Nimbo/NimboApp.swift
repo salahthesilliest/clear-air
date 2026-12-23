@@ -9,7 +9,6 @@ struct NimboApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(web: web)
-                .onOpenURL { web.askToOpen($0) }
         }
     }
 }
@@ -51,11 +50,5 @@ struct RootView: View {
         }
         .animation(.easeOut(duration: 0.25), value: web.state)
         .preferredColorScheme(web.scheme)
-        .alert("Open this log?", isPresented: $web.asking) {
-            Button("Open it") { web.openLog() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Nimbo will show the log from this private link on this iPhone, in place of the one here now.")
-        }
     }
 }

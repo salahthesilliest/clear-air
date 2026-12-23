@@ -16,6 +16,8 @@ const say=(a,b,B=[])=>{$('h').textContent=a;$('p').textContent=b;$('b').innerHTM
 say(t[0],t[1]);
 let W=null;try{W=JSON.parse(get('nimbo_g')||'null');localStorage.removeItem('nimbo_g')}catch(e){}
 const key=get('clearair_key'),token=h.get('id_token');
+// this window belongs to the iPhone app: hand the answer back to it
+if(!W&&String(h.get('state')).startsWith('app')&&!(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.nimbo)){const u='nimbo://signin?'+h;say(t[0],'',[[t[8],()=>location.href=u]]);location.href=u;return}
 if(h.get('error')==='access_denied')return home();
 if(!key||!token||!W||h.get('state')!==W.state)return fail();
 const send=async m=>{const r=await fetch('/api/auth',{method:'POST',headers:{'x-key':key,'content-type':'application/json'},body:JSON.stringify({token,rnd:W.rnd,merge:m})});if(!r.ok)throw 0;return r.json()};

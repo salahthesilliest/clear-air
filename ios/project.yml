@@ -34,6 +34,3 @@ targets:
         NSPhotoLibraryUsageDescription: Choose a photo of your vape to show it in Nimbo.
         NSMicrophoneUsageDescription: Speak a message to Nimbo instead of typing it.
         NSSpeechRecognitionUsageDescription: Turn what you say into text when you write to Nimbo.
-        CFBundleURLTypes:
-          - CFBundleURLName: com.salahbougrine.nimbo
-            CFBundleURLSchemes: [nimbo]
