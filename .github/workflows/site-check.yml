@@ -1,0 +1,18 @@
+# Opens the website in Safari on an iPhone simulator and saves what it looks like.
+name: Website on iPhone
+on: { workflow_dispatch: {}, push: { branches: [main], paths: ['.github/site-check.txt'] } }
+permissions: { contents: write }
+jobs:
+  look:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          URL=$(head -1 .github/site-check.txt)
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v if 'iPhone' in x['name']];A=[x for x in L if 'Air' in x['name']] or L;print(A[-1]['udid'])")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+          mkdir -p "$RUNNER_TEMP/r"; xcrun simctl openurl "$UDID" "$URL"; sleep 45
+          i=0; for a in $(tail -n +2 .github/site-check.txt); do i=$((i+1)); xcrun simctl openurl "$UDID" "$URL?n=$i#$a"; sleep 9; xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/r/$i-$a.png"; done
+          cd "$RUNNER_TEMP/r" && xcrun simctl list devices | grep Booted > device.txt; git init -q -b site-shots && git add -A
+          git -c user.name=nimbo-build -c user.email=noreply@github.com commit -qm "Website on iPhone" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" site-shots
