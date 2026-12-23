@@ -25,7 +25,7 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.4 var(--fb);overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{display:flex;justify-content:center}
 /* installed, page below the clock: nothing outside the app may move, and the strip behind the clock takes the colour of the sky */
-html.below,html.below body{overflow:hidden}html.below{background:linear-gradient(var(--top,var(--skt0)),var(--top,var(--skt0))) var(--bg)}html.below body{background:none}
+html.below,html.below body{overflow:hidden}html.below,html.below body{background:var(--top,var(--skt0))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;text-align:center;touch-action:manipulation}
 a{color:var(--tsk)}
@@ -43,8 +43,7 @@ a{color:var(--tsk)}
 .under{transform:translate3d(-18%,0,0)}[dir=rtl] .under{transform:translate3d(18%,0,0)}
 .sub.under,[dir=rtl] .sub.under{transform:translate3d(-18%,0,0)}
 /* the plain copies above keep the sky going when the page is pulled down */
-.page>.sky,.sky{position:absolute;top:0;left:0;right:0;background:var(--sky);overflow:hidden;pointer-events:none;box-shadow:0 -180px 0 0 var(--skt),0 -360px 0 0 var(--skt),0 -540px 0 0 var(--skt)}
-.fs{box-shadow:0 -60vh 0 0 var(--skt,var(--bg))}
+.page>.sky,.sky{position:absolute;top:0;left:0;right:0;background:var(--sky);overflow:hidden;pointer-events:none}
 .page{background:linear-gradient(var(--top,var(--bg)) var(--pull,0px),var(--bg) 0) var(--bg)}
 .sky .sun{position:absolute;right:-30px;top:96px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#FFE9A8 0 45%,rgba(255,233,168,0) 72%)}
 [dir=rtl] .sky .sun{right:auto;left:-30px}.dark .sky .sun{display:none}
@@ -1699,7 +1698,9 @@ syncCats();initLang();applyTheme();matchMedia('(prefers-color-scheme: dark)').ad
 $('#scrim').onclick=()=>closeSheet();sheetDrag();backDrag();app.addEventListener('scroll',()=>{app.scrollTop=0;app.scrollLeft=0});
 const _render=render;render=function(){_render();checkBadges()};
 /* Pulling a page down shows what is behind it. Give that space, and the strip behind the clock, the colour the page starts with */
-const topCol=pg=>{const f=pg&&pg.querySelector('.fs,.sky');return f?getComputedStyle(f).getPropertyValue('--skt').trim():''};
+const topCol=pg=>{const f=pg&&pg.querySelector('.fs,.sky');if(!f)return'';const v=getComputedStyle(f),c=v.getPropertyValue('--skt').trim();if(!c)return'';
+  // some pages start with a see-through tint: work out the solid colour you actually see
+  const x=(topCol.c=topCol.c||Object.assign(document.createElement('canvas'),{width:1,height:1})).getContext('2d',{willReadFrequently:true});x.fillStyle=v.getPropertyValue('--bg').trim()||'#0B1F1C';x.fillRect(0,0,1,1);x.fillStyle=c;x.fillRect(0,0,1,1);const d=x.getImageData(0,0,1,1).data;return`rgb(${d[0]},${d[1]},${d[2]})`};
 function skyTop(pg){const c=topCol(pg);if(!pg)return;pull(pg);pg.querySelectorAll('.fs').forEach(f=>f.style.backgroundColor='var(--bg)');if(c)pg.style.setProperty('--top',c);else pg.style.removeProperty('--top');if(pg===topEl()){const R=document.documentElement;if(c)R.style.setProperty('--top',c);else R.style.removeProperty('--top')}}
 const pull=pg=>{const y=pg.scrollTop,v=y<100?Math.ceil(Math.max(0,-y))+80:0;if(v!==pg._pl){pg._pl=v;pg.style.setProperty('--pull',v+'px')}};
 app.addEventListener('scroll',e=>{const pg=e.target;if(pg.classList&&pg.classList.contains('page'))pull(pg)},{capture:true,passive:true});
@@ -1713,7 +1714,7 @@ const fitH=()=>{let h=(window.visualViewport&&visualViewport.height)||innerHeigh
   if(!(below&&typing))R.style.setProperty('--H',app?(below?Math.round(innerHeight)+'px':'100vh'):Math.round(h)+'px');R.classList.add('fit');if(below&&!typing&&scrollY)scrollTo(0,0)};
 fitH();addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);['load','pageshow','orientationchange'].forEach(e=>addEventListener(e,()=>{fitH();setTimeout(fitH,350)}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fitH,150)});addEventListener('focusout',()=>setTimeout(fitH,250));
 
-const BUILD='1797997002';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
+const BUILD='1797997129';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('paused',document.hidden);if(!document.hidden){checkUpdate();if(!busy())render();remindTick()}});setTimeout(checkUpdate,4000);
 addEventListener('resize',()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});document.fonts&&document.fonts.ready.then(()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});
 window.NB={get S(){return S},calc,sorted,trigs,LMISS,LX,PAGES,push,pop1,setTab,setLang,save,STACK};setTab('today');
