@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
     paths: ['ios/**', '.github/workflows/ios.yml']
+concurrency: { group: ios, cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
   build:
@@ -13,14 +14,14 @@ jobs:
     defaults: { run: { working-directory: ios } }
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -version && brew install xcodegen && xcodegen generate
+      - run: xcodebuild -version
       - name: Build for iPhone
         run: |
           mkdir -p build
           xcodebuild -project Nimbo.xcodeproj -scheme Nimbo -configuration Release -sdk iphoneos -derivedDataPath build/d CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build/iphone.log 2>&1 || (grep -E "error" build/iphone.log; exit 1)
           mkdir -p build/out/Payload && cp -R build/d/Build/Products/Release-iphoneos/Nimbo.app build/out/Payload/
           (cd build/out && zip -qry Nimbo.ipa Payload && rm -rf Payload && ls -la)
-          zip -qry build/out/Nimbo-Xcode-project.zip Nimbo.xcodeproj Nimbo Shared Widgets *.entitlements project.yml
+          zip -qry build/out/Nimbo-Xcode-project.zip Nimbo.xcodeproj Nimbo Shared Widgets *.entitlements *-Info.plist
       - name: Open it on a simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v if 'iPhone' in x['name']];print(L[-1]['udid'])")

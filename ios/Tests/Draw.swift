@@ -52,7 +52,6 @@ struct Draw {
     }
 }
 
-private struct FamilyKey: EnvironmentKey { static let defaultValue: WidgetFamily = .systemSmall }
 extension View {
     func previewFamily(_ f: WidgetFamily) -> some View { environment(\.widgetFamily, f) }
 }
