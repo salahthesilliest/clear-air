@@ -15,10 +15,10 @@ const dayT = d => Date.parse(d.replace(/-(\d)(?=-|$)/g, '-0$1'));
 
 /* ---------- phone alerts ---------- */
 const TXT = {
-  en: { sos: ['@ is having a craving', 'Breathe together for 3 minutes?'], join: ['@ is here', 'Breathe together now.'], new: ['@ is your buddy now', 'Your bridge starts today.'], both: ['You both checked in', 'You and @ added a plank to your bridge.'], signed: ['@ signed your promise', 'You have a witness now.'], proud: ['@', 'Proud of you'], hold: ['@', 'Hold on'], same: ['@', 'Same here'], coffee: ['@', 'Coffee?'], wave: ['@ waved at you', 'Say hi back.'], thanks: ['@', 'Thank you'], night: ['@', 'Good night'], over: ['@ had a hard day', 'They went over their limit and wanted you to know.'], again: ['@', 'Tomorrow we go again'] },
-  fr: { sos: ['@ a une envie de vapoter', 'Respirer ensemble pendant 3 minutes ?'], join: ['@ est là', 'Respirez ensemble maintenant.'], new: ['@ est maintenant ton binôme', 'Votre pont commence aujourd’hui.'], both: ['Vous avez noté tous les deux', 'Avec @, tu as ajouté une planche à votre pont.'], signed: ['@ a signé ta promesse', 'Tu as maintenant un témoin.'], proud: ['@', 'Bravo à toi'], hold: ['@', 'Tiens bon'], same: ['@', 'Moi aussi'], coffee: ['@', 'Un café ?'], wave: ['@ te fait signe', 'Réponds-lui.'], thanks: ['@', 'Merci'], night: ['@', 'Bonne nuit'], over: ['@ a eu une journée difficile', 'La limite est dépassée, et @ voulait te le dire.'], again: ['@', 'Demain on repart'] },
-  es: { sos: ['@ tiene ganas de vapear', '¿Respirar juntos 3 minutos?'], join: ['@ está aquí', 'Ahora toca respirar juntos.'], new: ['@ ya es tu compañía', 'El puente empieza hoy.'], both: ['Hoy habéis apuntado los dos', 'Con @ has añadido una tabla al puente.'], signed: ['@ ha firmado tu promesa', 'Ya tienes testigo.'], proud: ['@', 'Muy bien hecho'], hold: ['@', 'Aguanta'], same: ['@', 'Yo igual'], coffee: ['@', '¿Un café?'], wave: ['@ te saluda', 'Devuélvele el saludo.'], thanks: ['@', 'Gracias'], night: ['@', 'Buenas noches'], over: ['@ ha tenido un día difícil', 'Se pasó del límite y quería que lo supieras.'], again: ['@', 'Mañana seguimos'] },
-  ar: { sos: ['@ يشعر برغبة في التدخين', 'هل تتنفسان معاً لمدة 3 دقائق؟'], join: ['@ معك الآن', 'تنفسا معاً.'], new: ['@ أصبح صديقك في نيمبو', 'يبدأ جسركما اليوم.'], both: ['سجلتما اليوم معاً', 'أضفت مع @ لوحاً جديداً إلى الجسر.'], signed: ['@ وقّع على وعدك', 'أصبح لديك شاهد.'], proud: ['@', 'أحسنت'], hold: ['@', 'اصبر قليلاً'], same: ['@', 'وأنا أيضاً'], coffee: ['@', 'قهوة؟'], wave: ['@ يلقي عليك التحية', 'رد عليه التحية.'], thanks: ['@', 'شكراً'], night: ['@', 'تصبح على خير'], over: ['@ مر بيوم صعب', 'تجاوز حده اليوم وأراد أن تعرف.'], again: ['@', 'غداً نبدأ من جديد'] },
+  en: { sos: ['@ is having a craving', 'Breathe together for 3 minutes?'], join: ['@ is here', 'Breathe together now.'], new: ['@ is your buddy now', 'Your bridge starts today.'], both: ['You both checked in', 'You and @ added a plank to your bridge.'], signed: ['@ signed your promise', 'You have a witness now.'], proud: ['@', 'Proud of you'], hold: ['@', 'Hold on'], same: ['@', 'Same here'], coffee: ['@', 'Coffee?'], wave: ['@ waved at you', 'Say hi back.'], thanks: ['@', 'Thank you'], night: ['@', 'Good night'], over: ['@ had a hard day', 'They went over their limit and wanted you to know.'], again: ['@', 'Tomorrow we go again'], gift: ['@ sent you a gift', 'Open Nimbo to see it.'] },
+  fr: { sos: ['@ a une envie de vapoter', 'Respirer ensemble pendant 3 minutes ?'], join: ['@ est là', 'Respirez ensemble maintenant.'], new: ['@ est maintenant ton binôme', 'Votre pont commence aujourd’hui.'], both: ['Vous avez noté tous les deux', 'Avec @, tu as ajouté une planche à votre pont.'], signed: ['@ a signé ta promesse', 'Tu as maintenant un témoin.'], proud: ['@', 'Bravo à toi'], hold: ['@', 'Tiens bon'], same: ['@', 'Moi aussi'], coffee: ['@', 'Un café ?'], wave: ['@ te fait signe', 'Réponds-lui.'], thanks: ['@', 'Merci'], night: ['@', 'Bonne nuit'], over: ['@ a eu une journée difficile', 'La limite est dépassée, et @ voulait te le dire.'], again: ['@', 'Demain on repart'], gift: ['@ t’a envoyé un cadeau', 'Ouvre Nimbo pour le voir.'] },
+  es: { sos: ['@ tiene ganas de vapear', '¿Respirar juntos 3 minutos?'], join: ['@ está aquí', 'Ahora toca respirar juntos.'], new: ['@ ya es tu compañía', 'El puente empieza hoy.'], both: ['Hoy habéis apuntado los dos', 'Con @ has añadido una tabla al puente.'], signed: ['@ ha firmado tu promesa', 'Ya tienes testigo.'], proud: ['@', 'Muy bien hecho'], hold: ['@', 'Aguanta'], same: ['@', 'Yo igual'], coffee: ['@', '¿Un café?'], wave: ['@ te saluda', 'Devuélvele el saludo.'], thanks: ['@', 'Gracias'], night: ['@', 'Buenas noches'], over: ['@ ha tenido un día difícil', 'Se pasó del límite y quería que lo supieras.'], again: ['@', 'Mañana seguimos'], gift: ['@ te ha enviado un regalo', 'Abre Nimbo para verlo.'] },
+  ar: { sos: ['@ يشعر برغبة في التدخين', 'هل تتنفسان معاً لمدة 3 دقائق؟'], join: ['@ معك الآن', 'تنفسا معاً.'], new: ['@ أصبح صديقك في نيمبو', 'يبدأ جسركما اليوم.'], both: ['سجلتما اليوم معاً', 'أضفت مع @ لوحاً جديداً إلى الجسر.'], signed: ['@ وقّع على وعدك', 'أصبح لديك شاهد.'], proud: ['@', 'أحسنت'], hold: ['@', 'اصبر قليلاً'], same: ['@', 'وأنا أيضاً'], coffee: ['@', 'قهوة؟'], wave: ['@ يلقي عليك التحية', 'رد عليه التحية.'], thanks: ['@', 'شكراً'], night: ['@', 'تصبح على خير'], over: ['@ مر بيوم صعب', 'تجاوز حده اليوم وأراد أن تعرف.'], again: ['@', 'غداً نبدأ من جديد'], gift: ['هدية من @', 'افتح نيمبو لتراها.'] },
 };
 const HOSTS = /^(fcm\.googleapis\.com|[\w.-]+\.push\.apple\.com|[\w.-]+\.push\.services\.mozilla\.com|[\w.-]+\.notify\.windows\.com)$/;
 async function vapid(DB) {
@@ -61,6 +61,9 @@ async function alert(DB, uid, kind, name, go, ttl = 43200, text = '') {
 // shared only after a clear yes: longest wait and cravings beaten this week, best streak, level
 const num = (v, max) => Math.max(0, Math.min(max, Math.round(+v) || 0));
 const extra = x => (x && typeof x === 'object' ? JSON.stringify({ g: num(x.g, 20160), w: num(x.w, 999), b: num(x.b, 9999), l: num(x.l, 7) }) : null);
+// what their cloud is wearing: only short plain words
+const SLOTS = ['skin', 'hat', 'eyes', 'neck', 'hand', 'feet', 'wrist', 'charm', 'pet', 'place'];
+const fitOf = f => { const o = {}; if (f && typeof f === 'object') for (const s of SLOTS) if (typeof f[s] === 'string' && /^[a-z]{2,12}$/.test(f[s])) o[s] = f[s]; return Object.keys(o).length ? JSON.stringify(o) : null; };
 const pairsOf = async (DB, uid) => (await DB.prepare('SELECT * FROM buds WHERE a = ?1 OR b = ?1 ORDER BY t').bind(uid).all()).results || [];
 async function view(DB, uid, day) {
   const P = await pairsOf(DB, uid), out = [];
@@ -73,8 +76,9 @@ async function view(DB, uid, day) {
     const mineW = w.find(x => x.whose === uid);
     let x = null; try { x = JSON.parse(st.x || 'null'); } catch { /* not shared */ }
     const wk = ((await DB.prepare('SELECT day, a, b FROM bud_days WHERE pair = ?1 ORDER BY rowid DESC LIMIT 14').bind(p.id).all()).results || []).map(r => [r.day, A ? r.a : r.b, A ? r.b : r.a]);
+    let fit = null; try { fit = JSON.parse(st.fit || 'null'); } catch { /* plain cloud */ }
     let g = []; try { g = JSON.parse(st.g || '[]'); } catch { /* none yet */ }
-    out.push({ id: p.id, n: st.name || 'Nimbo', days: n.n, me: !!(d && (A ? d.a : d.b)), he: !!(d && (A ? d.b : d.a)), g, x, wk, day: p.day || '', brk: !!st.brk, tr: p.treat || '', t: p.t, pr: st.prom || '', wm: mineW ? { d: mineW.d, w: mineW.w, h: mineW.h, t: mineW.t } : null, wh: w.some(x => x.whose === o) });
+    out.push({ id: p.id, n: st.name || 'Nimbo', days: n.n, me: !!(d && (A ? d.a : d.b)), he: !!(d && (A ? d.b : d.a)), g, x, fit, wk, day: p.day || '', brk: !!st.brk, tr: p.treat || '', t: p.t, pr: st.prom || '', wm: mineW ? { d: mineW.d, w: mineW.w, h: mineW.h, t: mineW.t } : null, wh: w.some(x => x.whose === o) });
   }
   const ms = (await DB.prepare('SELECT id, frm, k, t, pair, x FROM bud_msg WHERE uid = ?1 AND seen = 0 ORDER BY t LIMIT 12').bind(uid).all()).results || [];
   for (const m of ms) { const s = await DB.prepare('SELECT name FROM bud_state WHERE uid = ?1').bind(m.frm).first(); m.n = s ? s.name : 'Nimbo'; delete m.frm; }
@@ -123,7 +127,7 @@ export async function onRequest(ctx) {
 
   if (act === 'sync') {
     const g = Array.isArray(b.g) ? b.g.slice(-10).map(x => Math.max(0, Math.min(200, Math.round(+x) || 0))) : [];
-    await DB.prepare('INSERT INTO bud_state (uid, name, g, prom, brk, t, x) VALUES (?1,?2,?3,?4,0,?5,?6) ON CONFLICT(uid) DO UPDATE SET name = ?2, g = ?3, prom = ?4, t = ?5, x = ?6').bind(uid, myName, JSON.stringify(g), String(b.prom || '').slice(0, 300), now, extra(b.x)).run();
+    await DB.prepare('INSERT INTO bud_state (uid, name, g, prom, brk, t, x, fit) VALUES (?1,?2,?3,?4,0,?5,?6,?7) ON CONFLICT(uid) DO UPDATE SET name = ?2, g = ?3, prom = ?4, t = ?5, x = ?6, fit = ?7').bind(uid, myName, JSON.stringify(g), String(b.prom || '').slice(0, 300), now, extra(b.x), fitOf(b.fit)).run();
     const days = Object.keys(b.days || {}).filter(d => /^\d{4}-\d{1,2}-\d{1,2}$/.test(d) && b.days[d] && Math.abs(dayT(d) - now) < 3 * DAY).slice(0, 3);
     if (days.length && !(st && st.brk)) for (const p of await pairsOf(DB, uid)) for (const d of days) {
       if (dayT(d) < dayT(p.day || '2026-01-01')) continue; // before you were buddies
@@ -206,6 +210,15 @@ export async function onRequest(ctx) {
     if (r.n >= 120) return json({ error: 'slow' }, 429);
     await DB.prepare("INSERT INTO bud_msg (id, uid, frm, k, t, pair, seen, x) VALUES (?1,?2,?3,'txt',?4,?5,0,?6)").bind(rid(), o, uid, now, p.id, x).run();
     later(alert(DB, o, 'txt', myName, 'chat:' + p.id, 43200, x)); return json({ ok: true });
+  }
+  if (act === 'gift') { // something from the shop, paid for with points on the sender's side
+    const x = String(b.k || ''), [s, i] = x.split(':');
+    if (!SLOTS.includes(s) || !/^[a-z]{2,12}$/.test(i || '')) return json({ error: 'bad' }, 400);
+    const r = await DB.prepare("SELECT COUNT(*) AS n FROM bud_msg WHERE frm = ?1 AND t > ?2 AND k = 'gift'").bind(uid, now - DAY).first();
+    if (r.n >= 10) return json({ error: 'slow' }, 429);
+    const gid = rid();
+    await DB.prepare("INSERT INTO bud_msg (id, uid, frm, k, t, pair, seen, x) VALUES (?1,?2,?3,'gift',?4,?5,0,?6)").bind(gid, o, uid, now, p.id, s + ':' + i).run();
+    later(alert(DB, o, 'gift', myName, 'buddy:' + p.id)); return json({ ok: true, gid });
   }
   if (act === 'treat') { if (!TREAT.includes(b.v)) return json({ error: 'bad' }, 400); await DB.prepare('UPDATE buds SET treat = ?2 WHERE id = ?1').bind(p.id, b.v).run(); return json({ ok: true }); }
   if (act === 'sign') {
