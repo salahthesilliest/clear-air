@@ -20,7 +20,7 @@ final class WebModel: NSObject, ObservableObject {
         let config = WKWebViewConfiguration()
         config.limitsNavigationsToAppBoundDomains = true // lets Nimbo keep an offline copy
         config.allowsInlineMediaPlayback = true
-        let js = Bundle.main.url(forResource: "bridge", withExtension: "js").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+        let js = Bundle.main.url(forResource: "bridge.js", withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
         config.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.addScriptMessageHandler(Handler(self), contentWorld: .page, name: "nimbo")
 
