@@ -1,7 +1,7 @@
 // Sign in with Google. Google hands the phone a signed note (id_token); this checks the signature and links
 // that Google account to the log the phone is using. Only a hash of the account number and a shortened
 // email ("se…@gmail.com") are kept. No secret is needed: the client id is public.
-//   GET                                  -> { on, id, mail }
+//   GET                                  -> { on, id, mail }   (?link=1 -> { link })
 //   POST { token, rnd, merge? }          -> { state: new | same | back | pick, n }
 let JWKS = null, JWKS_T = 0;
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -40,6 +40,12 @@ export async function onRequest({ request, env }) {
   const raw = await sha(key), al = await DB.prepare('SELECT target FROM alias WHERE id = ?1').bind(raw).first(), cur = al ? al.target : raw;
 
   if (request.method === 'GET') {
+    // may a link still open this log? Only logs from before Google sign-in, and only until they are signed in
+    if (new URL(request.url).searchParams.get('link')) {
+      const g = await DB.prepare('SELECT 1 AS x FROM accounts WHERE uid = ?1').bind(cur).first();
+      const f = await DB.prepare("SELECT MIN(day) AS d FROM backups WHERE id = ?1 AND day LIKE '20%'").bind(cur).first();
+      return json({ link: !g && !!(f && f.d && f.d < '2026-12-23') });
+    }
     const a = await DB.prepare('SELECT mail FROM accounts WHERE uid = ?1 ORDER BY t LIMIT 1').bind(cur).first();
     return json({ on: true, id: ID, mail: a ? a.mail || 'Google' : null });
   }
@@ -58,7 +64,7 @@ export async function onRequest({ request, env }) {
   if (acc.uid === cur) return json({ state: 'same' });
   const count = id => DB.prepare("SELECT json_array_length(json_extract(doc,'$.logs')) AS n, doc FROM docs WHERE id = ?1").bind(id).first();
   const there = await count(acc.uid), here = await count(cur);
-  if (!there) { // that account's log was deleted: this phone's log takes its place
+  if (!there || (!(there.n > 0) && here && here.n > 0)) { // that account's log was deleted, or is empty: this phone's log takes its place
     await DB.prepare('UPDATE accounts SET uid = ?2, mail = ?3 WHERE sub = ?1').bind(sub, cur, short(c.email)).run();
     return json({ state: 'new' });
   }
