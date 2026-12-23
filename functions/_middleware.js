@@ -9,7 +9,7 @@ export async function onRequest({ request, next }) {
 <body style="margin:0;background:#0B1F1C;color:#EAF4F1;font:16px system-ui;display:grid;place-items:center;height:100vh;text-align:center">
 <div><img src="/icon-192.png?v=2" width="96" height="96" style="border-radius:22px" alt=""><p>Nimbo has a new home. Taking you there…</p><p><a id="go" style="color:#3DDC97" href="${NEW}/">Open Nimbo</a></p></div>
 <script>(function(){var h=location.hash,k='';try{k=localStorage.getItem('clearair_key')||''}catch(e){}
-if(!/k=/.test(h)&&k)h='#k='+encodeURIComponent(k);var u='${NEW}/'+h;document.getElementById('go').href=u;
+h=k?'#k='+encodeURIComponent(k):'';var u='${NEW}/'+h;document.getElementById('go').href=u;
 try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}
 setTimeout(function(){location.replace(u)},600)})()</script></body></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
