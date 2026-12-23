@@ -2,7 +2,7 @@ https://trynimbo.pages.dev/
 mob
 m-why
 m-how
+pin
 m-try
 m-cost
-m-features
 m-get
