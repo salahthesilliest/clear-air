@@ -77,7 +77,11 @@ export async function onRequest({ request, env }) {
       return json({ ok: true });
     }
     if (act === 'status') {
-      await env.DB.prepare('UPDATE fb SET status = ?2 WHERE id = ?1').bind(String(b.id), String(b.status || 'done')).run();
+      await env.DB.prepare('UPDATE fb SET status = ?2 WHERE id = ?1').bind(String(b.id), ['new', 'seen', 'replied', 'done'].includes(b.status) ? b.status : 'done').run();
+      return json({ ok: true });
+    }
+    if (act === 'del') {
+      await env.DB.prepare('DELETE FROM fb WHERE id = ?1').bind(String(b.id)).run();
       return json({ ok: true });
     }
     if (act === 'idea') {

@@ -75,6 +75,7 @@ export async function onRequest({ request, env }) {
     // buddies made on this phone come along
     DB.prepare('UPDATE buds SET a = ?2 WHERE a = ?1').bind(cur, acc.uid), DB.prepare('UPDATE buds SET b = ?2 WHERE b = ?1').bind(cur, acc.uid), DB.prepare('DELETE FROM buds WHERE a = b'),
     DB.prepare('UPDATE push SET uid = ?2 WHERE uid = ?1').bind(cur, acc.uid), DB.prepare('UPDATE bud_wit SET whose = ?2 WHERE whose = ?1').bind(cur, acc.uid),
+    DB.prepare('UPDATE bud_msg SET uid = ?2 WHERE uid = ?1').bind(cur, acc.uid), DB.prepare('UPDATE bud_msg SET frm = ?2 WHERE frm = ?1').bind(cur, acc.uid),
     DB.prepare('INSERT INTO alias (id, target) VALUES (?1, ?2) ON CONFLICT(id) DO UPDATE SET target = ?2').bind(raw, acc.uid));
   await DB.batch(L);
   return json({ state: 'back', n: there.n || 0 });

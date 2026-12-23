@@ -42,22 +42,25 @@ export async function seal(sub, text) {
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']), cat(te.encode(text), new Uint8Array([2]))));
   return cat(salt, new Uint8Array([0, 0, 16, 0, 65]), as, ct);
 }
-async function alert(DB, uid, kind, name, go, ttl = 43200) {
+async function alert(DB, uid, kind, name, go, ttl = 43200, text = '') {
   const subs = (await DB.prepare('SELECT url, p, a, lang FROM push WHERE uid = ?1 ORDER BY t DESC LIMIT 5').bind(uid).all()).results || [];
   if (!subs.length) return;
   const V = await vapid(DB), key = await crypto.subtle.importKey('jwk', V.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
   await Promise.all(subs.map(async s => {
     try {
-      const [t, b] = (TXT[s.lang] || TXT.en)[kind], u = new URL(s.url);
+      const [t, b] = text ? ['@', text] : (TXT[s.lang] || TXT.en)[kind], u = new URL(s.url);
       const h = b64(te.encode('{"typ":"JWT","alg":"ES256"}')) + '.' + b64(te.encode(JSON.stringify({ aud: u.origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: SITE })));
       const jwt = h + '.' + b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, te.encode(h)));
-      const r = await fetch(s.url, { method: 'POST', headers: { authorization: `vapid t=${jwt}, k=${V.pub}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: String(ttl), urgency: 'high' }, body: await seal(s, JSON.stringify({ t: t.replace('@', name), b: b.replace('@', name), go: go || '', tag: kind })) });
+      const r = await fetch(s.url, { method: 'POST', headers: { authorization: `vapid t=${jwt}, k=${V.pub}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: String(ttl), urgency: 'high' }, body: await seal(s, JSON.stringify({ t: t.replace('@', () => name), b: text ? b.slice(0, 180) : b.replace('@', () => name), go: go || '', tag: text ? go : kind })) });
       if (r.status === 404 || r.status === 410) await DB.prepare('DELETE FROM push WHERE url = ?1').bind(s.url).run();
     } catch (e) { /* one phone that fails must not stop the others */ }
   }));
 }
 
 /* ---------- what one person may see ---------- */
+// shared only after a clear yes: longest wait and cravings beaten this week, best streak, level
+const num = (v, max) => Math.max(0, Math.min(max, Math.round(+v) || 0));
+const extra = x => (x && typeof x === 'object' ? JSON.stringify({ g: num(x.g, 20160), w: num(x.w, 999), b: num(x.b, 9999), l: num(x.l, 7) }) : null);
 const pairsOf = async (DB, uid) => (await DB.prepare('SELECT * FROM buds WHERE a = ?1 OR b = ?1 ORDER BY t').bind(uid).all()).results || [];
 async function view(DB, uid, day) {
   const P = await pairsOf(DB, uid), out = [];
@@ -68,10 +71,12 @@ async function view(DB, uid, day) {
     const d = day ? await DB.prepare('SELECT a, b FROM bud_days WHERE pair = ?1 AND day = ?2').bind(p.id, day).first() : null;
     const w = (await DB.prepare('SELECT whose, d, w, h, t FROM bud_wit WHERE pair = ?1').bind(p.id).all()).results || [];
     const mineW = w.find(x => x.whose === uid);
+    let x = null; try { x = JSON.parse(st.x || 'null'); } catch { /* not shared */ }
+    const wk = ((await DB.prepare('SELECT day, a, b FROM bud_days WHERE pair = ?1 ORDER BY rowid DESC LIMIT 14').bind(p.id).all()).results || []).map(r => [r.day, A ? r.a : r.b, A ? r.b : r.a]);
     let g = []; try { g = JSON.parse(st.g || '[]'); } catch { /* none yet */ }
-    out.push({ id: p.id, n: st.name || 'Nimbo', days: n.n, me: !!(d && (A ? d.a : d.b)), he: !!(d && (A ? d.b : d.a)), g, brk: !!st.brk, tr: p.treat || '', t: p.t, pr: st.prom || '', wm: mineW ? { d: mineW.d, w: mineW.w, h: mineW.h, t: mineW.t } : null, wh: w.some(x => x.whose === o) });
+    out.push({ id: p.id, n: st.name || 'Nimbo', days: n.n, me: !!(d && (A ? d.a : d.b)), he: !!(d && (A ? d.b : d.a)), g, x, wk, day: p.day || '', brk: !!st.brk, tr: p.treat || '', t: p.t, pr: st.prom || '', wm: mineW ? { d: mineW.d, w: mineW.w, h: mineW.h, t: mineW.t } : null, wh: w.some(x => x.whose === o) });
   }
-  const ms = (await DB.prepare('SELECT id, frm, k, t, pair FROM bud_msg WHERE uid = ?1 AND seen = 0 ORDER BY t LIMIT 12').bind(uid).all()).results || [];
+  const ms = (await DB.prepare('SELECT id, frm, k, t, pair, x FROM bud_msg WHERE uid = ?1 AND seen = 0 ORDER BY t LIMIT 12').bind(uid).all()).results || [];
   for (const m of ms) { const s = await DB.prepare('SELECT name FROM bud_state WHERE uid = ?1').bind(m.frm).first(); m.n = s ? s.name : 'Nimbo'; delete m.frm; }
   let sos = null;
   for (const p of P) {
@@ -100,6 +105,13 @@ export async function onRequest(ctx) {
       const other = s.uid === uid ? s.who : s.uid, n = other ? await DB.prepare('SELECT name FROM bud_state WHERE uid = ?1').bind(other).first() : null;
       return json({ now: Date.now(), by: other ? (n ? n.name : 'Nimbo') : null, t0: s.t0, done: s.done });
     }
+    if (q.get('chat')) {
+      const p = await DB.prepare('SELECT id FROM buds WHERE id = ?1 AND (a = ?2 OR b = ?2)').bind(q.get('chat'), uid).first();
+      if (!p) return json({ error: 'gone' }, 404);
+      const m = (await DB.prepare("SELECT id, frm, k, x, t FROM bud_msg WHERE pair = ?1 AND k NOT IN ('new', 'signed', 'left') ORDER BY t DESC LIMIT 80").bind(p.id).all()).results || [];
+      await DB.prepare('UPDATE bud_msg SET seen = 1 WHERE pair = ?1 AND uid = ?2 AND seen = 0').bind(p.id, uid).run();
+      return json({ m: m.reverse().map(y => ({ id: y.id, me: y.frm === uid, k: y.k, x: y.x || '', t: y.t })) });
+    }
     return json(await view(DB, uid, q.get('day')));
   }
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
@@ -111,7 +123,7 @@ export async function onRequest(ctx) {
 
   if (act === 'sync') {
     const g = Array.isArray(b.g) ? b.g.slice(-10).map(x => Math.max(0, Math.min(200, Math.round(+x) || 0))) : [];
-    await DB.prepare('INSERT INTO bud_state (uid, name, g, prom, brk, t) VALUES (?1,?2,?3,?4,0,?5) ON CONFLICT(uid) DO UPDATE SET name = ?2, g = ?3, prom = ?4, t = ?5').bind(uid, myName, JSON.stringify(g), String(b.prom || '').slice(0, 300), now).run();
+    await DB.prepare('INSERT INTO bud_state (uid, name, g, prom, brk, t, x) VALUES (?1,?2,?3,?4,0,?5,?6) ON CONFLICT(uid) DO UPDATE SET name = ?2, g = ?3, prom = ?4, t = ?5, x = ?6').bind(uid, myName, JSON.stringify(g), String(b.prom || '').slice(0, 300), now, extra(b.x)).run();
     const days = Object.keys(b.days || {}).filter(d => /^\d{4}-\d{1,2}-\d{1,2}$/.test(d) && b.days[d] && Math.abs(dayT(d) - now) < 3 * DAY).slice(0, 3);
     if (days.length && !(st && st.brk)) for (const p of await pairsOf(DB, uid)) for (const d of days) {
       if (dayT(d) < dayT(p.day || '2026-01-01')) continue; // before you were buddies
@@ -183,9 +195,17 @@ export async function onRequest(ctx) {
   const o = p.a === uid ? p.b : p.a;
   if (act === 'msg') {
     if (!MSG.includes(b.k)) return json({ error: 'bad' }, 400);
-    const r = await DB.prepare('SELECT COUNT(*) AS n FROM bud_msg WHERE frm = ?1 AND t > ?2').bind(uid, now - 36e5).first();
+    const r = await DB.prepare('SELECT COUNT(*) AS n FROM bud_msg WHERE frm = ?1 AND t > ?2 AND k <> \'txt\'').bind(uid, now - 36e5).first();
     if (r.n >= 30) return json({ error: 'slow' }, 429);
     await tell(o, b.k, p.id); later(alert(DB, o, b.k, myName, 'buddy:' + p.id)); return json({ ok: true });
+  }
+  if (act === 'text') {
+    const x = String(b.x || '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '').trim().slice(0, 500);
+    if (!x) return json({ error: 'bad' }, 400);
+    const r = await DB.prepare("SELECT COUNT(*) AS n FROM bud_msg WHERE frm = ?1 AND t > ?2 AND k = 'txt'").bind(uid, now - 36e5).first();
+    if (r.n >= 120) return json({ error: 'slow' }, 429);
+    await DB.prepare("INSERT INTO bud_msg (id, uid, frm, k, t, pair, seen, x) VALUES (?1,?2,?3,'txt',?4,?5,0,?6)").bind(rid(), o, uid, now, p.id, x).run();
+    later(alert(DB, o, 'txt', myName, 'chat:' + p.id, 43200, x)); return json({ ok: true });
   }
   if (act === 'treat') { if (!TREAT.includes(b.v)) return json({ error: 'bad' }, 400); await DB.prepare('UPDATE buds SET treat = ?2 WHERE id = ?1').bind(p.id, b.v).run(); return json({ ok: true }); }
   if (act === 'sign') {
