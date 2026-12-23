@@ -24,6 +24,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.4 var(--fb);overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{display:flex;justify-content:center}
+/* installed, page below the clock: nothing outside the app may move, and the strip behind the clock takes the colour of the sky */
+html.below,html.below body{overflow:hidden;background:var(--skt0)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;text-align:center;touch-action:manipulation}
 a{color:var(--tsk)}
@@ -1695,9 +1697,16 @@ setTimeout(fbRefresh,2500);
 syncCats();initLang();applyTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);drawTabs();
 $('#scrim').onclick=()=>closeSheet();sheetDrag();backDrag();app.addEventListener('scroll',()=>{app.scrollTop=0;app.scrollLeft=0});
 const _render=render;render=function(){_render();checkBadges()};
-const fitH=()=>{let h=(window.visualViewport&&visualViewport.height)||innerHeight;const sh=screen.height||0;const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!app&&sh&&matchMedia('(pointer:coarse)').matches&&h>sh-30)h=sh-104;document.documentElement.style.setProperty('--H',app?'100vh':Math.round(h)+'px');document.documentElement.classList.add('fit')};fitH();addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);
+/* A Home Screen app opens in one of two ways on iPhone:
+   behind the clock (there is a safe area on top): the page needs the full screen, and innerHeight reads too short
+   below the clock (no safe area on top): the page needs only what is left, or it slides up and down by the height of the clock strip */
+const topGap=(()=>{const e=document.createElement('div');e.style.cssText='position:fixed;top:0;left:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)';document.body.appendChild(e);return()=>e.offsetHeight})();
+const fitH=()=>{let h=(window.visualViewport&&visualViewport.height)||innerHeight;const sh=screen.height||0,R=document.documentElement,coarse=matchMedia('(pointer:coarse)').matches,app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!app&&sh&&coarse&&h>sh-30)h=sh-104;
+  const below=!!app&&coarse&&topGap()<20,typing=/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');R.classList.toggle('below',below);
+  if(!(below&&typing))R.style.setProperty('--H',app?(below?Math.round(innerHeight)+'px':'100vh'):Math.round(h)+'px');R.classList.add('fit');if(below&&!typing&&scrollY)scrollTo(0,0)};
+fitH();addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);['load','pageshow','orientationchange'].forEach(e=>addEventListener(e,()=>{fitH();setTimeout(fitH,350)}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fitH,150)});addEventListener('focusout',()=>setTimeout(fitH,250));
 
-const BUILD='1797988455';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
+const BUILD='1797996534';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('paused',document.hidden);if(!document.hidden){checkUpdate();if(!busy())render();remindTick()}});setTimeout(checkUpdate,4000);
 addEventListener('resize',()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});document.fonts&&document.fonts.ready.then(()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});
 window.NB={get S(){return S},calc,sorted,trigs,LMISS,LX,PAGES,push,pop1,setTab,setLang,save,STACK};setTab('today');
