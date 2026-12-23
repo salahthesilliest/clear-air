@@ -207,8 +207,7 @@ footer{background:#fff;padding:10px var(--g) 60px;display:flex;flex-wrap:wrap;ga
 .mst{display:flex;gap:10px;margin-top:10px}.m0 .btn{margin-top:24px}
 .msit{width:148px;margin:30px auto -14px;position:relative;z-index:2;display:block}.msit svg{width:100%;height:auto}
 .smk{position:absolute;width:420px;height:260px;border-radius:50%;background:radial-gradient(closest-side,rgba(168,178,174,.42),rgba(168,178,174,0));animation:dr 16s ease-in-out infinite alternate;pointer-events:none}@keyframes dr{to{transform:translate(70px,-26px) scale(1.18)}}
-#hrig{perspective:900px;perspective-origin:50% 0}#hph{transform-origin:50% 100%;will-change:transform}#msit{will-change:transform}
-.m0>*:not(.smk):not(.edge){position:relative}.m0 .msit{z-index:2}
+#hrig{perspective:900px;perspective-origin:50% 0}#hph{transform-origin:50% 0;will-change:transform}.m0>*:not(.smk):not(.edge){position:relative}.m0 .msit{z-index:2}
 </style>
 <section class="m0 lt" data-c="#101615"><i class="smk" style="left:-190px;top:30px"></i><i class="smk" style="right:-230px;top:330px;animation-delay:-6s"></i><i class="smk" style="left:-240px;top:700px;animation-delay:-11s"></i>
  <div class="mtop"><span data-n="stormy"></span>Nimbo<a href="https://getnimbo.pages.dev">Start free</a></div>
@@ -261,7 +260,7 @@ footer{background:#fff;padding:10px var(--g) 60px;display:flex;flex-wrap:wrap;ga
  <div class="g3" data-z><b>72</b><h3 style="margin-top:6px">fewer puffs</h3><p>See your progress every week.</p></div>
  <div class="g4" data-z><span data-n="sleepy"></span><h3>Night owl?</h3><p>Your day ends when you sleep, not at midnight.</p></div>
  <div class="wd g5" data-z><h3>In your language</h3><div><span>English</span><span lang="fr">Français</span><span lang="es">Español</span><span lang="ar">العربية</span></div></div>
-</div><p style="margin-top:14px;font-size:15px;color:#33525E">Numbers and screens show sample data.</p></section>
+</div><p data-z style="margin-top:14px;font-size:15px;color:#33525E">Numbers and screens show sample data.</p></section>
 
 <style>
 .m6{background:#EFF8FE;padding:30px 0 92px!important}.m6 h2{margin:0 22px}.ml{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:22px 22px 0;scroll-padding:0 22px;scrollbar-width:none}.ml::-webkit-scrollbar{display:none}.ml div{flex:none;width:158px;border-radius:28px;padding:18px 12px 18px;text-align:center;scroll-snap-align:start}.ml svg{width:104px;height:auto;margin:0 auto 10px}.ml p{font-size:15px;line-height:1.35;margin-top:4px}.ml h3{font-size:19px}
@@ -277,7 +276,7 @@ footer{background:#fff;padding:10px var(--g) 60px;display:flex;flex-wrap:wrap;ga
 .m8{background:#0F2B33;padding-top:44px!important}.m8 .seg{display:flex;margin-top:22px}.m8 .seg button{flex:1}.m8 ol{list-style:none;counter-reset:s;margin:24px 0 26px;padding:0;display:grid;gap:18px}.m8 li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;line-height:1.35}.m8 li::before{content:counter(s);grid-row:span 2;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--mint);color:#06251F;font:700 18px var(--fh)}.m8 li b{font-size:18px}.m8 li span{color:#D3E4E8;font-size:16.500px}
 .mhd{display:flex;align-items:center;gap:16px}.mhd img{width:76px;height:76px;border-radius:19px;flex:none}
 </style>
-<section class="m8 lt" data-c="#0F2B33" id="m-get"><div class="mhd" data-z><img src="img/icon.png" width="76" height="76" alt="Nimbo app icon"><h2>Put it on your phone</h2></div><p class="p">It’s free and works today. The App Store and Google Play versions come later.</p><div class="seg" id="mos" role="group" aria-label="Your phone"><button class="on">iPhone</button><button>Android</button></div><ol id="mstep"></ol><a class="btn" href="https://getnimbo.pages.dev">Start free</a><svg class="edge" data-e="#EFF8FE"></svg></section>
+<section class="m8 lt" data-c="#0F2B33" id="m-get"><div class="mhd"><img src="img/icon.png" width="76" height="76" alt="Nimbo app icon"><h2>Put it on your phone</h2></div><p class="p">It’s free and works today. The App Store and Google Play versions come later.</p><div class="seg" id="mos" role="group" aria-label="Your phone"><button class="on">iPhone</button><button>Android</button></div><ol id="mstep"></ol><a class="btn" href="https://getnimbo.pages.dev">Start free</a><svg class="edge" data-e="#EFF8FE"></svg></section>
 
 <style>.m9{background:#EFF8FE;padding-top:40px!important}.m9 .faq{margin-top:14px}.m9 .faq summary{padding:18px 40px 18px 0;font-size:18.500px}.m9 .faq details p{padding:0 10px 20px 0;font-size:17px}</style>
 <section class="m9" data-c="#EFF8FE"><h2>Questions</h2><div class="faq" id="mfaq"></div><svg class="edge" data-e="#8CCDF5"></svg></section>
@@ -323,8 +322,8 @@ const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),out=t=>1-(1-t)**3,pin=$('#pin'),
 function show(k){if(k===step)return;step=k;caps.forEach((e,i)=>{e.classList.toggle('on',i===k);e.classList.toggle('up',i<k)});scr.forEach((e,i)=>e.classList.toggle('on',i===k))}
 function move(){const vh=innerHeight,near=r=>r.bottom>-200&&r.top<vh+200;y+=(scrollY-y)*(CALM?1:.2);if(Math.abs(scrollY-y)<.4)y=scrollY;const lag=scrollY-y;
  let r=pin.getBoundingClientRect();if(near(r)){const p=cl(-(r.top-18)/(r.height-pin.firstElementChild.offsetHeight))*4;show(Math.min(3,Math.floor(p)));pgs.forEach((e,i)=>e.style.setProperty('--p',cl(p-i).toFixed(3)))}
- if(!CALM){r=hrig.getBoundingClientRect();if(near(r)){const t=cl((vh*.86-(r.top+lag))/(vh*.72));hph.style.transform=`rotateX(${((1-t)*38).toFixed(2)}deg) scale(${(.84+.16*t).toFixed(4)})`;sit.style.transform=`translateY(${((1-t)*46).toFixed(1)}px)`;const o=cl(scrollY/vh,0,3);smk.forEach((e,i)=>e.style.translate=`${(i%2?1:-1)*o*130}px 0`)}
-  Z.forEach(e=>{const b=e.parentElement===document.body?e:e;const q=b.getBoundingClientRect(),off=e._o||0,t=out(cl((vh+30-(q.top-off+lag))/(vh*.42))),o=(1-t)*54;e._o=o;e.style.transform=t<1?`translateY(${o.toFixed(1)}px) scale(${(.93+.07*t).toFixed(4)})`:''});
+ if(!CALM){r=hrig.getBoundingClientRect();if(near(r)){const t=cl((vh*.86-(r.top+lag))/(vh*.72));hph.style.transform=`rotateX(${((1-t)*38).toFixed(2)}deg) scale(${(.84+.16*t).toFixed(4)})`;const o=cl(scrollY/vh,0,3);smk.forEach((e,i)=>e.style.translate=`${(i%2?1:-1)*o*130}px 0`)}
+  Z.forEach(e=>{const q=e.getBoundingClientRect(),off=e._o||0,t=out(cl((vh+30-(q.top-off+lag))/(vh*.42))),o=(1-t)*38;e._o=o;e.style.transform=t<1?`translateY(${o.toFixed(1)}px) scale(${(.93+.07*t).toFixed(4)})`:''});
   r=fly.parentElement.getBoundingClientRect();if(near(r)){const t=cl((vh-(r.top+lag))/(vh*1.1));fly.style.transform=`translateY(${((1-t)*150).toFixed(1)}px) rotate(${((1-t)*-14).toFixed(1)}deg)`}}
  if(!ringOn&&rg.getBoundingClientRect().top<vh*.8){ringOn=1;rings(1)}
  requestAnimationFrame(move)}
