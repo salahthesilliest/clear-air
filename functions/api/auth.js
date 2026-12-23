@@ -1,0 +1,78 @@
+// Sign in with Google. Google hands the phone a signed note (id_token); this checks the signature and links
+// that Google account to the log the phone is using. Only a hash of the account number and a shortened
+// email ("se…@gmail.com") are kept. No secret is needed: the client id is public.
+//   GET                                  -> { on, id, mail }
+//   POST { token, rnd, merge? }          -> { state: new | same | back | pick, n }
+let JWKS = null, JWKS_T = 0;
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const sha = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+const unb = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const part = s => JSON.parse(new TextDecoder().decode(unb(s)));
+
+async function googleKey(kid) {
+  if (!JWKS || Date.now() - JWKS_T > 3600e3 || !JWKS.some(k => k.kid === kid)) {
+    const r = await fetch('https://www.googleapis.com/oauth2/v3/certs');
+    if (!r.ok) throw new Error('keys');
+    JWKS = (await r.json()).keys; JWKS_T = Date.now();
+  }
+  const k = JWKS.find(x => x.kid === kid);
+  if (!k) throw new Error('key');
+  return crypto.subtle.importKey('jwk', { kty: k.kty, n: k.n, e: k.e, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+}
+async function check(token, clientId, nonce) {
+  const p = String(token || '').split('.');
+  if (p.length !== 3) throw new Error('shape');
+  const head = part(p[0]), c = part(p[1]), now = Date.now() / 1000;
+  if (head.alg !== 'RS256') throw new Error('alg');
+  if (!await crypto.subtle.verify('RSASSA-PKCS1-v1_5', await googleKey(head.kid), unb(p[2]), new TextEncoder().encode(p[0] + '.' + p[1]))) throw new Error('signature');
+  if (c.aud !== clientId || !['https://accounts.google.com', 'accounts.google.com'].includes(c.iss)) throw new Error('audience');
+  if (!(c.exp > now - 30) || c.iat > now + 300) throw new Error('time');
+  if (c.nonce !== nonce || !c.sub) throw new Error('nonce');
+  return c;
+}
+const short = m => { const [a, b] = String(m || '').split('@'); return b ? a.slice(0, 2) + '…@' + b : ''; };
+
+export async function onRequest({ request, env }) {
+  const ID = env.GOOGLE_ID || '', DB = env.DB, key = request.headers.get('x-key') || '';
+  if (!/^[\w-]{16,128}$/.test(key)) return json({ error: 'missing key' }, 401);
+  if (!ID) return json({ on: false });
+  const raw = await sha(key), al = await DB.prepare('SELECT target FROM alias WHERE id = ?1').bind(raw).first(), cur = al ? al.target : raw;
+
+  if (request.method === 'GET') {
+    const a = await DB.prepare('SELECT mail FROM accounts WHERE uid = ?1 ORDER BY t LIMIT 1').bind(cur).first();
+    return json({ on: true, id: ID, mail: a ? a.mail || 'Google' : null });
+  }
+  if (request.method !== 'POST') return json({ error: 'method' }, 405);
+  let b, c;
+  try { b = await request.json(); } catch { return json({ error: 'bad json' }, 400); }
+  if (!/^[\w-]{16,64}$/.test(b.rnd || '')) return json({ error: 'bad request' }, 400);
+  // the note must have been asked for by this very phone
+  try { c = await check(b.token, ID, await sha(key + ':' + b.rnd)); } catch (e) { return json({ error: 'not verified' }, 401); }
+
+  const sub = await sha('google:' + c.sub), acc = await DB.prepare('SELECT uid FROM accounts WHERE sub = ?1').bind(sub).first();
+  if (!acc) {
+    await DB.prepare('INSERT INTO accounts (sub, uid, mail, t) VALUES (?1, ?2, ?3, ?4)').bind(sub, cur, short(c.email), Date.now()).run();
+    return json({ state: 'new' });
+  }
+  if (acc.uid === cur) return json({ state: 'same' });
+  const count = id => DB.prepare("SELECT json_array_length(json_extract(doc,'$.logs')) AS n, doc FROM docs WHERE id = ?1").bind(id).first();
+  const there = await count(acc.uid), here = await count(cur);
+  if (!there) { // that account's log was deleted: this phone's log takes its place
+    await DB.prepare('UPDATE accounts SET uid = ?2, mail = ?3 WHERE sub = ?1').bind(sub, cur, short(c.email)).run();
+    return json({ state: 'new' });
+  }
+  if (here && here.n > 0 && b.merge !== true) return json({ state: 'pick', n: there.n || 0, here: here.n });
+  const L = [];
+  if (here && here.n > 0) {
+    // this phone's own log is put aside for the app to add in, and kept as a backup too
+    const day = 'before-' + new Date().toISOString().slice(0, 16);
+    L.push(DB.prepare("INSERT OR REPLACE INTO backups (id, day, doc) VALUES (?1, 'pending-restore', ?2)").bind(acc.uid, here.doc),
+      DB.prepare('INSERT OR REPLACE INTO backups (id, day, doc) VALUES (?1, ?2, ?3)').bind(acc.uid, day, here.doc));
+  }
+  L.push(DB.prepare('UPDATE alias SET target = ?2 WHERE target = ?1').bind(cur, acc.uid),
+    DB.prepare('UPDATE accounts SET uid = ?2 WHERE uid = ?1').bind(cur, acc.uid),
+    DB.prepare('INSERT INTO alias (id, target) VALUES (?1, ?2) ON CONFLICT(id) DO UPDATE SET target = ?2').bind(raw, acc.uid));
+  await DB.batch(L);
+  return json({ state: 'back', n: there.n || 0 });
+}

@@ -28,7 +28,9 @@
       const d = new Date(), key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
       for (let i = 0; i < 3; i++) {
         if (r.mis !== false && !(i === 0 && (S.mis || {})[key])) add('mission' + i, at(i, 14), 'Today’s mission', 'One small thing a day adds up.');
-        if (r.eve !== false) add('evening' + i, at(i, 21, 30), 'Evening check-in', 'Log anything you missed today.');
+        const wake = ((S.prof || {}).wake ?? 8) + .5, am = r.amH ?? wake, eve = r.eveH ?? 21.5, late = eve < 12 ? 1 : 0; // a check-in after midnight belongs to the night before
+        if (r.am === true) add('morning' + i, at(i, Math.floor(am), (am % 1) * 60), 'Good morning', `Today’s limit: ${c.P.limit}. Hold the button each time you vape.`);
+        if (r.eve !== false) add('evening' + i, at(i + late, Math.floor(eve), (eve % 1) * 60), 'Evening check-in', 'Log anything you missed today.');
       }
       if (r.risk !== false && c.todayN === 0 && c.streak > 0) add('streak', at(0, 22), 'Keep your streak', `Log today, or mark it vape-free, to keep ${c.streak} ${c.streak === 1 ? 'day' : 'days'}.`);
       if (r.rep !== false) { let n = (7 - d.getDay()) % 7; if (n === 0 && at(0, 19) < now) n = 7; add('week', at(n, 19), 'Your week is ready', 'See how it went.'); }

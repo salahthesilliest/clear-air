@@ -60,6 +60,7 @@ export async function onRequest({ request, env }) {
       env.DB.prepare('DELETE FROM backups WHERE id = ?1').bind(id),
       env.DB.prepare('DELETE FROM alias WHERE target = ?1 OR id = ?1').bind(id),
       env.DB.prepare('DELETE FROM anon WHERE uid = ?1').bind(id),
+      env.DB.prepare('DELETE FROM accounts WHERE uid = ?1').bind(id),
     ]);
     return json('{"ok":true}');
   }

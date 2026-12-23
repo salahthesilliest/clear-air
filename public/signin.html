@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#7CC3F3"><title>Nimbo</title>
+<style>html,body{margin:0;height:100%}body{font:500 17px/1.5 "DM Sans","Readex Pro",system-ui,sans-serif;color:#0F2B33;background:linear-gradient(#7CC3F3,#EFF8FE);display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}img{border-radius:28px}h1{font-size:25px;line-height:1.25;margin:22px 0 8px}p{margin:0 auto;max-width:320px;color:#2C4A55}button{display:block;width:100%;max-width:340px;min-height:56px;margin:12px auto 0;border:0;border-radius:28px;font-family:inherit;font-size:17px;font-weight:700;line-height:1.2;background:#FF6B57;color:#2B0A05}button+button{background:none;color:#0F2B33}#b{margin-top:26px}</style></head>
+<body><main><img src="/icon-192.png" width="112" height="112" alt="Nimbo"><h1 id="h"></h1><p id="p"></p><div id="b"></div></main>
+<script>
+(async()=>{
+const $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},h=new URLSearchParams(location.hash.slice(1));
+history.replaceState(null,'',location.pathname);
+let L='en';try{L=(JSON.parse(get('clearair')||'{}').look||{}).lang||navigator.language.slice(0,2)}catch(e){}
+const T={en:['One moment…','Finding your log.','Welcome back','This Google account already has a log with # sessions. Bring it here and add what is on this phone?','Yes, bring it back','No, keep this phone as it is','That didn’t work','Nothing was changed. Go back and try again.','Back to Nimbo'],
+fr:['Un instant…','On cherche ton journal.','Content de te revoir','Ce compte Google a déjà un journal avec # sessions. Le récupérer ici et y ajouter ce qui est sur ce téléphone ?','Oui, récupère-le','Non, ne change rien','Ça n’a pas marché','Rien n’a changé. Reviens en arrière et réessaie.','Retour à Nimbo'],
+es:['Un momento…','Buscando tu registro.','Qué bien verte de nuevo','Esta cuenta de Google ya tiene un registro con # sesiones. ¿Traerlo aquí y añadir lo que hay en este teléfono?','Sí, tráelo','No, déjalo como está','No ha funcionado','No ha cambiado nada. Vuelve e inténtalo otra vez.','Volver a Nimbo'],
+ar:['لحظة واحدة…','نبحث عن سجلك.','مرحباً بعودتك','حساب جوجل هذا لديه سجل فيه # جلسة. هل تريد استعادته هنا وإضافة ما في هذا الهاتف إليه؟','نعم، استعد السجل','لا، لا تغيّر شيئاً','لم تنجح العملية','لم يتغير أي شيء. ارجع وحاول مرة أخرى.','العودة إلى نيمبو']};
+if(!T[L])L='en';const t=T[L];document.documentElement.lang=L;if(L==='ar')document.body.dir='rtl';
+const say=(a,b,B=[])=>{$('h').textContent=a;$('p').textContent=b;$('b').innerHTML='';B.forEach(([x,f])=>{const e=document.createElement('button');e.textContent=x;e.onclick=f;$('b').append(e)})},home=()=>location.replace('/'),fail=()=>say(t[6],t[7],[[t[8],home]]);
+say(t[0],t[1]);
+let W=null;try{W=JSON.parse(get('nimbo_g')||'null');localStorage.removeItem('nimbo_g')}catch(e){}
+const key=get('clearair_key'),token=h.get('id_token');
+if(h.get('error')==='access_denied')return home();
+if(!key||!token||!W||h.get('state')!==W.state)return fail();
+const send=async m=>{const r=await fetch('/api/auth',{method:'POST',headers:{'x-key':key,'content-type':'application/json'},body:JSON.stringify({token,rnd:W.rnd,merge:m})});if(!r.ok)throw 0;return r.json()};
+const bring=async()=>{const r=await fetch('/api/data',{headers:{'x-key':key},cache:'no-store'}),d=await r.json();if(!d||!Array.isArray(d.logs))throw 0;localStorage.setItem('clearair',JSON.stringify(d));localStorage.removeItem('nimbo_wl');location.replace('/?g=back')};
+try{const r=await send();
+  if(r.state==='new'||r.state==='same')return location.replace('/?g=new');
+  if(r.state==='back')return await bring();
+  if(r.state==='pick')return say(t[2],t[3].replace('#',r.n),[[t[4],async()=>{say(t[0],t[1]);try{await send(true);await bring()}catch(e){fail()}}],[t[5],home]]);
+  fail()}catch(e){fail()}
+})();
+</script></body></html>
