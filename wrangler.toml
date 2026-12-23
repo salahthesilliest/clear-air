@@ -6,3 +6,7 @@ compatibility_date = "2026-11-01"
 binding = "DB"
 database_name = "clear-air"
 database_id = "6baa6206-3886-45d1-a2d1-5b5963fa27c6"
+
+# public id of Nimbo's Google sign-in (not a secret)
+[vars]
+GOOGLE_ID = "914857622698-k3e88pps1dcn93d2a5rtreoa6ei9s7bd.apps.googleusercontent.com"
