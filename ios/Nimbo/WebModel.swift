@@ -77,11 +77,20 @@ final class WebModel: NSObject, ObservableObject {
             }
         case "reminders":
             await schedule(body["list"] as? [[String: Any]] ?? [])
+        case "icon":
+            return await changeIcon(body["v"] as? String ?? "sky")
         case "signin":
             return await signIn(body["url"] as? String)
         default: break
         }
         return nil
+    }
+
+    private func changeIcon(_ id: String) async -> Bool {
+        let app = UIApplication.shared, name = id == "sky" ? nil : "Icon-" + id
+        guard app.supportsAlternateIcons else { return false }
+        if app.alternateIconName == name { return true }
+        do { try await app.setAlternateIconName(name); return true } catch { return false }
     }
 
     private func haptic(strong: Bool) {

@@ -18,6 +18,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.salahbougrine.nimbo
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: Icon-coral Icon-mint Icon-lilac Icon-night Icon-sunset Icon-gold Icon-aurora Icon-dunes Icon-poster Icon-glass Icon-comic
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
     info:
       path: Nimbo/Info.plist
       properties:
