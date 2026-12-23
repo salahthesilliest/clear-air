@@ -1,0 +1,58 @@
+import CoreText
+import SwiftUI
+import UIKit
+import WidgetKit
+
+/// Only for checking: draws the widgets into pictures, and checks the time rules.
+@main
+struct Draw {
+    @MainActor static func main() {
+        let env = ProcessInfo.processInfo.environment, out = URL(fileURLWithPath: env["OUT"]!), res = URL(fileURLWithPath: env["RES"]!)
+        CTFontManagerRegisterFontsForURL(res.appendingPathComponent("Unbounded-Bold.ttf") as CFURL, .process, nil)
+        rules()
+        let now = Date.now, ms = now.timeIntervalSince1970 * 1000
+        func moment(_ last: Double, _ next: Double, _ n: Int, _ logs: [QuickLog] = [], latest: QuickLog? = nil, quit: Double = 0) -> Moment {
+            let s = Snap(last: ms - last * 6e4, next: ms + next * 6e4, gap: 122 * 6e4, n: n, limit: 8, puffs: 5, day: ms + 6 * 36e5, quit: quit, sleep: [], txt: [:], lang: "en")
+            return Moment(date: now, status: Status(s, logs: logs, undone: [], latest: latest, now: now))
+        }
+        let log = QuickLog(id: "w1", t: ms - 2000, puffs: 5)
+        let all = [("wait", moment(50, 72, 3)), ("open", moment(200, -10, 3)), ("logged", moment(200, -10, 3, [log], latest: log)), ("max", moment(30, 600, 8)), ("free", moment(900, 0, 0, quit: ms - 12 * 864e5))]
+        for (name, m) in all {
+            for (size, w, h) in [(WidgetFamily.systemSmall, 170.0, 170.0), (.systemMedium, 364.0, 170.0)] {
+                for scheme in [ColorScheme.light, .dark] {
+                    let v = HomeView(now: m).environment(\.colorScheme, scheme).padding(16).frame(width: w, height: h)
+                        .background(Look(dark: scheme == .dark).sky).clipShape(RoundedRectangle(cornerRadius: 24))
+                        .previewFamily(size)
+                    let r = ImageRenderer(content: v); r.scale = 3
+                    let f = "\(name)-\(size == .systemSmall ? "s" : "m")-\(scheme == .dark ? "dark" : "light").png"
+                    try? r.uiImage?.pngData()?.write(to: out.appendingPathComponent(f))
+                }
+            }
+        }
+        print("drawn")
+    }
+
+    static func rules() {
+        let h = 36e5, m = 6e4
+        func snap(_ n: Int = 3, limit: Int = 8, last: Double = 0, day: Double = 20 * 36e5) -> Snap {
+            Snap(last: last, next: last + 2 * h, gap: 2 * h, n: n, limit: limit, puffs: 5, day: day, quit: 0, sleep: [[16 * h, 24 * h]], txt: [:], lang: "en")
+        }
+        func st(_ s: Snap, _ t: [Double], _ now: Double) -> Status {
+            Status(s, logs: t.enumerated().map { QuickLog(id: "w\($0.offset)", t: $0.element, puffs: 5) }, undone: [], latest: nil, now: Date(timeIntervalSince1970: now / 1000))
+        }
+        func check(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "FAIL", name) }
+        let base = 100 * m
+        check("a log after the gap counts", st(snap(last: base), [base + 3 * h], base + 3 * h).n == 4)
+        check("14 minutes later is the same session", st(snap(last: base), [base + 14 * m], base + 15 * m).n == 3)
+        check("16 minutes later is a new one", st(snap(last: base), [base + 16 * m], base + 17 * m).n == 4)
+        check("next window skips the night", st(snap(last: base), [15 * h], 15 * h).next.timeIntervalSince1970 * 1000 == 25 * h)
+        check("limit reached waits for the morning", st(snap(7, last: base), [5 * h], 5 * h).next.timeIntervalSince1970 * 1000 == 24 * h)
+        check("a new day starts at 0", st(snap(last: base), [], 21 * h).n == 0)
+        check("a log after the day ends is 1", st(snap(last: base), [21 * h], 21 * h).n == 1)
+    }
+}
+
+private struct FamilyKey: EnvironmentKey { static let defaultValue: WidgetFamily = .systemSmall }
+extension View {
+    func previewFamily(_ f: WidgetFamily) -> some View { environment(\.widgetFamily, f) }
+}

@@ -5,10 +5,21 @@ import UserNotifications
 struct NimboApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var web = WebModel()
+    @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
             RootView(web: web)
+                // the craving button on the widget opens nimbo://go/crave
+                .onOpenURL { url in
+                    guard url.scheme == "nimbo", url.host() == "go" else { return }
+                    Store.go = url.lastPathComponent
+                    web.sync()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: .nimboMenu)) { _ in web.sync() }
+                .onChange(of: phase) { _, now in
+                    if now == .active { web.sync() }
+                }
         }
     }
 }
@@ -22,6 +33,26 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     // A reminder that arrives while Nimbo is open still shows
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         [.banner, .sound]
+    }
+
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        if let item = options.shortcutItem { Store.go = item.type }
+        let config = UISceneConfiguration(name: nil, sessionRole: session.role)
+        config.delegateClass = SceneDelegate.self
+        return config
+    }
+}
+
+extension Notification.Name {
+    static let nimboMenu = Notification.Name("nimboMenu")
+}
+
+/// The menu that opens when you hold the app icon, while Nimbo is already running
+final class SceneDelegate: NSObject, UIWindowSceneDelegate {
+    func windowScene(_ scene: UIWindowScene, performActionFor item: UIApplicationShortcutItem) async -> Bool {
+        Store.go = item.type
+        NotificationCenter.default.post(name: .nimboMenu, object: nil)
+        return true
     }
 }
 

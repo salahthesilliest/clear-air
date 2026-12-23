@@ -20,17 +20,25 @@ jobs:
           xcodebuild -project Nimbo.xcodeproj -scheme Nimbo -configuration Release -sdk iphoneos -derivedDataPath build/d CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build/iphone.log 2>&1 || (grep -E "error" build/iphone.log; exit 1)
           mkdir -p build/out/Payload && cp -R build/d/Build/Products/Release-iphoneos/Nimbo.app build/out/Payload/
           (cd build/out && zip -qry Nimbo.ipa Payload && rm -rf Payload && ls -la)
-          zip -qry build/out/Nimbo-Xcode-project.zip Nimbo.xcodeproj Nimbo project.yml
+          zip -qry build/out/Nimbo-Xcode-project.zip Nimbo.xcodeproj Nimbo Shared Widgets *.entitlements project.yml
       - name: Open it on a simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v if 'iPhone' in x['name']];print(L[-1]['udid'])")
-          xcodebuild -project Nimbo.xcodeproj -scheme Nimbo -sdk iphonesimulator -destination "id=$UDID" -derivedDataPath build/s CODE_SIGNING_ALLOWED=NO build | grep -E "error|BUILD" || true
+          xcodebuild -project Nimbo.xcodeproj -scheme Nimbo -sdk iphonesimulator -destination "id=$UDID" -derivedDataPath build/s CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES build | grep -E "error|BUILD" || true
           xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b > /dev/null
           xcrun simctl install "$UDID" build/s/Build/Products/Debug-iphonesimulator/Nimbo.app
           xcrun simctl launch "$UDID" com.salahbougrine.nimbo; sleep 25
           mkdir -p build/out/shots; xcrun simctl io "$UDID" screenshot build/out/shots/1.png
-          xcrun simctl ui "$UDID" appearance dark; sleep 4; xcrun simctl io "$UDID" screenshot build/out/shots/2.png
           xcrun simctl spawn "$UDID" launchctl list | grep -i nimbo || echo "app is not running"
+      - name: Draw the widgets
+        run: |
+          mkdir -p build/draw && cp Shared/*.swift Tests/Draw.swift build/draw/ && sed 's/^@main$//' Widgets/NimboWidgets.swift > build/draw/NimboWidgets.swift
+          xcrun simctl list devices booted | head -5
+          SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
+          xcrun swiftc -parse-as-library -sdk "$SDK" -target arm64-apple-ios18.0-simulator -o build/draw/draw build/draw/*.swift
+          UDID=$(xcrun simctl list devices booted -j | python3 -c "import json,sys;print([x['udid'] for v in json.load(sys.stdin)['devices'].values() for x in v][0])")
+          cp Widgets/Unbounded-Bold.ttf Widgets/Assets.xcassets/Nimbo.imageset/nimbo.png build/draw/
+          SIMCTL_CHILD_OUT="$PWD/build/out/shots" SIMCTL_CHILD_RES="$PWD/build/draw" xcrun simctl spawn "$UDID" "$PWD/build/draw/draw"; ls build/out/shots
       - name: Put the results on the ios-build branch
         if: always()
         run: |

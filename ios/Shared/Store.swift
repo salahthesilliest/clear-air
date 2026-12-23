@@ -1,0 +1,134 @@
+import Foundation
+import WidgetKit
+
+/// What Nimbo last told the phone, kept in a place that the app and its widgets share.
+struct Snap: Codable {
+    var last: Double      // last session, in ms (0 = none)
+    var next: Double      // when the next window opens
+    var gap: Double       // the wait between sessions
+    var n: Int            // sessions today
+    var limit: Int
+    var puffs: Int        // usual puffs in one session
+    var day: Double       // when this person's day ends
+    var quit: Double      // vape-free since (0 = not quit)
+    var sleep: [[Double]] // the coming nights
+    var txt: [String: String]
+    var lang: String
+}
+
+struct QuickLog: Codable, Identifiable {
+    var id: String
+    var t: Double
+    var puffs: Int
+}
+
+enum Store {
+    static let group = "group.com.salahbougrine.nimbo"
+    static var box: UserDefaults? { UserDefaults(suiteName: group) }
+    static var folder: URL? { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) }
+
+    static func read<T: Decodable>(_ key: String) -> T? {
+        box?.data(forKey: key).flatMap { try? JSONDecoder().decode(T.self, from: $0) }
+    }
+    static func write<T: Encodable>(_ key: String, _ value: T) {
+        box?.set(try? JSONEncoder().encode(value), forKey: key)
+    }
+
+    static var snap: Snap? { read("snap") }
+    /// Logged from a widget, waiting for Nimbo to open and pick them up
+    static var logs: [QuickLog] {
+        get { read("logs") ?? [] }
+        set { write("logs", newValue) }
+    }
+    /// Taken back from a widget after Nimbo had already picked them up
+    static var undone: [String] {
+        get { read("undone") ?? [] }
+        set { write("undone", newValue) }
+    }
+    /// Where Nimbo should go when it opens: log, crave or icons
+    static var go: String {
+        get { box?.string(forKey: "go") ?? "" }
+        set { box?.set(newValue, forKey: "go") }
+    }
+    /// The last one logged from a widget, so it can be undone
+    static var latest: QuickLog? {
+        get { read("latest") }
+        set {
+            if let newValue { write("latest", newValue) } else { box?.removeObject(forKey: "latest") }
+        }
+    }
+
+    static func add(now: Date = .now) {
+        let t = now.timeIntervalSince1970 * 1000
+        // two quick taps are one session
+        if let latest, t - latest.t < 3000 { return }
+        let log = QuickLog(id: "w" + UUID().uuidString.lowercased().prefix(12), t: t, puffs: snap?.puffs ?? 5)
+        logs.append(log)
+        latest = log
+    }
+
+    static func undo() {
+        guard let latest else { return }
+        if logs.contains(where: { $0.id == latest.id }) { logs.removeAll { $0.id == latest.id } }
+        else { undone.append(latest.id) }
+        self.latest = nil
+    }
+
+    static func refresh() {
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+}
+
+/// How things stand at one moment: the last snapshot plus anything logged from a widget since.
+struct Status {
+    var last: Date?
+    var next: Date
+    var gap: Double
+    var n: Int
+    var limit: Int
+    var quit: Date?
+    var undo: Date?       // "Undo" shows until then
+
+    var over: Bool { n > limit }
+    func isOpen(_ now: Date) -> Bool { now >= next }
+    func progress(_ now: Date) -> Double {
+        guard let last, next > last else { return 1 }
+        return min(1, max(0, now.timeIntervalSince(last) / next.timeIntervalSince(last)))
+    }
+
+    init(_ s: Snap, logs: [QuickLog], undone: [String], latest: QuickLog?, now: Date) {
+        let ms = now.timeIntervalSince1970 * 1000, day = 864e5
+        var last = s.last, next = s.next, n = s.n, end = s.day
+        func roll(_ t: Double) { while t >= end { end += day; n = 0 } }
+        for log in logs.sorted(by: { $0.t < $1.t }) where log.t <= ms && log.t > s.last - day {
+            roll(log.t)
+            if last == 0 || log.t - last > 15 * 6e4 { n += 1 } // within 15 minutes it is the same session
+            if log.t > last {
+                last = log.t
+                next = Status.awake(from: last, s.gap, s.sleep)
+                if n >= s.limit, let wake = s.sleep.map({ $0[1] }).first(where: { $0 > last }) { next = max(next, wake) }
+            }
+        }
+        roll(ms)
+        self.last = last > 0 ? Date(timeIntervalSince1970: last / 1000) : nil
+        self.next = Date(timeIntervalSince1970: next / 1000)
+        self.gap = s.gap
+        self.n = n
+        limit = s.limit
+        quit = s.quit > 0 && logs.isEmpty ? Date(timeIntervalSince1970: s.quit / 1000) : nil
+        undo = latest.flatMap { undone.contains($0.id) || ms - $0.t > 2 * 6e4 ? nil : Date(timeIntervalSince1970: $0.t / 1000 + 120) }
+    }
+
+    /// Adds waiting time that skips the nights
+    static func awake(from: Double, _ wait: Double, _ nights: [[Double]]) -> Double {
+        var t = from, left = wait
+        for night in nights where night.count == 2 && night[1] > t {
+            if t < night[0] {
+                if t + left <= night[0] { return t + left }
+                left -= night[0] - t
+            }
+            t = night[1]
+        }
+        return t + left
+    }
+}

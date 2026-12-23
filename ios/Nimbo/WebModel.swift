@@ -2,6 +2,7 @@ import AuthenticationServices
 import SwiftUI
 import UserNotifications
 import WebKit
+import WidgetKit
 
 /// Runs Nimbo and gives it what a web page can't do on its own:
 /// signing in with Google, reminders while the app is closed, vibration, and saving files.
@@ -15,6 +16,7 @@ final class WebModel: NSObject, ObservableObject {
     let home = URL(string: "https://getnimbo.pages.dev/")!
     private var signInWindow: ASWebAuthenticationSession?
     private var savedFile: URL?
+    private let buzz = Buzz()
 
     lazy var view: WKWebView = {
         let config = WKWebViewConfiguration()
@@ -64,7 +66,14 @@ final class WebModel: NSObject, ObservableObject {
     func handle(_ body: [String: Any]) async -> Any? {
         switch body["k"] as? String {
         case "haptic":
-            haptic(strong: (body["n"] as? Int ?? 1) > 1)
+            buzz.play(body["e"] as? [[Double]] ?? [[0, 0.5, 0.5]])
+        case "pending":
+            // what the widgets, the Lock Screen and the icon's menu asked for while Nimbo was closed
+            let go = Store.go
+            Store.go = ""
+            return ["logs": Store.logs.map { ["id": $0.id, "t": $0.t, "puffs": $0.puffs] }, "undo": Store.undone, "go": go] as [String: Any]
+        case "widget":
+            updateWidgets(body)
         case "theme":
             scheme = ["dark": .dark, "light": .light][body["v"] as? String ?? ""]
         case "permission":
@@ -93,9 +102,30 @@ final class WebModel: NSObject, ObservableObject {
         do { try await app.setAlternateIconName(name); return true } catch { return false }
     }
 
-    private func haptic(strong: Bool) {
-        if strong { UINotificationFeedbackGenerator().notificationOccurred(.success) }
-        else { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+    /// Nimbo's latest numbers and looks for the widgets
+    private func updateWidgets(_ body: [String: Any]) {
+        guard let text = body["snap"] as? String, let data = text.data(using: .utf8),
+              let snap = try? JSONDecoder().decode(Snap.self, from: data) else { return }
+        let took = Set(body["took"] as? [String] ?? []), undone = Set(body["undone"] as? [String] ?? [])
+        Store.box?.set(data, forKey: "snap")
+        if !took.isEmpty { Store.logs.removeAll { took.contains($0.id) } }
+        if !undone.isEmpty { Store.undone.removeAll { undone.contains($0) } }
+        for (mood, picture) in body["img"] as? [String: String] ?? [:] {
+            guard ["happy", "wave", "cheer", "breathe"].contains(mood), let png = Data(base64Encoded: picture),
+                  let file = Store.folder?.appendingPathComponent(mood + ".png") else { continue }
+            try? png.write(to: file, options: .atomic)
+        }
+        Store.refresh()
+        // the menu when you hold the app icon
+        UIApplication.shared.shortcutItems = [("log", "qlog", "plus"), ("crave", "crave", "wind"), ("icons", "qicon", "paintpalette")].compactMap { id, key, symbol in
+            snap.txt[key].map { UIApplicationShortcutItem(type: id, localizedTitle: $0, localizedSubtitle: nil, icon: UIApplicationShortcutIcon(systemImageName: symbol)) }
+        }
+    }
+
+    /// Asks the page to look for what is waiting
+    func sync() {
+        guard state == .ready else { return }
+        view.evaluateJavaScript("window.nimboSync && nimboSync()")
     }
 
     private func schedule(_ list: [[String: Any]]) async {
@@ -151,7 +181,10 @@ extension WebModel: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
         return .cancel
     }
 
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { state = .ready }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        state = .ready
+        sync()
+    }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         if (error as NSError).code != NSURLErrorCancelled { state = .offline }
     }

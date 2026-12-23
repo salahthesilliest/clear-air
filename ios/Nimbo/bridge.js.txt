@@ -2,8 +2,9 @@
 (() => {
   const post = (k, v) => webkit.messageHandlers.nimbo.postMessage({ k, ...v }).catch(() => null);
 
+  window.NIMBO_APP = 2; // this app has widgets, real vibrations and a menu on its icon
   try { Object.defineProperty(navigator, 'standalone', { value: true, configurable: true }); } catch (e) {}
-  navigator.vibrate = p => { post('haptic', { n: Array.isArray(p) ? p.length : 1 }); return true; };
+  navigator.vibrate = p => { post('haptic', { e: [[0, 0.5, 0.5]] }); return true; };
 
   /* Reminders: the phone sends them, so the page's own are switched off */
   let perm = 'default';
