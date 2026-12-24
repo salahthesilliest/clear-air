@@ -38,7 +38,7 @@ final class WebModel: NSObject, ObservableObject {
     }()
 
     func load() {
-        state = .loading
+        if state != .loading { state = .loading }
         view.load(URLRequest(url: home))
     }
 
