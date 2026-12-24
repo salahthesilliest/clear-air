@@ -49,10 +49,10 @@ extension Notification.Name {
 
 /// The menu that opens when you hold the app icon, while Nimbo is already running
 final class SceneDelegate: NSObject, UIWindowSceneDelegate {
-    func windowScene(_ scene: UIWindowScene, performActionFor item: UIApplicationShortcutItem) async -> Bool {
+    func windowScene(_ scene: UIWindowScene, performActionFor item: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
         Store.go = item.type
         NotificationCenter.default.post(name: .nimboMenu, object: nil)
-        return true
+        completionHandler(true)
     }
 }
 
