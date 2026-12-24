@@ -7,7 +7,7 @@ SRC=open('/tmp/gt/public/index.html').read().replace('env(safe-area-inset-top)',
 NM={'en':('Sam','Lina'),'fr':('Sam','Lina'),'es':('Sam','Lina'),'ar':('سامي','لينا')}
 CH={'en':['I want one so bad right now','Same. Walk with me?','Two minutes. Going out now','It passed. Thank you'],'fr':['J’en ai trop envie, là','Pareil. On marche un peu ?','Deux minutes. Je sors','C’est passé. Merci'],'es':['Tengo muchas ganas ahora mismo','Yo igual. ¿Caminamos?','Dos minutos. Ya salgo','Ya pasó. Gracias'],'ar':['أريد واحدة بشدة الآن','وأنا أيضاً. هل نمشي قليلاً؟','دقيقتان. سأخرج الآن','انتهت الرغبة. شكراً لك']}
 FIT={'skin':'classic','eyes':'shades','hand':'matcha'}
-FITS={'storm':"NB.setTab('rewards')",'today':{'skin':'classic','hand':'matcha'},'wait':{'skin':'classic','eyes':'shades'},'stats':{'skin':'classic','hat':'cap'},'calm':{'skin':'classic','hat':'studio'},'buddy':{'skin':'classic','hand':'matcha'},'storm':{'skin':'classic'}}
+FITS={'today':{'skin':'classic','hand':'matcha'},'wait':{'skin':'classic','eyes':'shades'},'stats':{'skin':'classic','hat':'cap'},'calm':{'skin':'classic','hat':'studio'},'buddy':{'skin':'classic','hand':'matcha'},'storm':{'skin':'classic'}}
 def run(langs,names,theme='light',out='store',vw=440,vh=956,dpr=3):
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
