@@ -333,6 +333,8 @@ svg.cl{overflow:visible;display:inline-block;vertical-align:middle;flex:none}svg
 .rop{display:flex;align-items:center;gap:12px;min-height:74px;padding:12px 18px;text-align:start;width:100%;transition:box-shadow .2s}.rop b{font-size:17px;display:block}.rop small{font-size:15px}.rop>i{flex:none;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--track);transition:box-shadow .2s}.rop[aria-checked=true]{box-shadow:inset 0 0 0 3px #1B6FB5}.rop[aria-checked=true]>i{box-shadow:inset 0 0 0 8px #1B6FB5}
 .rcal{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.rcal>*{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:15px;color:var(--mu);background:var(--s2)}.rcal .d{background:#1B6FB5;color:#fff}.rcal .m{color:#8CA6B5}.rcal .t{background:none;box-shadow:inset 0 0 0 3px #1B6FB5;color:var(--tx);font-weight:700}.rcal .n{background:#FFE08A;color:#3A2500;font-weight:800;font-size:18px}
 
+.row>.cl+.lt,.row>.cl+div{padding-inline-start:12px}
+
 </style>
 </head>
 <body>
@@ -2035,7 +2037,7 @@ const fitH=()=>{let h=(window.visualViewport&&visualViewport.height)||innerHeigh
   if(!(below&&typing))R.style.setProperty('--H',app?(below?Math.round(innerHeight)+'px':'100vh'):Math.round(h)+'px');R.classList.add('fit');if(below&&!typing&&scrollY)scrollTo(0,0)};
 fitH();addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);['load','pageshow','orientationchange'].forEach(e=>addEventListener(e,()=>{fitH();setTimeout(fitH,350)}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fitH,150)});addEventListener('focusout',()=>setTimeout(fitH,250));
 
-const BUILD='1798150069';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
+const BUILD='1798150702';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('paused',document.hidden);if(!document.hidden){checkUpdate();if(!busy())render();remindTick()}});setTimeout(checkUpdate,4000);
 addEventListener('resize',()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});document.fonts&&document.fonts.ready.then(()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});
 if(GBACK)setTimeout(()=>toast(GBACK==='back'?'Your log is back.':'You’re signed in. Your log is safe.'),900);
