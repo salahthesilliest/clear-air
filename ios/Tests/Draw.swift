@@ -30,7 +30,7 @@ struct Draw {
             }
         }
         for (name, m) in all {
-            let v = HStack(spacing: 8) { TimerView(now: m).frame(width: 164, height: 72); TodayView(now: m).frame(width: 164, height: 72); LockView(now: m).frame(width: 72, height: 72) }
+            let v = HStack(spacing: 8) { NextView(now: m).frame(width: 164, height: 72); TodayView(now: m).frame(width: 164, height: 72); RingView(now: m).frame(width: 72, height: 72) }
                 .environment(\.colorScheme, .dark).foregroundStyle(.white).padding(16).background(Color(0x35506B))
             let r = ImageRenderer(content: v); r.scale = 3
             try? r.uiImage?.pngData()?.write(to: out.appendingPathComponent("lock-\(name).png"))

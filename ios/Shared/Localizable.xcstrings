@@ -117,52 +117,6 @@
         }
       }
     },
-    "Timer": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Minuteur"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contador"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المؤقت"
-          }
-        }
-      }
-    },
-    "Time until your next window. Each tap adds one puff.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le temps avant ton prochain créneau. Chaque appui ajoute une bouffée."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El tiempo hasta tu próximo turno. Cada toque añade una calada."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الوقت المتبقي. كل لمسة تضيف سحبة واحدة."
-          }
-        }
-      }
-    },
     "Today": {
       "extractionState": "manual",
       "localizations": {
@@ -186,75 +140,6 @@
         }
       }
     },
-    "Today’s puffs, sessions and nicotine. Each tap adds one puff.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bouffées, sessions et nicotine du jour. Chaque appui ajoute une bouffée."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Caladas, sesiones y nicotina de hoy. Cada toque añade una calada."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سحبات وجلسات ونيكوتين اليوم. كل لمسة تضيف سحبة واحدة."
-          }
-        }
-      }
-    },
-    "Plus": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plus"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Más"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "زائد"
-          }
-        }
-      }
-    },
-    "Each tap adds one puff.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chaque appui ajoute une bouffée."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cada toque añade una calada."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كل لمسة تضيف سحبة واحدة."
-          }
-        }
-      }
-    },
     "Open Nimbo to start": {
       "extractionState": "manual",
       "localizations": {
@@ -274,6 +159,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "افتح نيمبو للبدء"
+          }
+        }
+      }
+    },
+    "When your next window opens. A tap opens Nimbo.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’heure de ton prochain créneau. Un appui ouvre Nimbo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La hora de tu próximo turno. Un toque abre Nimbo."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موعد المرة التالية. اللمس يفتح نيمبو."
+          }
+        }
+      }
+    },
+    "Today’s puffs and sessions. A tap opens Nimbo.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouffées et sessions du jour. Un appui ouvre Nimbo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caladas y sesiones de hoy. Un toque abre Nimbo."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سحبات وجلسات اليوم. اللمس يفتح نيمبو."
+          }
+        }
+      }
+    },
+    "Ring": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cercle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Círculo"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دائرة"
           }
         }
       }

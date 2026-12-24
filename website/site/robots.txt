@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nimboapp.pages.dev/sitemap.xml
