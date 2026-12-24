@@ -50,7 +50,9 @@ struct HomeWidget: Widget {
 
 struct HomeView: View {
     var now: Moment
-    @Environment(\.widgetFamily) private var family
+    var drawn: WidgetFamily? = nil // only for the pictures in Tests
+    @Environment(\.widgetFamily) private var real
+    private var family: WidgetFamily { drawn ?? real }
     @Environment(\.colorScheme) private var scheme
     private var look: Look { Look(dark: scheme == .dark) }
     private func say(_ key: String, _ other: String) -> String { now.say(key, other) }
@@ -179,7 +181,9 @@ struct QuickWidget: Widget {
 
 struct QuickView: View {
     var now: Moment
-    @Environment(\.widgetFamily) private var family
+    var drawn: WidgetFamily? = nil // only for the pictures in Tests
+    @Environment(\.widgetFamily) private var real
+    private var family: WidgetFamily { drawn ?? real }
     @Environment(\.colorScheme) private var scheme
     private var look: Look { Look(dark: scheme == .dark) }
     private var wide: Bool { family != .systemSmall }

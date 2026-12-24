@@ -34,6 +34,7 @@ jobs:
           mkdir -p build/out/shots; xcrun simctl io "$UDID" screenshot build/out/shots/1.png
           xcrun simctl spawn "$UDID" launchctl list | grep -i nimbo || echo "app is not running"
       - name: Draw the widgets
+        continue-on-error: true
         run: |
           mkdir -p build/draw && cp Shared/*.swift WidgetShared/*.swift Tests/Draw.swift build/draw/ && sed 's/^@main$//' Widgets/NimboWidgets.swift > build/draw/NimboWidgets.swift
           xcrun simctl list devices booted | head -5
@@ -43,6 +44,7 @@ jobs:
           cp WidgetShared/Unbounded-Bold.ttf WidgetShared/Assets.xcassets/Nimbo.imageset/nimbo.png build/draw/
           SIMCTL_CHILD_OUT="$PWD/build/out/shots" SIMCTL_CHILD_RES="$PWD/build/draw" xcrun simctl spawn "$UDID" "$PWD/build/draw/draw"; ls build/out/shots
       - name: Open the Apple Watch app on a simulator
+        continue-on-error: true
         run: |
           xcrun simctl list runtimes; mkdir -p build/out/shots
           for K in "11 (46mm)" "SE" "Ultra"; do

@@ -20,9 +20,8 @@ struct Draw {
         for (name, m) in all {
             for (size, w, h) in [(WidgetFamily.systemSmall, 170.0, 170.0), (.systemMedium, 364.0, 170.0)] {
                 for scheme in [ColorScheme.light, .dark] {
-                    let v = HomeView(now: m).environment(\.colorScheme, scheme).padding(16).frame(width: w, height: h)
+                    let v = HomeView(now: m, drawn: size).environment(\.colorScheme, scheme).padding(16).frame(width: w, height: h)
                         .background(Look(dark: scheme == .dark).sky).clipShape(RoundedRectangle(cornerRadius: 24))
-                        .previewFamily(size)
                     let r = ImageRenderer(content: v); r.scale = 3
                     let f = "\(name)-\(size == .systemSmall ? "s" : "m")-\(scheme == .dark ? "dark" : "light").png"
                     try? r.uiImage?.pngData()?.write(to: out.appendingPathComponent(f))
@@ -39,7 +38,7 @@ struct Draw {
         for (name, m) in [all[0], all[2]] {
             for scheme in [ColorScheme.light, .dark] {
                 func card(_ f: WidgetFamily, _ w: Double) -> some View {
-                    QuickView(now: m).padding(16).frame(width: w, height: 170).background(Look(dark: scheme == .dark).sky).clipShape(RoundedRectangle(cornerRadius: 24)).previewFamily(f)
+                    QuickView(now: m, drawn: f).padding(16).frame(width: w, height: 170).background(Look(dark: scheme == .dark).sky).clipShape(RoundedRectangle(cornerRadius: 24))
                 }
                 let v = HStack(spacing: 14) { card(.systemSmall, 170); card(.systemMedium, 364) }.environment(\.colorScheme, scheme).padding(14).background(Color(scheme == .dark ? 0x101820 : 0xC9DCE6))
                 let r = ImageRenderer(content: v); r.scale = 3
@@ -75,6 +74,3 @@ struct Draw {
     }
 }
 
-extension View {
-    func previewFamily(_ f: WidgetFamily) -> some View { environment(\.widgetFamily, f) }
-}
