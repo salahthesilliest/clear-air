@@ -197,20 +197,12 @@ struct SessionForm: View {
             }
             .environment(\.layoutDirection, .leftToRight)
             ask(now.say("feel", "How did you feel?")).padding(.top, 6)
-            HStack(spacing: 2) {
-                ForEach(0..<5, id: \.self) { i in
-                    Button { feel(i) } label: {
-                        Image("Mood\(i)").resizable().scaledToFit()
-                            .padding(3).background(mood == i ? Color(0x3E9FEC) : .clear, in: Circle())
-                            .scaleEffect(mood == i ? 1.12 : mood == nil ? 1 : 0.9).opacity(mood == nil || mood == i ? 1 : 0.55)
-                            .animation(.bouncy(duration: 0.3), value: mood)
-                    }
-                    .buttonStyle(.plain).accessibilityLabel(now.say("m\(i)", ["Awful", "Meh", "Okay", "Good", "Great"][i]))
-                }
+            VStack(spacing: 6) {
+                HStack(spacing: 6) { ForEach(0..<3, id: \.self) { face($0) } }
+                HStack(spacing: 6) { ForEach(3..<5, id: \.self) { face($0) } }
             }
-            Text(mood.map { now.say("m\($0)", ["Awful", "Meh", "Okay", "Good", "Great"][$0]) } ?? " ").font(.system(size: 15, weight: .bold)).foregroundStyle(Color(0x8FD0F8))
             if let cats = now.snap?.cats, !cats.isEmpty {
-                ask(now.say("why", "What was going on?"))
+                ask(now.say("why", "What was going on?")).padding(.top, 6)
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible())], spacing: 6) {
                     ForEach(cats.filter { $0.count == 2 }, id: \.self) { cat in
                         let on = trig.contains(cat[0])
@@ -233,6 +225,20 @@ struct SessionForm: View {
         .padding(.horizontal, 6)
     }
 
+    private func face(_ i: Int) -> some View {
+        let on = mood == i, name = now.say("m\(i)", ["Awful", "Meh", "Okay", "Good", "Great"][i])
+        return Button { feel(i) } label: {
+            VStack(spacing: -1) {
+                Image("Mood\(i)").resizable().scaledToFit().frame(height: 46)
+                Text(name).font(.system(size: 13, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
+            }
+            .padding(.vertical, 5).padding(.horizontal, 3).frame(width: 60)
+            .background(on ? Color(0x3E9FEC) : .white.opacity(0.11), in: RoundedRectangle(cornerRadius: 18))
+            .scaleEffect(on ? 1.07 : 1).opacity(mood == nil || on ? 1 : 0.6)
+            .animation(.bouncy(duration: 0.3), value: mood)
+        }
+        .buttonStyle(.plain).accessibilityLabel(name).accessibilityAddTraits(on ? .isSelected : [])
+    }
     private func ask(_ t: String) -> some View {
         Text(t).font(.system(size: 16, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(.white.opacity(0.85))
     }
