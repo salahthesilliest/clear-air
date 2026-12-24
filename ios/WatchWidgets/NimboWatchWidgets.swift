@@ -224,7 +224,7 @@ struct FaceLogView: View {
 
     var body: some View {
         GeometryReader { g in
-            let w = g.size.width, away = -(w + 40) * (1 - level) * (arabic ? -1 : 1)
+            let w = g.size.width, away = -(w + 45) * (1 - level) * (arabic ? -1 : 1)
             ZStack {
                 HStack(spacing: 7) {
                     Button(intent: AskLog(whole: false)) { key("+1", 25, blue) }.buttonStyle(.plain).frame(width: 66)
@@ -235,9 +235,9 @@ struct FaceLogView: View {
                 .environment(\.layoutDirection, arabic ? .rightToLeft : .leftToRight)
                 .opacity(1 - level)
                 ZStack {
-                    water(Color(0x8CCBF6)).offset(x: away * 0.82)
-                    water(blue).offset(x: away * 0.92)
-                    water(Color(0x1F72C8)).offset(x: away)
+                    water(Color(0x8CCBF6)).offset(x: away)
+                    water(blue).offset(x: away * 1.1)
+                    water(Color(0x1F72C8)).offset(x: away * 1.2)
                 }
                 .widgetAccentable()
                 if let ask = now.ask {
@@ -251,7 +251,7 @@ struct FaceLogView: View {
                         Image(systemName: "checkmark.circle.fill").font(.system(size: 25, weight: .bold)).foregroundStyle(.white)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(now.puffs(now.snap == nil ? 1 : Store.latest?.puffs ?? 1)).font(.system(size: 20, weight: .bold, design: .rounded))
-                            Text(now.count).font(.system(size: 13, weight: .semibold)).opacity(0.85)
+                            Text(verbatim: "\(now.status?.n ?? 0)/\(now.status?.limit ?? 0)").font(.system(size: 14, weight: .semibold)).opacity(0.85)
                         }
                         .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
                         Spacer(minLength: 0)
