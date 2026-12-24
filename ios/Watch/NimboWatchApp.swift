@@ -19,10 +19,33 @@ struct NimboWatchApp: App {
 
 enum Page: Hashable { case log, calm, today }
 
+/// The screen that fills with water while you hold it
+struct Hold {
+    static let time = 1.1
+    var began = Date.now
+    var down: Date?
+    var up: Date?
+    var from = 0.0
+    var done: Date?
+    var title = ""
+    var stays = false // opened from the watch face: it waits for you
+
+    func level(_ now: Date) -> Double {
+        if done != nil { return 1 }
+        if let down { return min(1, from + (1 - from) * now.timeIntervalSince(down) / Hold.time) }
+        if let up { return max(0, from - now.timeIntervalSince(up) / 0.4) }
+        return 0
+    }
+}
+
 @MainActor
 final class WatchModel: ObservableObject {
     @Published var page = Page.log
     @Published var beat = 0
+    @Published var hold: Hold?
+    @Published var asking = false // the session page
+    @Published var breath = Date.now // when this breathing began
+    private var ticks: Task<Void, Never>?
 
     init() {
         #if DEBUG
@@ -45,14 +68,81 @@ final class WatchModel: ObservableObject {
         WatchLink.shared.start()
     }
 
-    func refresh() { beat += 1 }
+    func refresh() {
+        beat += 1
+        WatchLink.shared.send()
+    }
 
-    func add(_ puffs: Int) {
-        Store.add(puffs)
+    // MARK: Hold to add a puff
+
+    func press() {
+        guard hold?.done == nil, hold?.down == nil else { return }
+        let now = Date.now
+        var next = hold ?? Hold()
+        next.from = next.level(now)
+        next.down = now
+        next.up = nil
+        hold = next
+        ticks?.cancel()
+        ticks = Task {
+            // light taps that come closer together while the water rises
+            for wait in [0.0, 0.27, 0.22, 0.18, 0.14, 0.11, 0.08] {
+                try? await Task.sleep(for: .seconds(wait))
+                if Task.isCancelled { return }
+                WKInterfaceDevice.current().play(.click)
+            }
+        }
+    }
+
+    func release() {
+        guard var next = hold, next.done == nil, next.down != nil else { return }
+        let now = Date.now
+        next.from = next.level(now)
+        next.down = nil
+        next.up = now
+        hold = next
+        ticks?.cancel()
+        guard !next.stays else { return }
+        ticks = Task {
+            try? await Task.sleep(for: .seconds(1.6))
+            if !Task.isCancelled { hold = nil }
+        }
+    }
+
+    func held() {
+        guard hold?.done == nil else { return }
+        Store.add(1)
+        full(Moment.current().puffs(1))
+    }
+
+    func session(puffs: Int, mood: Int?, trig: [String]) {
+        Store.add(puffs, mood: mood, trig: trig.isEmpty ? nil : trig, full: true)
+        asking = false
+        full(Moment.current().puffs(puffs))
+    }
+
+    /// The screen is full: it says what was logged, then makes room
+    private func full(_ title: String) {
+        ticks?.cancel()
+        var next = hold ?? Hold()
+        next.down = nil
+        next.done = .now
+        next.title = title
+        hold = next
+        page = .log
         WKInterfaceDevice.current().play(.success)
         sent()
+        ticks = Task {
+            try? await Task.sleep(for: .seconds(1.9))
+            if !Task.isCancelled { hold = nil }
+        }
     }
-    func session() { add(Store.snap?.usual ?? 5) }
+
+    func close() {
+        ticks?.cancel()
+        hold = nil
+    }
+
     func undo() {
         Store.undo()
         WKInterfaceDevice.current().play(.click)
@@ -67,9 +157,9 @@ final class WatchModel: ObservableObject {
     func open(_ url: URL) {
         guard url.scheme == "nimbo", url.host() == "go" else { return }
         switch url.lastPathComponent {
-        case "add1" where Store.snap != nil: page = .log; add(1)
-        case "adds" where Store.snap != nil: page = .log; session()
-        case "crave": page = .calm
+        case "add1" where Store.snap != nil: page = .log; asking = false; hold = Hold(stays: true)
+        case "adds" where Store.snap != nil: page = .log; hold = nil; asking = true
+        case "crave": asking = false; hold = nil; page = .calm
         case "today": page = .today
         default: page = .log
         }
@@ -79,10 +169,9 @@ final class WatchModel: ObservableObject {
 struct WatchRoot: View {
     @ObservedObject var nimbo: WatchModel
     private let sky = LinearGradient(colors: [Color(0x4FA9E8), Color(0x9AD2F5), Color(0xD9EEFA)], startPoint: .top, endPoint: .bottom)
-    private let deep = RadialGradient(colors: [Color(0x57C6B4), Color(0x12535A)], center: .center, startRadius: 10, endRadius: 150)
 
     var body: some View {
-        let lang = Store.snap?.lang ?? "en"
+        let lang = Store.snap?.lang ?? "en", calm = nimbo.page == .calm && nimbo.hold == nil && !nimbo.asking
         Group {
             if Store.snap == nil {
                 VStack(spacing: 6) {
@@ -92,12 +181,22 @@ struct WatchRoot: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(sky.ignoresSafeArea())
             } else {
-                TabView(selection: $nimbo.page) {
-                    LogPage(nimbo: nimbo).containerBackground(sky, for: .tabView).tag(Page.log)
-                    CalmPage(on: nimbo.page == .calm).containerBackground(deep, for: .tabView).tag(Page.calm)
-                    TodayPage(nimbo: nimbo).containerBackground(Color(0x0F2B33).gradient, for: .tabView).tag(Page.today)
+                ZStack {
+                    TabView(selection: $nimbo.page) {
+                        LogPage(nimbo: nimbo).containerBackground(sky, for: .tabView).tag(Page.log)
+                        CalmPage(nimbo: nimbo, on: calm).tag(Page.calm)
+                            .containerBackground(for: .tabView) {
+                                TimelineView(.animation(paused: !calm)) { clock in BreathSky(t: max(0, clock.date.timeIntervalSince(nimbo.breath))) }
+                            }
+                        TodayPage(nimbo: nimbo).containerBackground(Color(0x0F2B33).gradient, for: .tabView).tag(Page.today)
+                    }
+                    .tabViewStyle(.verticalPage)
+                    if nimbo.hold != nil {
+                        HoldPage(nimbo: nimbo).transition(.opacity)
+                    }
                 }
-                .tabViewStyle(.verticalPage)
+                .animation(.easeOut(duration: 0.22), value: nimbo.hold == nil)
+                .sheet(isPresented: $nimbo.asking) { SessionPage(nimbo: nimbo) }
             }
         }
         .environment(\.layoutDirection, lang == "ar" ? .rightToLeft : .leftToRight)
@@ -127,9 +226,12 @@ struct LogPage: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                         words(now, st).padding(.bottom, 5)
                         HStack(spacing: 6) {
-                            Button { nimbo.add(1) } label: { key("+1", ink, .white.opacity(0.95)) }
-                                .frame(width: g.size.width * 0.34).accessibilityLabel(now.puffs(1))
-                            Button { nimbo.session() } label: { key(now.say("sess", "Session"), .white, Color(0xC93A2B)) }
+                            // hold it: the whole screen fills
+                            key("+1", ink, .white.opacity(0.95))
+                                .frame(width: g.size.width * 0.34)
+                                .onLongPressGesture(minimumDuration: Hold.time, maximumDistance: 60) { nimbo.held() } onPressingChanged: { $0 ? nimbo.press() : nimbo.release() }
+                                .accessibilityLabel(now.puffs(1)).accessibilityAddTraits(.isButton).accessibilityAction { nimbo.held() }
+                            Button { nimbo.asking = true } label: { key(now.say("sess", "Session"), .white, Color(0xC93A2B)) }
                                 .accessibilityLabel(now.say("qlog", "Log a session"))
                         }
                         .buttonStyle(.plain)
@@ -183,46 +285,98 @@ struct LogPage: View {
 
 // MARK: Breathe
 
-/// Four seconds in, six seconds out, for as long as the page is open
+/// Breathing with Nimbo for as long as the page is open. Only light taps on the wrist, no chimes
 struct CalmPage: View {
+    @ObservedObject var nimbo: WatchModel
     var on: Bool
-    @State private var full = false
-    @State private var step: Task<Void, Never>?
+    @State private var taps: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
         let now = Moment.current()
-        VStack(spacing: 0) {
-            ZStack {
-                Circle().fill(.white.opacity(0.14)).scaleEffect(full ? 1.22 : 0.86)
-                Circle().fill(.white.opacity(0.16)).scaleEffect(full ? 1.04 : 0.78)
-                BigNimbo(mood: "breathe").scaleEffect(still ? 1 : full ? 1.06 : 0.9)
-            }
-            .aspectRatio(1, contentMode: .fit)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            Text(full ? now.say("bin", "Breathe in") : now.say("bout", "Breathe out"))
-                .font(.system(size: 22, weight: .heavy, design: .rounded)).foregroundStyle(.white).contentTransition(.opacity)
-                .lineLimit(1).minimumScaleFactor(0.6)
+        TimelineView(.animation(paused: !on)) { clock in
+            BreathArt(t: max(0, clock.date.timeIntervalSince(nimbo.breath)), inWord: now.say("bin", "Breathe in"), outWord: now.say("bout", "Breathe out"), calm: still)
         }
-        .padding(.top, -14)
         .onAppear { if on { run() } }
-        .onDisappear { step?.cancel() }
-        .onChange(of: on) { _, now in now ? run() : step?.cancel() }
+        .onDisappear { taps?.cancel() }
+        .onChange(of: on) { _, now in now ? run() : taps?.cancel() }
     }
 
     private func run() {
-        step?.cancel()
-        step = Task { @MainActor in
+        taps?.cancel()
+        let from = Date.now
+        nimbo.breath = from
+        taps = Task { @MainActor in
+            var turn = 0.0
             while !Task.isCancelled {
-                WKInterfaceDevice.current().play(.start)
-                withAnimation(.easeInOut(duration: 4)) { full = true }
-                try? await Task.sleep(for: .seconds(4))
-                if Task.isCancelled { return }
-                WKInterfaceDevice.current().play(.click)
-                withAnimation(.easeInOut(duration: 6)) { full = false }
-                try? await Task.sleep(for: .seconds(6))
+                for tap in Breath.taps {
+                    let wait = turn * (Breath.inhale + Breath.exhale) + tap - Date.now.timeIntervalSince(from)
+                    if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+                    if Task.isCancelled { return }
+                    if wait > -0.3 { WKInterfaceDevice.current().play(.click) }
+                }
+                turn += 1
             }
         }
+    }
+}
+
+// MARK: Hold
+
+struct HoldPage: View {
+    @ObservedObject var nimbo: WatchModel
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    var body: some View {
+        let now = Moment.current(), hold = nimbo.hold ?? Hold()
+        TimelineView(.animation) { clock in
+            HoldArt(level: hold.level(clock.date), t: still ? 0 : clock.date.timeIntervalSince(hold.began), hint: now.say("hold", "Hold to add a puff"),
+                    done: hold.done.map { clock.date.timeIntervalSince($0) }, title: hold.title, line: now.count)
+        }
+        .contentShape(Rectangle())
+        .onLongPressGesture(minimumDuration: Hold.time, maximumDistance: 200) { nimbo.held() } onPressingChanged: { $0 ? nimbo.press() : nimbo.release() }
+        .overlay(alignment: .topLeading) {
+            if hold.stays, hold.done == nil, hold.down == nil {
+                Button { nimbo.close() } label: {
+                    Image(systemName: "xmark").font(.system(size: 14, weight: .heavy)).foregroundStyle(Color(0x0F2B33)).frame(width: 32, height: 32).background(.white.opacity(0.8), in: Circle())
+                }
+                .buttonStyle(.plain).padding(.leading, 12).padding(.top, 12)
+                .accessibilityLabel(now.say("close", "Close"))
+            }
+        }
+        .ignoresSafeArea()
+        .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton).accessibilityAction { nimbo.held() }
+    }
+}
+
+// MARK: A session
+
+struct SessionPage: View {
+    @ObservedObject var nimbo: WatchModel
+    @State private var puffs = Double(Store.snap?.usual ?? 5)
+    @State private var mood: Int?
+    @State private var trig: [String] = []
+
+    var body: some View {
+        let now = Moment.current()
+        NavigationStack {
+        ScrollView {
+            SessionForm(now: now, puffs: Int(puffs.rounded()), mood: mood, trig: trig,
+                        change: { puffs = min(200, max(1, puffs.rounded() + Double($0))); WKInterfaceDevice.current().play(.click) },
+                        feel: { mood = mood == $0 ? nil : $0; WKInterfaceDevice.current().play(.click) },
+                        pick: { t in if trig.contains(t) { trig.removeAll { $0 == t } } else { trig.append(t) }; WKInterfaceDevice.current().play(.click) },
+                        save: { nimbo.session(puffs: Int(puffs.rounded()), mood: mood, trig: trig) })
+        }
+        .containerBackground(Color(0x0F2B33).gradient, for: .navigation)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button { nimbo.session(puffs: Int(puffs.rounded()), mood: mood, trig: trig) } label: { Image(systemName: "checkmark") }
+                    .tint(Color(0xE0503F)).accessibilityLabel(now.say("save", "Save"))
+            }
+        }
+        }
+        .environment(\.layoutDirection, now.lang == "ar" ? .rightToLeft : .leftToRight)
+        .environment(\.locale, Locale(identifier: now.lang))
     }
 }
 

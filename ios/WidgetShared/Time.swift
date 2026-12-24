@@ -88,9 +88,15 @@ func title(_ size: CGFloat, _ lang: String) -> Font {
 /// Nimbo in what it wears today, or the plain cloud until the app has drawn it
 struct NimboPicture: View {
     var mood: String
+    private var looks: URL? {
+        #if DEBUG
+        if let test = ProcessInfo.processInfo.environment["LOOKS"] { return URL(fileURLWithPath: test) }
+        #endif
+        return Store.folder
+    }
     var body: some View {
         Group {
-            if let url = Store.folder?.appendingPathComponent(mood + ".png"), let image = UIImage(contentsOfFile: url.path) {
+            if let url = looks?.appendingPathComponent(mood + ".png"), let image = UIImage(contentsOfFile: url.path) {
                 Image(uiImage: image).resizable().widgetAccentedRenderingMode(.fullColor)
             } else {
                 Image("Nimbo").resizable().widgetAccentedRenderingMode(.fullColor)

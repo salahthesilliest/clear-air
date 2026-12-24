@@ -26,7 +26,7 @@ struct FacePuff: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "face-puff", provider: Clock()) { FaceButton(now: $0, word: "+1", icon: nil, link: "add1") }
             .configurationDisplayName("Add a puff")
-            .description("One tap adds a puff. You can undo it.")
+            .description("Tap it, then hold the screen to add a puff.")
             .supportedFamilies([.accessoryCircular, .accessoryCorner])
     }
 }
@@ -35,7 +35,7 @@ struct FaceSession: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "face-session", provider: Clock()) { FaceButton(now: $0, word: nil, icon: "cloud.fill", link: "adds") }
             .configurationDisplayName("Log a session")
-            .description("One tap logs your usual session. You can undo it.")
+            .description("How many puffs, and how it felt.")
             .supportedFamilies([.accessoryCircular, .accessoryCorner])
     }
 }

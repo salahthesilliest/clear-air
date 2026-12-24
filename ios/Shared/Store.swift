@@ -21,6 +21,7 @@ struct Snap: Codable {
     var mgp: Double?      // nicotine in one puff
     var puff: [String]?   // "1 puff", "2 puffs"… in the person's language
     var us: Int?          // how many puffs this person usually takes in one session
+    var cats: [[String]]? // what can be going on: Nimbo's own name, then the words to show
 
     /// What the session button adds
     var usual: Int { max(1, us ?? 5) }
@@ -36,6 +37,10 @@ struct QuickLog: Codable, Identifiable {
     var id: String
     var t: Double
     var puffs: Int
+    // only for a session logged on the watch
+    var mood: Int?        // 0 awful … 4 great
+    var trig: [String]?   // Nimbo's own names for what was going on
+    var full: Bool?       // a whole session, not a puff here and there
 }
 
 enum Store {
@@ -88,9 +93,9 @@ enum Store {
         }
     }
 
-    static func add(_ puffs: Int = 1, now: Date = .now) {
+    static func add(_ puffs: Int = 1, mood: Int? = nil, trig: [String]? = nil, full: Bool? = nil, now: Date = .now) {
         let t = now.timeIntervalSince1970 * 1000
-        let log = QuickLog(id: "w" + UUID().uuidString.lowercased().prefix(12), t: t, puffs: max(1, min(200, puffs)))
+        let log = QuickLog(id: "w" + UUID().uuidString.lowercased().prefix(12), t: t, puffs: max(1, min(200, puffs)), mood: mood, trig: trig, full: full)
         logs.append(log)
         latest = log
     }

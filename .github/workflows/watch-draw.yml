@@ -1,0 +1,27 @@
+# Draws the moving pictures of the watch app, frame by frame, to look at them before they go on a watch.
+name: Watch pictures
+on: { push: { branches: [wdraw] } }
+permissions: { contents: write }
+jobs:
+  draw:
+    runs-on: macos-26
+    timeout-minutes: 30
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draw
+        run: |
+          mkdir -p b out; cp Shared/Store.swift WidgetShared/Time.swift Watch/Art.swift Tests/DrawWatch.swift b/
+          xcrun swiftc -D DEBUG -parse-as-library -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" -target arm64-apple-ios18.0-simulator -o b/draw b/*.swift
+          cp WidgetShared/Unbounded-Bold.ttf Tests/watch-words.json b/; cp WidgetShared/Assets.xcassets/Nimbo.imageset/nimbo.png b/Nimbo.png
+          for i in 0 1 2 3 4; do cp Watch/Assets.xcassets/Mood$i.imageset/m.png b/Mood$i.png; done
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k,v in sorted(d.items()) if 'iOS' in k for x in v if 'iPhone' in x['name']][-1])")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+          SIMCTL_CHILD_OUT="$PWD/out" SIMCTL_CHILD_RES="$PWD/b" SIMCTL_CHILD_LOOKS="$PWD/Tests/looks" xcrun simctl spawn "$UDID" "$PWD/b/draw"; ls out | wc -l
+      - name: Check that the watch app builds
+        run: xcodebuild -project Nimbo.xcodeproj -target NimboWatch -configuration Release -sdk watchos SYMROOT="$PWD/bw" OBJROOT="$PWD/bo" CODE_SIGNING_ALLOWED=NO build > out/build.txt 2>&1 || { grep -E "error" out/build.txt; exit 1; }
+      - name: Send
+        if: always()
+        run: |
+          grep -hE "error:|warning:|BUILD" out/build.txt | sort -u | head -40 > out/b.txt || true; rm -f out/build.txt; cd out && git init -q -b wdraw-out && git add -A && git -c user.name=nimbo-build -c user.email=noreply@github.com commit -qm "Watch pictures"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" wdraw-out

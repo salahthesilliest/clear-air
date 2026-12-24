@@ -104,7 +104,13 @@ final class WebModel: NSObject, ObservableObject {
             // what the widgets, the Lock Screen and the icon's menu asked for while Nimbo was closed
             let go = Store.go
             Store.go = ""
-            return ["logs": Store.logs.map { ["id": $0.id, "t": $0.t, "puffs": $0.puffs] }, "undo": Store.undone, "go": go] as [String: Any]
+            return ["logs": Store.logs.map { log -> [String: Any] in
+                var one: [String: Any] = ["id": log.id, "t": log.t, "puffs": log.puffs]
+                if let mood = log.mood { one["mood"] = mood }
+                if let trig = log.trig { one["trig"] = trig }
+                if log.full == true { one["full"] = true }
+                return one
+            }, "undo": Store.undone, "go": go] as [String: Any]
         case "widget":
             updateWidgets(body)
         case "theme":

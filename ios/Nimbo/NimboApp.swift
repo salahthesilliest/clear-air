@@ -18,7 +18,7 @@ struct NimboApp: App {
                 }
                 .onReceive(NotificationCenter.default.publisher(for: .nimboMenu)) { _ in web.sync() }
                 .onChange(of: phase) { _, now in
-                    if now == .active { web.sync() }
+                    if now == .active { web.sync(); PhoneLink.shared.send() }
                 }
         }
     }

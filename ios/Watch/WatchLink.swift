@@ -13,14 +13,35 @@ final class WatchLink: NSObject, WCSessionDelegate {
     }
 
     /// Everything the iPhone hasn't confirmed yet. Sending it twice is harmless, it counts each one once
+    private var mine: [String: Any] {
+        ["logs": (try? JSONEncoder().encode(Store.logs)) ?? Data(), "undone": Store.undone]
+    }
+
+    /// Straight to the iPhone when it is close, and in the queue as well when there is something to keep safe
     func send() {
-        guard session.activationState == .activated, let logs = try? JSONEncoder().encode(Store.logs) else { return }
-        session.outstandingUserInfoTransfers.forEach { $0.cancel() }
-        session.transferUserInfo(["logs": logs, "undone": Store.undone])
+        guard session.activationState == .activated else { return }
+        if !Store.logs.isEmpty || !Store.undone.isEmpty {
+            session.outstandingUserInfoTransfers.forEach { $0.cancel() }
+            session.transferUserInfo(mine)
+        }
+        ask()
+    }
+
+    private func ask() {
+        guard session.isReachable else { return }
+        var words = mine
+        if Store.folder.map({ !FileManager.default.fileExists(atPath: $0.appendingPathComponent("wave.png").path) }) ?? false { words["looks"] = 1 }
+        session.sendMessage(words, replyHandler: { news in DispatchQueue.main.async { self.take(news) } }, errorHandler: { _ in })
     }
 
     private func take(_ news: [String: Any]) {
         guard let snap = news["snap"] as? Data, (try? JSONDecoder().decode(Snap.self, from: snap)) != nil else { return }
+        // the same numbers can come by two roads: older ones never replace newer ones
+        let at = news["at"] as? Double ?? 0
+        if at > 0, let box = Store.box {
+            if at < box.double(forKey: "at") { return }
+            box.set(at, forKey: "at")
+        }
         let phone = (news["logs"] as? Data).flatMap { try? JSONDecoder().decode([QuickLog].self, from: $0) } ?? []
         let known = Set(news["took"] as? [String] ?? []).union(phone.map(\.id))
         Store.box?.set(snap, forKey: "snap")
@@ -34,12 +55,13 @@ final class WatchLink: NSObject, WCSessionDelegate {
         let last = session.receivedApplicationContext
         DispatchQueue.main.async {
             if !last.isEmpty { self.take(last) }
-            if !Store.logs.isEmpty || !Store.undone.isEmpty { self.send() }
-            if Store.snap == nil, session.isReachable { session.sendMessage(["hello": 1], replyHandler: nil) }
+            self.send()
         }
     }
+    func sessionReachabilityDidChange(_ session: WCSession) { DispatchQueue.main.async { self.ask() } }
     func session(_ session: WCSession, didReceiveApplicationContext news: [String: Any]) { DispatchQueue.main.async { self.take(news) } }
     func session(_ session: WCSession, didReceiveUserInfo news: [String: Any] = [:]) { DispatchQueue.main.async { self.take(news) } }
+    func session(_ session: WCSession, didReceiveMessage news: [String: Any]) { DispatchQueue.main.async { self.take(news) } }
     func session(_ session: WCSession, didReceive file: WCSessionFile) {
         // the file is gone as soon as this returns, so it is kept right here
         guard let name = file.metadata?["mood"] as? String, ["happy.png", "wave.png", "cheer.png", "breathe.png"].contains(name),

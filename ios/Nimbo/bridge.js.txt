@@ -2,7 +2,7 @@
 (() => {
   const post = (k, v) => webkit.messageHandlers.nimbo.postMessage({ k, ...v }).catch(() => null);
 
-  window.NIMBO_APP = 5; // this app has widgets, some with log buttons, an Apple Watch app, real vibrations, a menu on its icon, Nimbo Plus and Sign in with Apple
+  window.NIMBO_APP = 6; // this app has widgets, some with log buttons, an Apple Watch app, real vibrations, a menu on its icon, Nimbo Plus and Sign in with Apple
   try { Object.defineProperty(navigator, 'standalone', { value: true, configurable: true }); } catch (e) {}
   navigator.vibrate = p => { post('haptic', { e: [[0, 0.5, 0.5]] }); return true; };
 
