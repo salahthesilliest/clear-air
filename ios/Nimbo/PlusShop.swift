@@ -10,6 +10,7 @@ final class PlusShop {
 
     private var products: [String: Product] = [:]
     private var updates: Task<Void, Never>?
+    private var wishes: Task<Void, Never>?
     /// Told whenever Plus starts, renews or ends, also when it happens outside the app
     var changed: ([String: Any]?) -> Void = { _ in }
 
@@ -18,6 +19,16 @@ final class PlusShop {
             for await result in Transaction.updates {
                 if case .verified(let transaction) = result { await transaction.finish() }
                 guard let self else { return }
+                self.changed(await self.has())
+            }
+        }
+        // someone tapped Nimbo Plus on the App Store page: the purchase carries on here
+        wishes = Task { [weak self] in
+            for await wish in PurchaseIntent.intents {
+                guard let self else { return }
+                self.products[wish.product.id] = wish.product
+                let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+                _ = await self.buy(wish.product.id == Self.month ? "m" : "y", in: scene)
                 self.changed(await self.has())
             }
         }
