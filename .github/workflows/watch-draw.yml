@@ -1,14 +1,16 @@
 # Draws the moving pictures of the watch app, frame by frame, to look at them before they go on a watch.
 name: Watch pictures
-on: { push: { branches: [wdraw] } }
+on: { push: { branches: [wdraw, wdraw15, wdrawl] } }
 permissions: { contents: write }
 jobs:
   draw:
-    runs-on: macos-26
+    runs-on: ${{ github.ref_name == 'wdraw15' && 'macos-15' || github.ref_name == 'wdrawl' && 'macos-latest' || 'macos-26' }}
     timeout-minutes: 30
     defaults: { run: { working-directory: ios } }
     steps:
       - uses: actions/checkout@v4
+      - run: |
+          X=$(ls -d /Applications/Xcode_26*.app /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1); [ -z "$X" ] || sudo xcode-select -s "$X"; xcodebuild -version
       - name: Draw
         run: |
           mkdir -p b out; cp Shared/Store.swift WidgetShared/Time.swift Watch/Art.swift Tests/DrawWatch.swift b/
@@ -24,5 +26,5 @@ jobs:
       - name: Send
         if: always()
         run: |
-          grep -hE "error:|warning:|BUILD" out/build.txt | sort -u | head -40 > out/b.txt || true; rm -f out/build.txt; cd out && git init -q -b wdraw-out && git add -A && git -c user.name=nimbo-build -c user.email=noreply@github.com commit -qm "Watch pictures"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" wdraw-out
+          grep -hE "error:|warning:|BUILD" out/build.txt | sort -u | head -40 > out/b.txt || true; rm -f out/build.txt; cd out && git init -q -b ${{ github.ref_name }}-out && git add -A && git -c user.name=nimbo-build -c user.email=noreply@github.com commit -qm "Watch pictures"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ${{ github.ref_name }}-out
