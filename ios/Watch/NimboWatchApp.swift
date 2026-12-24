@@ -12,8 +12,10 @@ struct NimboWatchApp: App {
             WatchRoot(nimbo: nimbo)
                 // a tap on a button of the watch face opens nimbo://go/add1, adds or crave
                 .onOpenURL { nimbo.open($0) }
-                .onChange(of: phase) { _, now in if now == .active { nimbo.refresh() } }
+                .onChange(of: phase) { _, now in if now == .active { nimbo.refresh() } else if now == .background { WatchLink.later() } }
         }
+        // what was logged on the long widget goes to the iPhone even if nobody opens Nimbo
+        .backgroundTask(.appRefresh("send")) { await WatchLink.settle(); await WatchLink.later() }
     }
 }
 
@@ -66,15 +68,12 @@ final class WatchModel: ObservableObject {
         }
         #endif
         WatchLink.shared.changed = { [weak self] in self?.beat += 1 }
-        NotificationCenter.default.addObserver(forName: .nimboHold, object: nil, queue: .main) { [weak self] _ in Task { @MainActor in self?.refresh() } }
+        Store.tell = { await WatchLink.settle() }
         WatchLink.shared.start()
     }
 
     func refresh() {
         beat += 1
-        // the buttons of the long widget leave a note here
-        if ["add1", "adds"].contains(Store.go), let url = URL(string: "nimbo://go/" + Store.go) { open(url) }
-        Store.go = ""
         WatchLink.shared.send()
     }
 
@@ -181,7 +180,8 @@ final class WatchModel: ObservableObject {
     func open(_ url: URL) {
         guard url.scheme == "nimbo", url.host() == "go" else { return }
         switch url.lastPathComponent {
-        case "add1" where Store.snap != nil: page = .log; asking = false; hold = Hold()
+        case "add1" where Store.snap != nil: page = .log; asking = false; hold = nil; add(1) // one tap, one puff
+        case "hold1" where Store.snap != nil: page = .log; asking = false; hold = Hold()
         case "adds" where Store.snap != nil: page = .log; asking = false; kept = nil; hold = Hold(whole: true)
         case "crave": asking = false; hold = nil; page = .calm
         case "today": page = .today

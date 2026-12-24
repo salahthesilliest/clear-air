@@ -43,7 +43,20 @@ struct QuickLog: Codable, Identifiable {
     var full: Bool?       // a whole session, not a puff here and there
 }
 
+/// The long watch widget is full of blue and waits for the second touch
+struct Ask: Codable {
+    static let stays = 6.0
+    var t: Double
+    var whole: Bool
+}
+
 enum Store {
+    /// Set by the watch app: sends what a widget just logged to the iPhone
+    nonisolated(unsafe) static var tell: (@Sendable () async -> Void)?
+    static var ask: Ask? {
+        get { read("ask") }
+        set { if let newValue { write("ask", newValue) } else { box?.removeObject(forKey: "ask") } }
+    }
     static let group = "group.com.salahbougrine.nimbo"
     static var box: UserDefaults? { UserDefaults(suiteName: group) }
     static var folder: URL? { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) }

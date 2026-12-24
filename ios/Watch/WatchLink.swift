@@ -1,5 +1,6 @@
 import Foundation
 import WatchConnectivity
+import WatchKit
 
 /// Sends what was logged here to the iPhone, and receives its numbers and Nimbo's looks.
 final class WatchLink: NSObject, WCSessionDelegate {
@@ -25,6 +26,17 @@ final class WatchLink: NSObject, WCSessionDelegate {
             session.transferUserInfo(mine)
         }
         ask()
+    }
+
+    /// From a widget or in the background: send, and leave a moment for it to go
+    @MainActor static func settle() async {
+        shared.send()
+        shared.changed?()
+        try? await Task.sleep(for: .seconds(1.5))
+    }
+    /// The system lets Nimbo look again in a quarter of an hour
+    @MainActor static func later() {
+        WKApplication.shared().scheduleBackgroundRefresh(withPreferredDate: .now.addingTimeInterval(900), userInfo: "send" as NSString) { _ in }
     }
 
     private func ask() {
@@ -70,3 +82,7 @@ final class WatchLink: NSObject, WCSessionDelegate {
         DispatchQueue.main.async { Store.refresh(); self.changed?() }
     }
 }
+
+/// Lets the system run these inside Nimbo instead of in the widget, so the iPhone hears about it at once
+extension ConfirmLog: ForegroundContinuableIntent {}
+extension TakeBack: ForegroundContinuableIntent {}

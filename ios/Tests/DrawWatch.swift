@@ -53,6 +53,16 @@ struct DrawWatch {
             let r = ImageRenderer(content: v.environment(\.colorScheme, .dark)); r.scale = 4
             try? r.uiImage?.pngData()?.write(to: out.appendingPathComponent("face-" + name + ".png"))
         }
+        // the long widget: plain, asking, logged
+        for lang in ["en", "fr", "es", "ar"] {
+            let m = moment(lang), ms = Date.now.timeIntervalSince1970 * 1000
+            var one = m, five = m, done = m
+            one.ask = Ask(t: ms / 1000, whole: false); five.ask = Ask(t: ms / 1000, whole: true); done.full = true
+            let v = VStack(spacing: 10) { ForEach(Array([m, one, five, done].enumerated()), id: \.offset) { FaceLogView(now: $0.element).frame(width: 190, height: 78) } }
+                .environment(\.widgetRenderingMode, .fullColor).padding(14).background(.black)
+            let r = ImageRenderer(content: v.environment(\.colorScheme, .dark)); r.scale = 3
+            try? r.uiImage?.pngData()?.write(to: out.appendingPathComponent("long-" + lang + ".png"))
+        }
         print("drawn")
     }
 }

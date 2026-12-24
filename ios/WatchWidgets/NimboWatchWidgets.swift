@@ -27,9 +27,9 @@ struct FaceWindow: Widget {
 /// The long one with buttons
 struct FaceLog: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "face-log", provider: Clock()) { FaceLogView(now: $0) }
+        StaticConfiguration(kind: "face-log", provider: LogClock()) { FaceLogView(now: $0) }
             .configurationDisplayName("Quick log")
-            .description("Tap, then hold the screen to log a puff or a session.")
+            .description("For your Smart Stack. Touch once, it fills with blue, touch again to log.")
             .supportedFamilies([.accessoryRectangular])
     }
 }
@@ -38,7 +38,7 @@ struct FacePuff: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "face-puff", provider: Clock()) { FaceButton(now: $0, look: .puff) }
             .configurationDisplayName("Add a puff")
-            .description("Tap it, then hold the screen to add a puff.")
+            .description("One tap adds a puff. You can undo it.")
             .supportedFamilies([.accessoryCircular, .accessoryCorner])
     }
 }
@@ -178,20 +178,110 @@ struct FaceWindowView: View {
     }
 }
 
-/// Two plain buttons. In the Smart Stack each one works by itself; on a watch face the whole widget opens the puff
+/// Everything the clock knows, plus the few seconds in which the long widget is blue
+struct LogClock: TimelineProvider {
+    static let blue = 7.0
+    func placeholder(in context: Context) -> Moment { .sample }
+    func getSnapshot(in context: Context, completion: @escaping (Moment) -> Void) { Clock().getSnapshot(in: context, completion: completion) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<Moment>) -> Void) {
+        var all = Clock().moments()
+        let now = all[0].date
+        if let ask = Store.ask, case let end = Date(timeIntervalSince1970: ask.t + Ask.stays), end > now {
+            all[0].ask = ask
+            var later = Moment.current(now); later.date = end
+            all.insert(later, at: 1)
+        } else if let log = Store.latest, case let end = Date(timeIntervalSince1970: log.t / 1000 + LogClock.blue), end > now {
+            all[0].full = true
+            var later = Moment.current(now); later.date = end
+            all.insert(later, at: 1)
+        }
+        completion(Timeline(entries: all.sorted { $0.date < $1.date }, policy: .after(.now.addingTimeInterval(6 * 3600))))
+    }
+}
+
+/// The front of the water: a tall wave on the side it moves to
+private struct Front: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX, y: r.minY))
+        for i in 0...40 {
+            let y = Double(i) / 40
+            p.addLine(to: CGPoint(x: r.maxX - 9 + 7 * sin(y * 2 * .pi * 1.25 + 0.6), y: r.minY + r.height * y))
+        }
+        p.addLine(to: CGPoint(x: r.minX, y: r.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Two plain buttons. In the Smart Stack the first touch fills the widget with blue, the second one logs, and Nimbo stays closed.
+/// On a watch face the system opens Nimbo for every touch, so there it goes to the screen you hold
 struct FaceLogView: View {
     var now: Moment
 
+    private var level: Double { now.ask != nil || now.full ? 1 : 0 }
+    private var arabic: Bool { now.lang == "ar" }
+
     var body: some View {
-        HStack(spacing: 7) {
-            Button(intent: HoldPuff()) { key("+1", 25, blue) }.buttonStyle(.plain).frame(width: 66)
-                .accessibilityLabel(now.puffs(1))
-            Button(intent: HoldSession()) { key(now.say("sess", "Session"), 18, .white) }.buttonStyle(.plain)
-                .accessibilityLabel(now.say("qlog", "Log a session"))
+        GeometryReader { g in
+            let w = g.size.width, away = -(w + 40) * (1 - level) * (arabic ? -1 : 1)
+            ZStack {
+                HStack(spacing: 7) {
+                    Button(intent: AskLog(whole: false)) { key("+1", 25, blue) }.buttonStyle(.plain).frame(width: 66)
+                        .accessibilityLabel(now.puffs(1))
+                    Button(intent: AskLog(whole: true)) { key(now.say("sess", "Session"), 18, .white) }.buttonStyle(.plain)
+                        .accessibilityLabel(now.say("qlog", "Log a session"))
+                }
+                .environment(\.layoutDirection, arabic ? .rightToLeft : .leftToRight)
+                .opacity(1 - level)
+                ZStack {
+                    water(Color(0x8CCBF6)).offset(x: away * 0.82)
+                    water(blue).offset(x: away * 0.92)
+                    water(Color(0x1F72C8)).offset(x: away)
+                }
+                .widgetAccentable()
+                if let ask = now.ask {
+                    Button(intent: ConfirmLog(whole: ask.whole)) {
+                        words(now.puffs(ask.whole ? now.snap?.usual ?? 5 : 1), now.say("again", "Tap again to add"))
+                            .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain).transition(.opacity)
+                } else if now.full {
+                    HStack(spacing: 8) {
+                        Image(systemName: "checkmark.circle.fill").font(.system(size: 25, weight: .bold)).foregroundStyle(.white)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(now.puffs(now.snap == nil ? 1 : Store.latest?.puffs ?? 1)).font(.system(size: 20, weight: .bold, design: .rounded))
+                            Text(now.count).font(.system(size: 13, weight: .semibold)).opacity(0.85)
+                        }
+                        .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
+                        Spacer(minLength: 0)
+                        Button(intent: TakeBack()) {
+                            Image(systemName: "arrow.uturn.backward").font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
+                                .frame(width: 40, height: 40).background(.white.opacity(0.22), in: Circle())
+                        }
+                        .buttonStyle(.plain).accessibilityLabel(now.say("undo", "Undo"))
+                    }
+                    .padding(.horizontal, 13).transition(.opacity)
+                    .environment(\.layoutDirection, arabic ? .rightToLeft : .leftToRight)
+                }
+            }
+            .frame(width: w, height: g.size.height)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .animation(.easeInOut(duration: 0.9), value: level)
         }
+        .environment(\.layoutDirection, .leftToRight)
         .containerBackground(for: .widget) { Color.black }
-        .environment(\.layoutDirection, now.lang == "ar" ? .rightToLeft : .leftToRight)
-        .widgetURL(URL(string: "nimbo://go/add1"))
+        .widgetURL(URL(string: "nimbo://go/hold1"))
+    }
+    private func water(_ c: Color) -> some View {
+        Front().fill(c).padding(.trailing, -22).scaleEffect(x: arabic ? -1 : 1)
+    }
+    private func words(_ big: String, _ small: String) -> some View {
+        VStack(spacing: 0) {
+            Text(big).font(.system(size: 24, weight: .bold, design: .rounded))
+            Text(small).font(.system(size: 14, weight: .semibold)).opacity(0.9)
+        }
+        .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 12)
     }
     private func key(_ t: String, _ size: Double, _ color: Color) -> some View {
         Text(verbatim: t).font(.system(size: size, weight: .bold, design: .rounded)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)

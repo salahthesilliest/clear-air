@@ -10,6 +10,8 @@ struct Moment: TimelineEntry {
     var date: Date
     var status: Status?
     var snap: Snap?
+    var ask: Ask? = nil // only in the long watch widget
+    var full = false    // just logged, the long watch widget is still blue
     var txt: [String: String] { snap?.txt ?? [:] }
     var lang: String { snap?.lang ?? "en" }
     func say(_ key: String, _ other: String) -> String { txt[key] ?? other }
@@ -40,7 +42,7 @@ struct Clock: TimelineProvider {
     }
 
     /// Now, a few steps while the ring fills, the moment the window opens, and the start of a new day
-    private func moments() -> [Moment] {
+    func moments() -> [Moment] {
         let now = Date.now
         guard let s = Store.snap else { return [Moment(date: now)] }
         let logs = Store.all, undone = Store.undone, latest = Store.latest
