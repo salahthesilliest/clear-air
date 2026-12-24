@@ -29,7 +29,7 @@ jobs:
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v if 'iPhone' in x['name']];print(L[-1]['udid'])")
           xcodebuild -project Nimbo.xcodeproj -scheme Nimbo -destination "id=$UDID" -derivedDataPath build/s CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES build | grep -E "error|BUILD" || true
           xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b > /dev/null
-          xcrun simctl install "$UDID" build/s/Build/Products/Debug-iphonesimulator/Nimbo.app
+          xcrun simctl install "$UDID" build/s/Build/Products/*-iphonesimulator/Nimbo.app
           xcrun simctl launch "$UDID" com.salahbougrine.nimbo; sleep 25
           mkdir -p build/out/shots; xcrun simctl io "$UDID" screenshot build/out/shots/1.png
           xcrun simctl spawn "$UDID" launchctl list | grep -i nimbo || echo "app is not running"
