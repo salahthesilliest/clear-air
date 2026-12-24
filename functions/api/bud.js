@@ -9,7 +9,16 @@ const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, 
 const unb = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
-const nameOf = s => String(s || '').replace(/[<>\n\r]/g, '').trim().slice(0, 24) || 'Nimbo';
+/* ---------- keeping people safe ---------- */
+// words nobody should have to read. The list is packed so this file stays clean. Hits become dots, the rest of the message stays
+const BAD = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('eyJ3IjogWyJuaWdnZXIiLCAibmlnZ2EiLCAiZmFnZ290IiwgImZhZyIsICJ0cmFubnkiLCAicmV0YXJkIiwgImtpa2UiLCAiY2hpbmsiLCAic3BpYyIsICJwYWtpIiwgImN1bnQiLCAid2hvcmUiLCAic2x1dCIsICJmdWNrIiwgImZ1Y2tlciIsICJmdWNraW5nIiwgIm1vdGhlcmZ1Y2tlciIsICJiaXRjaCIsICJyYXBpc3QiLCAiY29ja3N1Y2tlciIsICJkaWNrIiwgInB1c3N5IiwgImt5cyIsICJzYWxvcGUiLCAicHV0ZSIsICJwdXRhaW4iLCAiZW5jdWxlIiwgImNvbm5hcmQiLCAiY29ubmFzc2UiLCAidGFwZXR0ZSIsICJwZCIsICJuZWdyZSIsICJib3Vnbm91bGUiLCAieW91cGluIiwgImJhdGFyZCIsICJudG0iLCAicHV0YSIsICJwdXRvIiwgIm1hcmljb24iLCAiem9ycmEiLCAic3VkYWNhIiwgImNhYnJvbiIsICJnaWxpcG9sbGFzIiwgInBlbmRlam8iLCAidmVyZ2EiLCAi2LTYsdmF2YjYt9ipIiwgIti02LHZhdmI2LciLCAi2YLYrdio2KkiLCAi2LLYp9mF2YQiLCAi2YXZhtmK2YjZgyIsICLYudin2YfYsdipIiwgItmG2YrZgyJdLCAicCI6IFsia2lsbCB5b3Vyc2VsZiIsICJnbyBkaWUiLCAiaGFuZyB5b3Vyc2VsZiIsICJzZW5kIG51ZGVzIiwgInJhcGUgeW91IiwgIm5pcXVlIHRhIG1lcmUiLCAiZmlscyBkZSBwdXRlIiwgInR1ZSB0b2kiLCAic3VpY2lkZSB0b2kiLCAidmEgbW91cmlyIiwgImhpam8gZGUgcHV0YSIsICJtYXRhdGUiLCAiY2hpbmdhIHR1IG1hZHJlIiwgItin2YLYqtmEINmG2YHYs9mDIiwgItmD2LMg2KfZhdmDIiwgItin2KjZhiDYp9mE2YPZhNioIl19'), c => c.charCodeAt(0))));
+const plain = s => Array.from({ length: s.length }, (_, i) => { const c = s[i], n = c.normalize('NFD')[0].toLowerCase(); return ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', '@': 'a', $: 's', أ: 'ا', إ: 'ا', آ: 'ا', '-': ' ' })[n] || (n.length === 1 ? n : c); }).join('');
+const BADRE = new RegExp('(?<![\\p{L}\\p{N}])(?:' + [...BAD.p, ...BAD.w].map(w => plain(w).replace(/ /g, '\\s+')).join('|') + ')(?:e?s)?(?![\\p{L}\\p{N}])', 'gu');
+export const clean = t => { const p = plain(t); let o = '', i = 0; for (const m of p.matchAll(BADRE)) { o += t.slice(i, m.index) + '•••'; i = m.index + m[0].length; } return o + t.slice(i); };
+const WHY = ['mean', 'sexual', 'selling', 'other'], OWNER = 'ab80633fcaa911667a50b41df316ef89c283d5fa3f748687ae9960fc1601b4dc';
+// a block works both ways and stays after you stop being buddies. uid '*' = removed from quit buddies by the team
+const blocked = async (DB, a, b) => !!await DB.prepare("SELECT 1 AS x FROM bud_block WHERE (uid = ?1 AND who = ?2) OR (uid = ?2 AND who = ?1) LIMIT 1").bind(a, b).first();
+const nameOf = s => String(s || '').replace(/[<>\n\r]/g, '').trim().slice(0, 24).replace(/[\s\S]+/, clean) || 'Nimbo';
 const sigOk = s => typeof s === 'string' && s.length > 20 && s.length < 12000 && /^[ML\d\s-]+$/.test(s);
 const dayT = d => Date.parse(d.replace(/-(\d)(?=-|$)/g, '-0$1'));
 
@@ -99,6 +108,7 @@ export async function onRequest(ctx) {
   if (al) uid = al.target;
   // buddies need a signed-in account, so codes can't be guessed by throwaway visitors
   if (!await DB.prepare('SELECT 1 AS x FROM accounts WHERE uid = ?1').bind(uid).first()) return json({ on: false });
+  if (await DB.prepare("SELECT 1 AS x FROM bud_block WHERE uid = '*' AND who = ?1").bind(uid).first()) return json({ on: false, out: true });
   const q = new URL(request.url).searchParams, later = p => (ctx.waitUntil ? ctx.waitUntil(p) : p);
 
   if (request.method === 'GET') {
@@ -161,6 +171,7 @@ export async function onRequest(ctx) {
     const c = await DB.prepare('SELECT * FROM bud_code WHERE code = ?1').bind(String(b.code || '').toUpperCase()).first();
     if (!c || c.used || c.exp < now) { await DB.prepare('INSERT INTO bud_try (uid, t) VALUES (?1, ?2)').bind(uid, now).run(); return json({ error: 'code' }, 404); }
     if (c.uid === uid) return json({ error: 'self' }, 409);
+    if (await blocked(DB, uid, c.uid)) return json({ error: 'code' }, 404);
     const P = await pairsOf(DB, uid);
     if (P.some(p => p.a === c.uid || p.b === c.uid)) return json({ error: 'already' }, 409);
     const s = await DB.prepare('SELECT name FROM bud_state WHERE uid = ?1').bind(c.uid).first();
@@ -204,7 +215,7 @@ export async function onRequest(ctx) {
     await tell(o, b.k, p.id); later(alert(DB, o, b.k, myName, 'buddy:' + p.id)); return json({ ok: true });
   }
   if (act === 'text') {
-    const x = String(b.x || '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '').trim().slice(0, 500);
+    const x = String(b.x || '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '').trim().slice(0, 500).replace(/[\s\S]+/, clean);
     if (!x) return json({ error: 'bad' }, 400);
     const r = await DB.prepare("SELECT COUNT(*) AS n FROM bud_msg WHERE frm = ?1 AND t > ?2 AND k = 'txt'").bind(uid, now - 36e5).first();
     if (r.n >= 120) return json({ error: 'slow' }, 429);
@@ -226,7 +237,18 @@ export async function onRequest(ctx) {
     await DB.prepare('INSERT INTO bud_wit (pair, whose, d, w, h, t) VALUES (?1,?2,?3,?4,?5,?6) ON CONFLICT(pair, whose) DO UPDATE SET d = ?3, w = ?4, h = ?5, t = ?6').bind(p.id, o, b.d, Math.min(800, +b.w || 300), Math.min(400, +b.h || 150), now).run();
     await tell(o, 'signed', p.id); later(alert(DB, o, 'signed', myName, 'pledge')); return json({ ok: true });
   }
-  if (act === 'leave') {
+  if (act === 'report') { // the team gets the reason and the last messages this person sent you
+    const r = await DB.prepare("SELECT COUNT(*) AS n FROM fb WHERE uid = ?1 AND kind = 'report' AND t > ?2").bind(uid, now - DAY).first();
+    if (r.n >= 10) return json({ error: 'slow' }, 429);
+    const ms = (await DB.prepare("SELECT x, t FROM bud_msg WHERE pair = ?1 AND frm = ?2 AND k = 'txt' ORDER BY t DESC LIMIT 20").bind(p.id, o).all()).results || [];
+    const him = await DB.prepare('SELECT name FROM bud_state WHERE uid = ?1').bind(o).first(), why = WHY.includes(b.why) ? b.why : 'other', note = String(b.note || '').trim().slice(0, 500);
+    const text = [`About: ${him ? him.name : 'Nimbo'}`, note && `Note: ${note}`, ms.length ? 'Last messages:\n' + ms.reverse().map(m => `${new Date(m.t).toISOString().slice(0, 16).replace('T', ' ')}  ${m.x}`).join('\n') : 'No messages'].filter(Boolean).join('\n').slice(0, 4000);
+    await DB.prepare("INSERT INTO fb (id, uid, t, kind, mood, chips, text, shot, info, status) VALUES (?1,?2,?3,'report',NULL,?4,?5,NULL,?6,'new')").bind(rid(), uid, now, JSON.stringify([why]), text, 'who: ' + o).run();
+    later(alert(DB, OWNER, 'txt', 'Nimbo', 'inbox', DAY / 1000, 'Someone reported a quit buddy'));
+    if (!b.block) return json({ ok: true });
+  }
+  if (act === 'block' || act === 'report') await DB.prepare('INSERT OR REPLACE INTO bud_block (uid, who, t) VALUES (?1,?2,?3)').bind(uid, o, now).run();
+  if (act === 'leave' || act === 'block' || act === 'report') {
     await DB.batch(['buds WHERE id', 'bud_days WHERE pair', 'bud_wit WHERE pair', 'bud_msg WHERE pair'].map(x => DB.prepare(`DELETE FROM ${x} = ?1`).bind(p.id)));
     await tell(o, 'left', ''); return json({ ok: true });
   }

@@ -66,6 +66,10 @@ export async function onRequest({ request, env }) {
       env.DB.prepare('DELETE FROM buds WHERE a = ?1 OR b = ?1').bind(id),
       env.DB.prepare('DELETE FROM bud_msg WHERE uid = ?1 OR frm = ?1').bind(id),
       env.DB.prepare('DELETE FROM bud_sos WHERE uid = ?1 OR who = ?1').bind(id),
+      env.DB.prepare("DELETE FROM bud_block WHERE uid <> '*' AND (uid = ?1 OR who = ?1)").bind(id),
+      // messages to the team and votes. Safety reports stay
+      env.DB.prepare("DELETE FROM fb WHERE uid = ?1 AND kind <> 'report'").bind(id),
+      env.DB.prepare('DELETE FROM votes WHERE uid = ?1').bind(id),
       ...['bud_state', 'bud_code', 'bud_try', 'push'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE uid = ?1`).bind(id)),
     ]);
     return json('{"ok":true}');

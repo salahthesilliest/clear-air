@@ -13,3 +13,5 @@ CREATE INDEX IF NOT EXISTS bud_sos_u ON bud_sos (uid, t);
 CREATE TABLE IF NOT EXISTS bud_wit (pair TEXT, whose TEXT, d TEXT, w INTEGER, h INTEGER, t INTEGER, PRIMARY KEY (pair, whose));
 CREATE TABLE IF NOT EXISTS push (url TEXT PRIMARY KEY, uid TEXT, p TEXT, a TEXT, lang TEXT, t INTEGER);
 CREATE INDEX IF NOT EXISTS push_u ON push (uid);
+-- uid blocked who (both ways); uid '*' = removed from quit buddies by the team
+CREATE TABLE IF NOT EXISTS bud_block (uid TEXT NOT NULL, who TEXT NOT NULL, t INTEGER, PRIMARY KEY (uid, who));
