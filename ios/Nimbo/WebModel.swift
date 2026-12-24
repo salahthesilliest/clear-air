@@ -35,6 +35,7 @@ final class WebModel: NSObject, ObservableObject {
         web.backgroundColor = .clear
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.scrollView.bounces = false
+        web.watchKeyboard()
         web.allowsLinkPreview = false
         return web
     }()
@@ -238,9 +239,29 @@ extension WebModel: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
 }
 
 /// Leaves out the strip with arrows above the keyboard where Nimbo doesn't need it
-final class NimboWeb: WKWebView {
+/// and tells the page where the keyboard starts, so the chat can end exactly there
+final class NimboWeb: WKWebView, UIScrollViewDelegate {
     var keyBar = true
     override var inputAccessoryView: UIView? { keyBar ? super.inputAccessoryView : nil }
+
+    func watchKeyboard() {
+        scrollView.delegate = self
+        for name in [UIResponder.keyboardWillChangeFrameNotification, UIResponder.keyboardDidChangeFrameNotification, UIResponder.keyboardWillHideNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(keyboard(_:)), name: name, object: nil)
+        }
+    }
+
+    @objc private func keyboard(_ note: Notification) {
+        guard let window, let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+        let top = window.convert(frame, from: window.screen.coordinateSpace).minY - convert(bounds.origin, to: window).y
+        let hidden = note.name == UIResponder.keyboardWillHideNotification || top > window.bounds.height - 40
+        evaluateJavaScript("window.nimboKey && nimboKey(\(hidden ? 0 : Double(top)))")
+    }
+
+    // The chat makes its own room for the keyboard, so iOS must not slide it up as well
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        if !keyBar, scrollView.contentOffset.y != 0 { scrollView.contentOffset.y = 0 }
+    }
 }
 
 struct WebView: UIViewRepresentable {
