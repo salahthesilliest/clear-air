@@ -192,7 +192,7 @@ struct SessionForm: View {
                 step("minus", -1)
                 Text(verbatim: "\(puffs)").font(.system(size: 44, weight: .heavy, design: .rounded)).monospacedDigit()
                     .contentTransition(.numericText(value: Double(puffs))).animation(.snappy(duration: 0.25), value: puffs)
-                    .lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity)
+                    .fixedSize().frame(maxWidth: .infinity)
                 step("plus", 1)
             }
             .environment(\.layoutDirection, .leftToRight)
@@ -208,8 +208,8 @@ struct SessionForm: View {
                         let on = trig.contains(cat[0])
                         Button { pick(cat[0]) } label: {
                             Text(verbatim: cat[1]).font(.system(size: 15, weight: .bold)).foregroundStyle(on ? Color(0x0F2B33) : .white)
-                                .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 6)
-                                .frame(maxWidth: .infinity, minHeight: 40).background(on ? Color(0x8FD0F8) : .white.opacity(0.14), in: Capsule())
+                                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8).padding(.horizontal, 6)
+                                .frame(maxWidth: .infinity, minHeight: 42).background(on ? Color(0x8FD0F8) : .white.opacity(0.14), in: Capsule())
                         }
                         .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
                     }
