@@ -45,7 +45,7 @@ def page(l,p,body=None,ti=None):
     assert '{{' not in h.split('<script>')[0],h[h.index('{{'):][:40]
     d=O+path(l,p)[1:];os.makedirs(d,exist_ok=True);open(d+'index.html','w').write(h);return len(h)
 for l in L:
-    print(l,page(l,''),page(l,'support','<h1>{{sh}}</h1><p class="lead">{{sp}}</p><a class="btn" href="{{app}}">{{open}}</a><h3>{{s4t}}</h3><p>{{s4}}</p><h3>{{s5t}}</h3><p>{{s5}}</p>',f'Nimbo: {S[l]["fs"]}'),
+    print(l,page(l,''),page(l,'support','<h1>{{sh}}</h1><p class="lead">{{sp}}</p><a class="btn" href="{{app}}">{{open}}</a><p><a href="mailto:iamsalah@icloud.com" dir="ltr">iamsalah@icloud.com</a></p><h3>{{s4t}}</h3><p>{{s4}}</p><h3>{{s5t}}</h3><p>{{s5}}</p>',f'Nimbo: {S[l]["fs"]}'),
       page(l,'delete','<h1>{{xh}}</h1><p class="lead">{{xp}}</p><ol><li>{{x1}}</li><li>{{x2}}</li><li>{{x3}}</li></ol><p>{{xw}}</p><a class="btn" href="{{app}}">{{open}}</a>',f'Nimbo: {S[l]["fd"]}'))
 open(O+'robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {U}/sitemap.xml\n')
 open(O+'sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{U}{path(l,p)}</loc></url>' for l in L for p in('','support','delete'))+'</urlset>')
