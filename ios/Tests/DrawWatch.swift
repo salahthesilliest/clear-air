@@ -42,15 +42,14 @@ struct DrawWatch {
         }
         // what sits on the watch face
         let waiting = en, open: Moment = { var s = en.snap!; let ms = Date.now.timeIntervalSince1970 * 1000; s.last = ms - 200 * 6e4; s.next = ms - 6e5; return Moment(date: .now, status: Status(s, logs: [], undone: [], latest: nil, now: .now), snap: s) }()
-        for (name, m) in [("wait", waiting), ("open", open)] {
-            func dot(_ v: some View) -> some View { v.frame(width: 50, height: 50).background(.white.opacity(0.16), in: Circle()).clipShape(Circle()) }
+        for (name, m) in [("wait", waiting), ("open", open), ("ar", moment("ar")), ("fr", moment("fr"))] {
+            func dot(_ v: some View) -> some View { v.frame(width: 50, height: 50).clipShape(Circle()) }
             let v = VStack(spacing: 10) {
-                HStack(spacing: 10) {
-                    dot(FaceWindowView(now: m)); dot(FaceButton(now: m, word: "+1", icon: nil, link: "add1")); dot(FaceButton(now: m, word: nil, icon: "cloud.fill", link: "adds")); dot(FaceButton(now: m, word: nil, icon: "wind", link: "crave"))
-                }
-                FaceWindowView(now: m, drawn: .accessoryRectangular).padding(8).frame(width: 190, height: 80).background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 18))
+                HStack(spacing: 10) { dot(FaceWindowView(now: m, drawn: .accessoryCircular)); dot(FaceButton(now: m, look: .puff)); dot(FaceButton(now: m, look: .session)); dot(FaceButton(now: m, look: .help)) }
+                FaceWindowView(now: m, drawn: .accessoryRectangular).frame(width: 190, height: 78)
+                FaceLogView(now: m, drawn: true).frame(width: 190, height: 78)
             }
-            .foregroundStyle(.white).padding(14).background(.black)
+            .environment(\.widgetRenderingMode, .fullColor).padding(14).background(.black)
             let r = ImageRenderer(content: v.environment(\.colorScheme, .dark)); r.scale = 4
             try? r.uiImage?.pngData()?.write(to: out.appendingPathComponent("face-" + name + ".png"))
         }

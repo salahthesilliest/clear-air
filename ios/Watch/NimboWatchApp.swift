@@ -28,7 +28,7 @@ struct Hold {
     var from = 0.0
     var done: Date?
     var title = ""
-    var stays = false // opened from the watch face: it waits for you
+    var whole = false // a session, not one puff
 
     func level(_ now: Date) -> Double {
         if done != nil { return 1 }
@@ -46,6 +46,7 @@ final class WatchModel: ObservableObject {
     @Published var asking = false // the session page
     @Published var breath = Date.now // when this breathing began
     private var ticks: Task<Void, Never>?
+    var kept: QuickLog? // the session whose details are being asked
 
     init() {
         #if DEBUG
@@ -65,11 +66,15 @@ final class WatchModel: ObservableObject {
         }
         #endif
         WatchLink.shared.changed = { [weak self] in self?.beat += 1 }
+        NotificationCenter.default.addObserver(forName: .nimboHold, object: nil, queue: .main) { [weak self] _ in Task { @MainActor in self?.refresh() } }
         WatchLink.shared.start()
     }
 
     func refresh() {
         beat += 1
+        // the buttons of the long widget leave a note here
+        if ["add1", "adds"].contains(Store.go), let url = URL(string: "nimbo://go/" + Store.go) { open(url) }
+        Store.go = ""
         WatchLink.shared.send()
     }
 
@@ -102,27 +107,45 @@ final class WatchModel: ObservableObject {
         next.up = now
         hold = next
         ticks?.cancel()
-        guard !next.stays else { return }
+    }
+
+    /// Held long enough. A session is kept right away, then the watch asks for the details, like on the iPhone
+    func held() {
+        guard let now = hold, now.done == nil else { return }
+        guard now.whole else {
+            Store.add(1)
+            full(Moment.current().puffs(1))
+            return
+        }
+        kept = Store.add(Store.snap?.usual ?? 5, full: true)
+        full(Moment.current().puffs(Store.snap?.usual ?? 5), stay: false)
         ticks = Task {
-            try? await Task.sleep(for: .seconds(1.6))
+            try? await Task.sleep(for: .seconds(0.75))
+            if Task.isCancelled { return }
+            asking = true
+            try? await Task.sleep(for: .seconds(0.5))
             if !Task.isCancelled { hold = nil }
         }
     }
 
-    func held() {
-        guard hold?.done == nil else { return }
-        Store.add(1)
-        full(Moment.current().puffs(1))
+    /// One quick tap inside the app
+    func add(_ puffs: Int) {
+        Store.add(puffs)
+        WKInterfaceDevice.current().play(.success)
+        sent()
     }
 
+    /// The details of the session that was just logged
     func session(puffs: Int, mood: Int?, trig: [String]) {
-        Store.add(puffs, mood: mood, trig: trig.isEmpty ? nil : trig, full: true)
+        if let kept { Store.swap(kept, puffs: puffs, mood: mood, trig: trig.isEmpty ? nil : trig) } else { Store.add(puffs, mood: mood, trig: trig.isEmpty ? nil : trig, full: true) }
+        kept = nil
         asking = false
+        hold = nil
         full(Moment.current().puffs(puffs))
     }
 
     /// The screen is full: it says what was logged, then makes room
-    private func full(_ title: String) {
+    private func full(_ title: String, stay: Bool = true) {
         ticks?.cancel()
         var next = hold ?? Hold()
         next.down = nil
@@ -132,6 +155,7 @@ final class WatchModel: ObservableObject {
         page = .log
         WKInterfaceDevice.current().play(.success)
         sent()
+        guard stay else { return }
         ticks = Task {
             try? await Task.sleep(for: .seconds(1.9))
             if !Task.isCancelled { hold = nil }
@@ -157,8 +181,8 @@ final class WatchModel: ObservableObject {
     func open(_ url: URL) {
         guard url.scheme == "nimbo", url.host() == "go" else { return }
         switch url.lastPathComponent {
-        case "add1" where Store.snap != nil: page = .log; asking = false; hold = Hold(stays: true)
-        case "adds" where Store.snap != nil: page = .log; hold = nil; asking = true
+        case "add1" where Store.snap != nil: page = .log; asking = false; hold = Hold()
+        case "adds" where Store.snap != nil: page = .log; asking = false; kept = nil; hold = Hold(whole: true)
         case "crave": asking = false; hold = nil; page = .calm
         case "today": page = .today
         default: page = .log
@@ -226,12 +250,9 @@ struct LogPage: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                         words(now, st).padding(.bottom, 5)
                         HStack(spacing: 6) {
-                            // hold it: the whole screen fills
-                            key("+1", ink, .white.opacity(0.95))
-                                .frame(width: g.size.width * 0.34)
-                                .onLongPressGesture(minimumDuration: Hold.time, maximumDistance: 60) { nimbo.held() } onPressingChanged: { $0 ? nimbo.press() : nimbo.release() }
-                                .accessibilityLabel(now.puffs(1)).accessibilityAddTraits(.isButton).accessibilityAction { nimbo.held() }
-                            Button { nimbo.asking = true } label: { key(now.say("sess", "Session"), .white, Color(0xC93A2B)) }
+                            Button { nimbo.add(1) } label: { key("+1", ink, .white.opacity(0.95)) }
+                                .frame(width: g.size.width * 0.34).accessibilityLabel(now.puffs(1))
+                            Button { nimbo.add(Store.snap?.usual ?? 5) } label: { key(now.say("sess", "Session"), .white, Color(0xC93A2B)) }
                                 .accessibilityLabel(now.say("qlog", "Log a session"))
                         }
                         .buttonStyle(.plain)
@@ -330,13 +351,13 @@ struct HoldPage: View {
     var body: some View {
         let now = Moment.current(), hold = nimbo.hold ?? Hold()
         TimelineView(.animation) { clock in
-            HoldArt(level: hold.level(clock.date), t: still ? 0 : clock.date.timeIntervalSince(hold.began), hint: now.say("hold", "Hold to add a puff"),
+            HoldArt(level: hold.level(clock.date), t: still ? 0 : clock.date.timeIntervalSince(hold.began), hint: hold.whole ? now.say("holds", "Hold to log a session") : now.say("hold", "Hold to add a puff"),
                     done: hold.done.map { clock.date.timeIntervalSince($0) }, title: hold.title, line: now.count)
         }
         .contentShape(Rectangle())
         .onLongPressGesture(minimumDuration: Hold.time, maximumDistance: 200) { nimbo.held() } onPressingChanged: { $0 ? nimbo.press() : nimbo.release() }
         .overlay(alignment: .topLeading) {
-            if hold.stays, hold.done == nil, hold.down == nil {
+            if hold.done == nil, hold.down == nil {
                 Button { nimbo.close() } label: {
                     Image(systemName: "xmark").font(.system(size: 14, weight: .heavy)).foregroundStyle(Color(0x0F2B33)).frame(width: 32, height: 32).background(.white.opacity(0.8), in: Circle())
                 }

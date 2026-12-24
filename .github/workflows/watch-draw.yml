@@ -13,7 +13,7 @@ jobs:
           X=$(ls -d /Applications/Xcode_26*.app /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1); [ -z "$X" ] || sudo xcode-select -s "$X"; xcodebuild -version
       - name: Draw
         run: |
-          mkdir -p b out; cp Shared/Store.swift WidgetShared/Time.swift Watch/Art.swift Tests/DrawWatch.swift b/
+          mkdir -p b out; cp Shared/Store.swift Shared/WatchIntents.swift WidgetShared/Time.swift Watch/Art.swift Tests/DrawWatch.swift b/
           sed -e 's/^@main$//' -e 's/, .accessoryCorner//' -e 's/case .accessoryCorner:/case .systemExtraLarge:/' WatchWidgets/NimboWatchWidgets.swift > b/Face.swift
           xcrun swiftc -D DEBUG -parse-as-library -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" -target arm64-apple-ios18.0-simulator -o b/draw b/*.swift
           cp WidgetShared/Unbounded-Bold.ttf Tests/watch-words.json b/; cp WidgetShared/Assets.xcassets/Nimbo.imageset/nimbo.png b/Nimbo.png
@@ -27,7 +27,7 @@ jobs:
           SIMCTL_CHILD_OUT="$PWD/out" SIMCTL_CHILD_RES="$PWD/q" xcrun simctl spawn "$UDID" "$PWD/q/draw" | grep -i fail || true
       - name: Check that the watch app builds
         if: always()
-        run: mkdir -p out; xcodebuild -project Nimbo.xcodeproj -target NimboWatch -configuration Release -sdk watchos SYMROOT="$PWD/bw" OBJROOT="$PWD/bo" CODE_SIGNING_ALLOWED=NO build > out/build.txt 2>&1 || { grep -E "error" out/build.txt; exit 1; }
+        run: mkdir -p out; xcodebuild -project Nimbo.xcodeproj -target NimboWatch -target NimboWatchWidgets -configuration Release -sdk watchos SYMROOT="$PWD/bw" OBJROOT="$PWD/bo" CODE_SIGNING_ALLOWED=NO build > out/build.txt 2>&1 || { grep -E "error" out/build.txt; exit 1; }
       - name: Send
         if: always()
         run: |

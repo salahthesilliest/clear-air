@@ -93,11 +93,19 @@ enum Store {
         }
     }
 
-    static func add(_ puffs: Int = 1, mood: Int? = nil, trig: [String]? = nil, full: Bool? = nil, now: Date = .now) {
+    @discardableResult static func add(_ puffs: Int = 1, mood: Int? = nil, trig: [String]? = nil, full: Bool? = nil, now: Date = .now) -> QuickLog {
         let t = now.timeIntervalSince1970 * 1000
         let log = QuickLog(id: "w" + UUID().uuidString.lowercased().prefix(12), t: t, puffs: max(1, min(200, puffs)), mood: mood, trig: trig, full: full)
         logs.append(log)
         latest = log
+        return log
+    }
+
+    /// The same session with its details: the first note is taken back and a fuller one takes its place
+    static func swap(_ old: QuickLog, puffs: Int, mood: Int?, trig: [String]?) {
+        logs.removeAll { $0.id == old.id }
+        undone = Array((undone.filter { $0 != old.id } + [old.id]).suffix(50))
+        add(puffs, mood: mood, trig: trig, full: true, now: Date(timeIntervalSince1970: old.t / 1000))
     }
 
     static func undo() {
