@@ -28,7 +28,14 @@ final class WatchModel: ObservableObject {
         #if DEBUG
         // only for the pictures taken on the simulator
         if let shot = ProcessInfo.processInfo.environment["NIMBO_SHOT"] {
-            Store.write("snap", Moment.sample.snap)
+            struct Words: Decodable { var txt: [String: String]; var puff: [String]; var lang: String }
+            var snap = Moment.sample.snap
+            if let b = ProcessInfo.processInfo.environment["NIMBO_WORDS"].flatMap({ Data(base64Encoded: $0) }), let w = try? JSONDecoder().decode(Words.self, from: b) {
+                snap?.txt = w.txt
+                snap?.puff = w.puff
+                snap?.lang = w.lang
+            }
+            Store.write("snap", snap)
             Store.latest = nil
             Store.logs = []
             if shot == "calm" { page = .calm } else if shot == "today" { page = .today } else if shot == "logged" { Store.add(1) }

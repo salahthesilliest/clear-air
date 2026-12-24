@@ -10,7 +10,7 @@ permissions: { contents: write }
 jobs:
   build:
     runs-on: ${{ github.ref_name == 'watch15' && 'macos-15' || 'macos-26' }}
-    timeout-minutes: 40
+    timeout-minutes: 90
     defaults: { run: { working-directory: ios } }
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +30,7 @@ jobs:
           xcodebuild -project Nimbo.xcodeproj -scheme Nimbo -destination "id=$UDID" -derivedDataPath build/s CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES build | grep -E "error|BUILD" || true
           xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b > /dev/null
           xcrun simctl install "$UDID" build/s/Build/Products/*-iphonesimulator/Nimbo.app
-          xcrun simctl launch "$UDID" com.salahbougrine.nimbo; sleep 25
+          xcrun simctl launch "$UDID" com.salahbougrine.nimbo; sleep 12
           mkdir -p build/out/shots; xcrun simctl io "$UDID" screenshot build/out/shots/1.png
           xcrun simctl spawn "$UDID" launchctl list | grep -i nimbo || echo "app is not running"
       - name: Draw the widgets
@@ -53,9 +53,13 @@ jobs:
             if [ ! -d build/w ]; then xcodebuild -project Nimbo.xcodeproj -target NimboWatch -configuration Debug -sdk watchsimulator SYMROOT="$PWD/build/w" OBJROOT="$PWD/build/wo" CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES build > build/watch.log 2>&1 || { grep -E "error" build/watch.log; exit 1; }; fi
             xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b > /dev/null
             xcrun simctl install "$UDID" build/w/Debug-watchsimulator/NimboWatch.app
-            for S in log logged calm today; do
-              SIMCTL_CHILD_NIMBO_SHOT=$S xcrun simctl launch --terminate-running-process "$UDID" com.salahbougrine.nimbo.watchkitapp; sleep 9
-              xcrun simctl io "$UDID" screenshot "build/out/shots/watch-$(echo $K | tr -dc 'A-Za-z0-9')-$S.png"
+            for L in en fr es ar; do
+              [ "$K" != SE ] || [ $L = en ] || [ $L = ar ] || continue
+              W=$(L=$L python3 -c "import json,os,base64;print(base64.b64encode(json.dumps(json.load(open('Tests/watch-words.json'))[os.environ['L']]).encode()).decode())")
+              for S in log logged calm today; do
+                SIMCTL_CHILD_NIMBO_SHOT=$S SIMCTL_CHILD_NIMBO_WORDS=$W xcrun simctl launch --terminate-running-process "$UDID" com.salahbougrine.nimbo.watchkitapp; sleep 7
+                xcrun simctl io "$UDID" screenshot "build/out/shots/watch-$(echo $K | tr -dc 'A-Za-z0-9')-$S-$L.png"
+              done
             done
             xcrun simctl shutdown "$UDID" || true
           done
