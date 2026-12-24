@@ -101,7 +101,7 @@ struct WatchRoot: View {
 /// Nimbo as large as its space allows: the picture has air around it, so it is drawn past its frame
 struct BigNimbo: View {
     var mood: String
-    var body: some View { NimboPicture(mood: mood).scaleEffect(1.24) }
+    var body: some View { NimboPicture(mood: mood).scaleEffect(1.3) }
 }
 
 // MARK: Log
@@ -118,7 +118,7 @@ struct LogPage: View {
                     VStack(spacing: 0) {
                         BigNimbo(mood: st.undo != nil ? "happy" : st.isOpen(now.date) || st.quit != nil ? "wave" : "breathe")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        words(now, st).padding(.bottom, 6)
+                        words(now, st).padding(.bottom, 5)
                         HStack(spacing: 6) {
                             Button { nimbo.add(1) } label: { key("+1", ink, .white.opacity(0.95)) }
                                 .frame(width: g.size.width * 0.34).accessibilityLabel(now.puffs(1))
@@ -128,8 +128,10 @@ struct LogPage: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 6)
-                .padding(.top, -18)
+                .padding(.horizontal, 10)
+                .padding(.top, -30)
+                .padding(.bottom, 10)
+                .ignoresSafeArea(edges: .bottom)
                 .animation(.snappy, value: nimbo.beat)
             }
         }
@@ -139,7 +141,7 @@ struct LogPage: View {
     private func key(_ t: String, _ color: Color, _ fill: Color) -> some View {
         Text(verbatim: t).font(.system(size: 18, weight: .heavy, design: .rounded)).foregroundStyle(color)
             .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 8)
-            .frame(maxWidth: .infinity, minHeight: 46).background(fill, in: Capsule()).contentShape(Capsule())
+            .frame(maxWidth: .infinity, minHeight: 44).background(fill, in: Capsule()).contentShape(Capsule())
     }
 
     @ViewBuilder private func words(_ now: Moment, _ st: Status) -> some View {
@@ -187,7 +189,7 @@ struct CalmPage: View {
             ZStack {
                 Circle().fill(.white.opacity(0.14)).scaleEffect(full ? 1.22 : 0.86)
                 Circle().fill(.white.opacity(0.16)).scaleEffect(full ? 1.04 : 0.78)
-                BigNimbo(mood: "breathe").scaleEffect(still ? 1 : full ? 1.04 : 0.8)
+                BigNimbo(mood: "breathe").scaleEffect(still ? 1 : full ? 1.06 : 0.9)
             }
             .aspectRatio(1, contentMode: .fit)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -224,28 +226,31 @@ struct TodayPage: View {
     var body: some View {
         let now = Moment.current()
         if let st = now.status {
-            VStack(alignment: .leading, spacing: 5) {
-                Text(now.say("today", "Today")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Color(0x8FD0F8))
-                Text(now.puffs(st.puffs)).font(title(24, now.lang)).lineLimit(1).minimumScaleFactor(0.5)
-                Text(now.count).font(.system(size: 17, weight: .semibold))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(now.puffs(st.puffs)).font(.system(size: 30, weight: .heavy, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
+                Text(now.count).font(.system(size: 17, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
                 if let mg = st.nicotine {
                     Text(String(format: now.say("nic", "%1$@ mg of nic"), mg.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: ["fr", "es"].contains(now.lang) ? now.lang : "en")))))
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.system(size: 17, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Spacer(minLength: 0)
-                HStack(alignment: .bottom) {
+                HStack(alignment: .bottom, spacing: 4) {
                     if st.quit == nil, !st.isOpen(now.date) {
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(now.say("at", "Next window")).font(.system(size: 14, weight: .semibold)).foregroundStyle(Color(0x8FD0F8))
-                            Text(st.next, style: .time).font(.system(size: 21, weight: .heavy, design: .rounded))
+                            Text(now.say("at", "Next window")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(0x8FD0F8))
+                            Text(st.next, style: .time).font(.system(size: 22, weight: .heavy, design: .rounded))
                         }
+                        .lineLimit(1).minimumScaleFactor(0.55).frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 0)
-                    BigNimbo(mood: "wave").frame(width: 72, height: 72)
+                    BigNimbo(mood: "wave").frame(width: 78, height: 78)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .padding(.horizontal, 8)
+            .padding(.horizontal, 10)
+            .padding(.bottom, 14)
+            .ignoresSafeArea(edges: .bottom)
         }
     }
 }

@@ -3,7 +3,7 @@ name: iPhone app build
 on:
   workflow_dispatch:
   push:
-    branches: [main, watch, watch15]
+    branches: [main, watch, watch15, watch2]
     paths: ['ios/**', '.github/workflows/ios.yml']
 concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
 permissions: { contents: write }
@@ -47,7 +47,7 @@ jobs:
         continue-on-error: true
         run: |
           xcrun simctl list runtimes; mkdir -p build/out/shots
-          for K in "11 (46mm)" "SE" "Ultra"; do
+          for K in "11 (46mm)" "SE"; do
             UDID=$(xcrun simctl list devices available -j | K="$K" python3 -c "import json,os,sys;d=json.load(sys.stdin)['devices'];L=[x for k,v in sorted(d.items()) if 'watchOS' in k for x in v if os.environ['K'] in x['name']];print(L[-1]['udid'] if L else '')")
             [ -n "$UDID" ] || { echo "no watch $K"; continue; }
             if [ ! -d build/w ]; then xcodebuild -project Nimbo.xcodeproj -target NimboWatch -configuration Debug -sdk watchsimulator SYMROOT="$PWD/build/w" OBJROOT="$PWD/build/wo" CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES build > build/watch.log 2>&1 || { grep -E "error" build/watch.log; exit 1; }; fi

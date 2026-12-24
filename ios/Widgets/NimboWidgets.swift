@@ -192,24 +192,21 @@ struct QuickView: View {
         Group {
             if let st = now.status {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: 10) {
+                    HStack(spacing: wide ? 10 : 4) {
                         if wide { NimboPicture(mood: st.undo == nil ? "wave" : "happy").frame(width: 62, height: 62).padding(.vertical, -6) }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(now.puffs(st.puffs)).font(title(wide ? 22 : 17, now.lang)).contentTransition(.numericText())
                                 .foregroundStyle(look.text).lineLimit(1).minimumScaleFactor(0.55)
-                            if wide || st.undo == nil {
-                                Text(now.count).font(.system(size: 13, weight: .semibold)).foregroundStyle(look.soft).lineLimit(1).minimumScaleFactor(0.7)
-                            }
-                            if !wide, st.undo != nil { undo }
+                            Text(now.count).font(.system(size: 13, weight: .semibold)).foregroundStyle(look.soft).lineLimit(1).minimumScaleFactor(0.7)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        if wide, st.undo != nil { undo }
+                        if st.undo != nil { undo }
                     }
                     Spacer(minLength: 4)
                     if wide {
                         HStack(spacing: 8) {
-                            plus(1); plus(2); plus(3)
-                            session.frame(maxWidth: .infinity).layoutPriority(1)
+                            plus(1).frame(width: 62); plus(2).frame(width: 62); plus(3).frame(width: 62)
+                            session
                         }
                     } else {
                         VStack(spacing: 7) {
@@ -228,10 +225,17 @@ struct QuickView: View {
 
     private var undo: some View {
         Button(intent: UndoPuff()) {
-            Text(now.say("undo", "Undo")).font(.system(size: 13, weight: .bold)).foregroundStyle(look.text)
-                .padding(.horizontal, 12).frame(minHeight: wide ? 34 : 26).background(look.card, in: Capsule())
+            Group {
+                if wide {
+                    Text(now.say("undo", "Undo")).font(.system(size: 14, weight: .bold)).padding(.horizontal, 14)
+                } else {
+                    Image(systemName: "arrow.uturn.backward").font(.system(size: 14, weight: .heavy)).frame(width: 34)
+                }
+            }
+            .foregroundStyle(look.text).frame(minHeight: 34).background(look.card, in: Capsule())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(now.say("undo", "Undo"))
     }
     private func plus(_ n: Int) -> some View {
         Button(intent: AddPuffs(n)) {
