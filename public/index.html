@@ -2029,7 +2029,7 @@ const fitH=()=>{let h=(window.visualViewport&&visualViewport.height)||innerHeigh
   if(!(below&&typing))R.style.setProperty('--H',app?(below?Math.round(innerHeight)+'px':'100vh'):Math.round(h)+'px');R.classList.add('fit');if(below&&!typing&&scrollY)scrollTo(0,0)};
 fitH();addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);['load','pageshow','orientationchange'].forEach(e=>addEventListener(e,()=>{fitH();setTimeout(fitH,350)}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fitH,150)});addEventListener('focusout',()=>setTimeout(fitH,250));
 
-const BUILD='1798125524';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
+const BUILD='1798127044';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('paused',document.hidden);if(!document.hidden){checkUpdate();if(!busy())render();remindTick()}});setTimeout(checkUpdate,4000);
 addEventListener('resize',()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});document.fonts&&document.fonts.ready.then(()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});
 if(GBACK)setTimeout(()=>toast(GBACK==='back'?'Your log is back.':'You’re signed in. Your log is safe.'),900);
@@ -2417,7 +2417,7 @@ async function wSync(){if(APPV<2||wBusy||!S.prof)return;wBusy=true;try{
   const p=await toApp('pending')||{},un=new Set(p.undo||[]);if(((p.logs||[]).length||un.size)&&wAdd(p.logs||[],un))checkBadges();
   const s=wSnap(),fit=JSON.stringify(wearNow()),o={snap:JSON.stringify(s),took:(p.logs||[]).map(x=>x.id),undone:[...un]},k=o.snap.replace(/"sleep":\[.*?\]\],/,'')+fit;
   if(k!==wLast||o.took.length||o.undone.length){if(fit!==wFit){o.img={};for(const m of ['happy','wave','cheer','breathe'])o.img[m]=await nimboPng(m);wFit=fit}wLast=k;await toApp('widget',o)}
-  if(p.go&&!busy()){if(p.go==='log'){const l=logNow(true);hap('log');sessionSheet(l,true)}else if(p.go==='crave')calm();else if(p.go==='icons'){if(!STACK.some(x=>x.name==='icons'))push('icons')}}
+  if(p.go&&!busy()){if(p.go==='log'){const l=logNow(true);hap('log');sessionSheet(l,true)}else if(p.go==='crave')calm();else if(p.go==='shop'||p.go==='buddies'||p.go==='icons'){if(!STACK.some(x=>x.name===p.go))push(p.go)}}
  }catch(e){wLast=''}finally{wBusy=false}}
 /* the strip with arrows above the keyboard only stays where there is no other way to close it: number fields and long notes */
 let kBar=true;if(APPV)document.addEventListener('pointerdown',e=>{const i=e.target.closest&&e.target.closest('input,textarea');if(!i)return;const b=/numeric|decimal|tel/.test(i.inputMode||'')||/number|date|time|tel/.test(i.type)||(i.tagName==='TEXTAREA'&&!i.closest('.chi'));if(b!==kBar){kBar=b;toApp('keys',{bar:b})}},{capture:true,passive:true});
