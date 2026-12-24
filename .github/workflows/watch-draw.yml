@@ -19,7 +19,8 @@ jobs:
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
           SIMCTL_CHILD_OUT="$PWD/out" SIMCTL_CHILD_RES="$PWD/b" SIMCTL_CHILD_LOOKS="$PWD/Tests/looks" xcrun simctl spawn "$UDID" "$PWD/b/draw"; ls out | wc -l
       - name: Check that the watch app builds
-        run: xcodebuild -project Nimbo.xcodeproj -target NimboWatch -configuration Release -sdk watchos SYMROOT="$PWD/bw" OBJROOT="$PWD/bo" CODE_SIGNING_ALLOWED=NO build > out/build.txt 2>&1 || { grep -E "error" out/build.txt; exit 1; }
+        if: always()
+        run: mkdir -p out; xcodebuild -project Nimbo.xcodeproj -target NimboWatch -configuration Release -sdk watchos SYMROOT="$PWD/bw" OBJROOT="$PWD/bo" CODE_SIGNING_ALLOWED=NO build > out/build.txt 2>&1 || { grep -E "error" out/build.txt; exit 1; }
       - name: Send
         if: always()
         run: |

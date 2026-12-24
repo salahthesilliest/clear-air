@@ -15,7 +15,7 @@ struct DrawWatch {
             s.txt = w.txt; s.puff = w.puff; s.lang = w.lang; s.cats = w.cats
             return Moment(date: .now, status: Status(s, logs: [], undone: [], latest: nil, now: .now), snap: s)
         }
-        func save(_ v: some View, _ name: String, _ w: Double = 208, _ h: Double? = 248, _ scale: Double = 2) {
+        func save(_ v: some View, _ name: String, _ w: Double = 208, _ h: CGFloat? = 248, _ scale: Double = 2) {
             let r = ImageRenderer(content: v.frame(width: w, height: h).environment(\.colorScheme, .dark)); r.scale = scale
             try? r.uiImage?.jpegData(compressionQuality: 0.93)?.write(to: out.appendingPathComponent(name + ".jpg"))
         }
