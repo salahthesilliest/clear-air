@@ -2035,7 +2035,7 @@ const fitH=()=>{let h=(window.visualViewport&&visualViewport.height)||innerHeigh
   if(!(below&&typing))R.style.setProperty('--H',app?(below?Math.round(innerHeight)+'px':'100vh'):Math.round(h)+'px');R.classList.add('fit');if(below&&!typing&&scrollY)scrollTo(0,0)};
 fitH();addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);['load','pageshow','orientationchange'].forEach(e=>addEventListener(e,()=>{fitH();setTimeout(fitH,350)}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fitH,150)});addEventListener('focusout',()=>setTimeout(fitH,250));
 
-const BUILD='1798145664';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
+const BUILD='1798149243';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('paused',document.hidden);if(!document.hidden){checkUpdate();if(!busy())render();remindTick()}});setTimeout(checkUpdate,4000);
 addEventListener('resize',()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});document.fonts&&document.fonts.ready.then(()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});
 if(GBACK)setTimeout(()=>toast(GBACK==='back'?'Your log is back.':'You’re signed in. Your log is safe.'),900);
