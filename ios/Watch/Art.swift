@@ -52,7 +52,6 @@ struct HoldArt: View {
                 Water(level: level, phase: t * 2.6 + 1.4, wave: 8).fill(Color(0x79C2F6).opacity(0.75))
                 let front = Water(level: level - 0.025 * (1 - level), phase: t * 3.4, wave: 7)
                 front.fill(LinearGradient(colors: [Color(0x3E9FEC), Color(0x1A5FAE)], startPoint: .top, endPoint: .bottom))
-                bubbles(w, h).mask { front }
                 words(.white, w, h).opacity(done == nil ? 1 : 0).mask { front }
                 NimboPicture(mood: done != nil ? "cheer" : level > 0.02 ? "happy" : "wave")
                     .frame(width: w * 0.62, height: w * 0.62)
@@ -78,17 +77,6 @@ struct HoldArt: View {
         Text(hint).font(.system(size: 18, weight: .heavy, design: .rounded)).foregroundStyle(color)
             .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
             .frame(width: w - 28).position(x: w / 2, y: h * 0.83)
-    }
-
-    private func bubbles(_ w: Double, _ h: Double) -> some View {
-        Canvas { c, _ in
-            for i in 0..<9 {
-                let s = Double(i), life = (t * (0.35 + s.truncatingRemainder(dividingBy: 3) * 0.12) + s * 0.37).truncatingRemainder(dividingBy: 1)
-                let r = 2.0 + s.truncatingRemainder(dividingBy: 4) * 1.3
-                let x = w * (0.08 + 0.105 * s) + sin(t * 2 + s * 2) * 4, y = h * (1.05 - life * 1.05)
-                c.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r)), with: .color(.white.opacity(0.28 * (1 - life))))
-            }
-        }
     }
 }
 

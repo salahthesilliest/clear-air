@@ -47,7 +47,7 @@ struct DrawWatch {
             let v = VStack(spacing: 10) {
                 HStack(spacing: 10) { dot(FaceWindowView(now: m, drawn: .accessoryCircular)); dot(FaceButton(now: m, look: .puff)); dot(FaceButton(now: m, look: .session)); dot(FaceButton(now: m, look: .help)) }
                 FaceWindowView(now: m, drawn: .accessoryRectangular).frame(width: 190, height: 78)
-                FaceLogView(now: m, drawn: true).frame(width: 190, height: 78)
+                FaceLogView(now: m).frame(width: 190, height: 78)
             }
             .environment(\.widgetRenderingMode, .fullColor).padding(14).background(.black)
             let r = ImageRenderer(content: v.environment(\.colorScheme, .dark)); r.scale = 4
