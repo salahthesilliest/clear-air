@@ -14,6 +14,18 @@ struct Snap: Codable {
     var sleep: [[Double]] // the coming nights
     var txt: [String: String]
     var lang: String
+    // added later, so older snapshots still open
+    var pn: Int?          // puffs today
+    var sp: Int?          // puffs in the latest session
+    var mg: Double?       // nicotine today
+    var mgp: Double?      // nicotine in one puff
+    var puff: [String]?   // "1 puff", "2 puffs"… in the person's language
+
+    func puffs(_ n: Int) -> String {
+        if n < 1 { return txt["none"] ?? "No puffs today" }
+        if let puff, n <= puff.count { return puff[n - 1] }
+        return n == 1 ? "1 puff" : "\(n) puffs"
+    }
 }
 
 struct QuickLog: Codable, Identifiable {
@@ -35,7 +47,7 @@ enum Store {
     }
 
     static var snap: Snap? { read("snap") }
-    /// Logged from a widget, waiting for Nimbo to open and pick them up
+    /// Puffs tapped on a widget, waiting for Nimbo to open and pick them up
     static var logs: [QuickLog] {
         get { read("logs") ?? [] }
         set { write("logs", newValue) }
@@ -60,9 +72,8 @@ enum Store {
 
     static func add(now: Date = .now) {
         let t = now.timeIntervalSince1970 * 1000
-        // two quick taps are one session
-        if let latest, t - latest.t < 3000 { return }
-        let log = QuickLog(id: "w" + UUID().uuidString.lowercased().prefix(12), t: t, puffs: snap?.puffs ?? 5)
+        // one tap is one puff
+        let log = QuickLog(id: "w" + UUID().uuidString.lowercased().prefix(12), t: t, puffs: 1)
         logs.append(log)
         latest = log
     }
@@ -71,7 +82,8 @@ enum Store {
         guard let latest else { return }
         if logs.contains(where: { $0.id == latest.id }) { logs.removeAll { $0.id == latest.id } }
         else { undone.append(latest.id) }
-        self.latest = nil
+        // the tap before it can be taken back next
+        self.latest = logs.last
     }
 
     static func refresh() {
@@ -86,6 +98,9 @@ struct Status {
     var gap: Double
     var n: Int
     var limit: Int
+    var puffs: Int        // today
+    var session: Int      // in the latest session
+    var nicotine: Double?
     var quit: Date?
     var undo: Date?       // "Undo" shows until then
 
@@ -99,10 +114,14 @@ struct Status {
     init(_ s: Snap, logs: [QuickLog], undone: [String], latest: QuickLog?, now: Date) {
         let ms = now.timeIntervalSince1970 * 1000, day = 864e5
         var last = s.last, next = s.next, n = s.n, end = s.day
-        func roll(_ t: Double) { while t >= end { end += day; n = 0 } }
+        var puffs = s.pn ?? 0, session = s.sp ?? 0, mg = s.mg ?? 0
+        func roll(_ t: Double) { while t >= end { end += day; n = 0; puffs = 0; mg = 0 } }
         for log in logs.sorted(by: { $0.t < $1.t }) where log.t <= ms && log.t > s.last - day {
             roll(log.t)
-            if last == 0 || log.t - last > 15 * 6e4 { n += 1 } // within 15 minutes it is the same session
+            // within 15 minutes it is the same session
+            if last == 0 || log.t - last > 15 * 6e4 { n += 1; session = log.puffs } else { session += log.puffs }
+            puffs += log.puffs
+            mg += Double(log.puffs) * (s.mgp ?? 0)
             if log.t > last {
                 last = log.t
                 next = Status.awake(from: last, s.gap, s.sleep)
@@ -115,6 +134,9 @@ struct Status {
         self.gap = s.gap
         self.n = n
         limit = s.limit
+        self.puffs = puffs
+        self.session = session
+        nicotine = (s.mgp ?? 0) > 0 ? mg : nil
         quit = s.quit > 0 && logs.isEmpty ? Date(timeIntervalSince1970: s.quit / 1000) : nil
         undo = latest.flatMap { undone.contains($0.id) || ms - $0.t > 2 * 6e4 ? nil : Date(timeIntervalSince1970: $0.t / 1000 + 120) }
     }

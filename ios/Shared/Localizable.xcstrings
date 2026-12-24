@@ -2,163 +2,255 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
-    "Log a session": {
+    "Add a puff": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noter une session"
+            "value": "Ajouter une bouffée"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anotar una sesión"
+            "value": "Añadir una calada"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تسجيل جلسة"
+            "value": "إضافة سحبة"
           }
         }
       }
     },
-    "Undo the last session": {
+    "Undo the last puff": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annuler la dernière session"
+            "value": "Annuler la dernière bouffée"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deshacer la última sesión"
+            "value": "Deshacer la última calada"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "التراجع عن آخر جلسة"
+            "value": "التراجع عن آخر سحبة"
           }
         }
       }
     },
-    "Adds a session to Nimbo with your usual number of puffs.": {
+    "Adds one puff to Nimbo without opening it.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoute une session à Nimbo avec ton nombre habituel de bouffées."
+            "value": "Ajoute une bouffée sans ouvrir Nimbo."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añade una sesión a Nimbo con tus caladas habituales."
+            "value": "Añade una calada sin abrir Nimbo."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يضيف جلسة إلى نيمبو بعدد السحبات المعتاد."
+            "value": "يضيف سحبة واحدة دون فتح نيمبو."
           }
         }
       }
     },
-    "Adds a session to Nimbo without opening it.": {
+    "Next window": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoute une session sans ouvrir Nimbo."
+            "value": "Prochain créneau"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añade una sesión sin abrir Nimbo."
+            "value": "Próximo turno"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يضيف جلسة دون فتح نيمبو."
+            "value": "الوقت المتبقي"
           }
         }
       }
     },
-    "See your next window and log with one tap.": {
+    "See your next window. Each tap adds one puff.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vois ton prochain créneau et note en un geste."
+            "value": "Vois ton prochain créneau. Chaque appui ajoute une bouffée."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mira tu próximo turno y anota con un toque."
+            "value": "Mira tu próximo turno. Cada toque añade una calada."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "شاهد الوقت المتبقي وسجل بلمسة واحدة."
+            "value": "شاهد الوقت المتبقي. كل لمسة تضيف سحبة واحدة."
           }
         }
       }
     },
-    "Nimbo plus": {
+    "Timer": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le plus de Nimbo"
+            "value": "Minuteur"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El más de Nimbo"
+            "value": "Contador"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "زر نيمبو"
+            "value": "المؤقت"
           }
         }
       }
     },
-    "Tap the plus to log a session.": {
+    "Time until your next window. Each tap adds one puff.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touche le plus pour noter une session."
+            "value": "Le temps avant ton prochain créneau. Chaque appui ajoute une bouffée."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toca el más para anotar una sesión."
+            "value": "El tiempo hasta tu próximo turno. Cada toque añade una calada."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اضغط على الزائد لتسجيل جلسة."
+            "value": "الوقت المتبقي. كل لمسة تضيف سحبة واحدة."
+          }
+        }
+      }
+    },
+    "Today": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd’hui"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم"
+          }
+        }
+      }
+    },
+    "Today’s puffs, sessions and nicotine. Each tap adds one puff.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouffées, sessions et nicotine du jour. Chaque appui ajoute une bouffée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caladas, sesiones y nicotina de hoy. Cada toque añade una calada."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سحبات وجلسات ونيكوتين اليوم. كل لمسة تضيف سحبة واحدة."
+          }
+        }
+      }
+    },
+    "Plus": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زائد"
+          }
+        }
+      }
+    },
+    "Each tap adds one puff.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque appui ajoute une bouffée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada toque añade una calada."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل لمسة تضيف سحبة واحدة."
           }
         }
       }

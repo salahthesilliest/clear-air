@@ -6,6 +6,8 @@ import WidgetKit
 struct NimboWidgets: WidgetBundle {
     var body: some Widget {
         HomeWidget()
+        TimerWidget()
+        TodayWidget()
         LockWidget()
         LogControl()
     }
@@ -16,13 +18,19 @@ struct NimboWidgets: WidgetBundle {
 struct Moment: TimelineEntry {
     var date: Date
     var status: Status?
-    var txt: [String: String] = [:]
-    var lang = "en"
+    var snap: Snap?
+    var txt: [String: String] { snap?.txt ?? [:] }
+    var lang: String { snap?.lang ?? "en" }
+    func say(_ key: String, _ other: String) -> String { txt[key] ?? other }
+    func puffs(_ n: Int) -> String { snap?.puffs(n) ?? "\(n) puffs" }
+    /// "3 of 8 today"
+    var count: String { String(format: say("of", "%1$@ of %2$@ today"), "\(status?.n ?? 0)", "\(status?.limit ?? 0)") }
+    var justAdded: Bool { status?.undo.map { $0 > date } ?? false }
 
     static let sample: Moment = {
         let now = Date.now, ms = now.timeIntervalSince1970 * 1000
-        let s = Snap(last: ms - 50 * 6e4, next: ms + 72 * 6e4, gap: 122 * 6e4, n: 3, limit: 8, puffs: 5, day: ms + 6 * 36e5, quit: 0, sleep: [], txt: [:], lang: "en")
-        return Moment(date: now, status: Status(s, logs: [], undone: [], latest: nil, now: now))
+        let s = Snap(last: ms - 50 * 6e4, next: ms + 72 * 6e4, gap: 122 * 6e4, n: 3, limit: 8, puffs: 5, day: ms + 6 * 36e5, quit: 0, sleep: [], txt: [:], lang: "en", pn: 21, sp: 4, mg: 2.1, mgp: 0.1)
+        return Moment(date: now, status: Status(s, logs: [], undone: [], latest: nil, now: now), snap: s)
     }()
 }
 
@@ -40,7 +48,7 @@ struct Clock: TimelineProvider {
         let now = Date.now
         guard let s = Store.snap else { return [Moment(date: now)] }
         let logs = Store.logs, undone = Store.undone, latest = Store.latest
-        func at(_ d: Date) -> Moment { Moment(date: d, status: Status(s, logs: logs, undone: undone, latest: latest, now: d), txt: s.txt, lang: s.lang) }
+        func at(_ d: Date) -> Moment { Moment(date: d, status: Status(s, logs: logs, undone: undone, latest: latest, now: d), snap: s) }
         let first = at(now)
         var dates: Set<Date> = [Date(timeIntervalSince1970: s.day / 1000)]
         if let st = first.status {
@@ -121,8 +129,8 @@ struct PlusRing: View {
 struct HomeWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "home", provider: Clock()) { HomeView(now: $0) }
-            .configurationDisplayName("Log a session")
-            .description("See your next window and log with one tap.")
+            .configurationDisplayName("Next window")
+            .description("See your next window. Each tap adds one puff.")
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -132,7 +140,7 @@ struct HomeView: View {
     @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var scheme
     private var look: Look { Look(dark: scheme == .dark) }
-    private func say(_ key: String, _ other: String) -> String { now.txt[key] ?? other }
+    private func say(_ key: String, _ other: String) -> String { now.say(key, other) }
 
     var body: some View {
         Group {
@@ -163,9 +171,9 @@ struct HomeView: View {
                 NimboPicture(mood: mood(st)).frame(width: 78, height: 78).padding(.leading, -8).padding(.bottom, -8)
                 Spacer(minLength: 0)
                 if st.quit == nil {
-                    Button(intent: LogSession()) { PlusRing(progress: st.progress(now.date), look: look, size: 58) }
+                    Button(intent: AddPuff()) { PlusRing(progress: st.progress(now.date), look: look, size: 58) }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(say("qlog", "Log a session"))
+                        .accessibilityLabel(say("add", "Add a puff"))
                 }
             }
         }
@@ -188,7 +196,7 @@ struct HomeView: View {
                 Spacer(minLength: 6)
                 HStack(spacing: 8) {
                     if st.quit == nil {
-                        Button(intent: LogSession()) { pill(say("log", "Log"), "plus", .white, look.log) }.buttonStyle(.plain)
+                        Button(intent: AddPuff()) { pill(say("log", "1 puff"), "plus", .white, look.log) }.buttonStyle(.plain)
                     }
                     Link(destination: URL(string: "nimbo://go/crave")!) { pill(say("crave", "I’m craving"), nil, look.text, look.card) }
                 }
@@ -210,14 +218,14 @@ struct HomeView: View {
 
     /// Two or three short lines: what is going on, the time, and today's count
     @ViewBuilder private func words(_ st: Status, big: CGFloat) -> some View {
-        let count = String(format: say("of", "%1$@ of %2$@ today"), "\(st.n)", "\(st.limit)")
+        let count = now.count
         VStack(alignment: .leading, spacing: 2) {
             if let undo = st.undo, undo > now.date {
-                Label(say("logged", "Logged"), systemImage: "checkmark.circle.fill")
-                    .font(title(big * 0.72, now.lang)).foregroundStyle(look.text).lineLimit(1).minimumScaleFactor(0.6)
+                Label(now.puffs(st.session), systemImage: "checkmark.circle.fill")
+                    .font(title(big * 0.72, now.lang)).contentTransition(.numericText()).foregroundStyle(look.text).lineLimit(1).minimumScaleFactor(0.6)
                 HStack(spacing: 8) {
                     Text(count).font(.system(size: 13, weight: .semibold)).foregroundStyle(look.soft).lineLimit(1).minimumScaleFactor(0.7)
-                    Button(intent: UndoSession()) {
+                    Button(intent: UndoPuff()) {
                         Text(say("undo", "Undo")).font(.system(size: 13, weight: .bold)).foregroundStyle(look.text)
                             .padding(.horizontal, 11).frame(minHeight: 30).background(look.card, in: Capsule())
                     }
@@ -246,44 +254,162 @@ struct HomeView: View {
 
 // MARK: Lock Screen
 
+/// Two slots wide: the time until the next window, today's count, and the plus. A tap anywhere adds one puff.
+struct TimerWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "lock-timer", provider: Clock()) { TimerView(now: $0) }
+            .configurationDisplayName("Timer")
+            .description("Time until your next window. Each tap adds one puff.")
+            .supportedFamilies([.accessoryRectangular])
+    }
+}
+
+/// Two slots wide, made to sit next to the timer: today's puffs, sessions and nicotine.
+struct TodayWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "lock-today", provider: Clock()) { TodayView(now: $0) }
+            .configurationDisplayName("Today")
+            .description("Today’s puffs, sessions and nicotine. Each tap adds one puff.")
+            .supportedFamilies([.accessoryRectangular])
+    }
+}
+
+/// One slot: the plus, with the wait drawn around it.
 struct LockWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "lock", provider: Clock()) { LockView(now: $0) }
-            .configurationDisplayName("Nimbo plus")
-            .description("Tap the plus to log a session.")
+            .configurationDisplayName("Plus")
+            .description("Each tap adds one puff.")
             .supportedFamilies([.accessoryCircular])
+    }
+}
+
+/// Makes the whole widget the button, except when there is nothing to add to
+struct TapToAdd<Content: View>: View {
+    var now: Moment
+    @ViewBuilder var content: Content
+    var body: some View {
+        Group {
+            if now.status == nil || now.status?.quit != nil {
+                content // a tap opens Nimbo
+            } else {
+                Button(intent: AddPuff()) { content.contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(now.say("add", "Add a puff"))
+            }
+        }
+        .environment(\.layoutDirection, now.lang == "ar" ? .rightToLeft : .leftToRight)
+        .containerBackground(.clear, for: .widget)
+    }
+}
+
+/// The ring and its plus. Just after a tap it shows the puffs in this session.
+struct LockPlus: View {
+    var now: Moment
+    var line: CGFloat = 5
+    var body: some View {
+        ZStack {
+            Circle().stroke(.primary.opacity(0.25), lineWidth: line)
+            Circle().trim(from: 0, to: now.status?.progress(now.date) ?? 0)
+                .stroke(.primary, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                .rotationEffect(.degrees(-90)).widgetAccentable()
+            if now.justAdded, let st = now.status {
+                Text("\(st.session)").font(.system(size: 20, weight: .heavy, design: .rounded)).minimumScaleFactor(0.5).lineLimit(1)
+                    .contentTransition(.numericText()).padding(line + 2)
+            } else {
+                Image(systemName: now.status?.quit == nil ? "plus" : "checkmark").font(.system(size: line * 4, weight: .heavy))
+            }
+        }
+        .padding(line / 2)
+    }
+}
+
+struct TimerView: View {
+    var now: Moment
+    var body: some View {
+        TapToAdd(now: now) {
+            if let st = now.status {
+                HStack(spacing: 6) {
+                    VStack(alignment: .leading, spacing: 0) { lines(st) }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    LockPlus(now: now, line: 4).frame(width: 42, height: 42)
+                }
+            } else {
+                Text("Open Nimbo to start").font(.system(size: 14, weight: .semibold))
+            }
+        }
+    }
+
+    @ViewBuilder private func lines(_ st: Status) -> some View {
+        if let quit = st.quit {
+            small(now.say("free", "Vape-free"))
+            Text(quit, style: .relative).font(.system(size: 18, weight: .heavy, design: .rounded)).lineLimit(2).minimumScaleFactor(0.6)
+        } else if st.isOpen(now.date) {
+            Text(now.say("open", "Your window is open")).font(.system(size: 17, weight: .heavy, design: .rounded))
+                .lineLimit(2).minimumScaleFactor(0.65).widgetAccentable()
+            small(now.count)
+        } else {
+            small(st.n >= st.limit ? now.say("max", "That’s your limit for today") : now.say("wait", "Next window in"))
+            Text(timerInterval: now.date...max(now.date, st.next), countsDown: true)
+                .font(.system(size: 25, weight: .heavy, design: .rounded)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .environment(\.layoutDirection, .leftToRight)
+                .frame(maxWidth: .infinity, alignment: .leading).widgetAccentable()
+            small(now.count)
+        }
+    }
+    private func small(_ t: String) -> some View {
+        Text(t).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.65)
+    }
+}
+
+struct TodayView: View {
+    var now: Moment
+    var body: some View {
+        TapToAdd(now: now) {
+            if let st = now.status {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(now.puffs(st.puffs)).font(.system(size: 23, weight: .heavy, design: .rounded))
+                        .lineLimit(1).minimumScaleFactor(0.55).contentTransition(.numericText()).widgetAccentable()
+                    Text(now.count).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.65)
+                    if let mg = st.nicotine {
+                        Text(String(format: now.say("nic", "%1$@ mg of nicotine"), amount(mg)))
+                            .font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.65)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            } else {
+                Text("Open Nimbo to start").font(.system(size: 14, weight: .semibold))
+            }
+        }
+    }
+    private func amount(_ x: Double) -> String {
+        let places = x >= 10 ? 0 : 1, text = x.formatted(.number.precision(.fractionLength(0...places)).locale(Locale(identifier: ["fr", "es"].contains(now.lang) ? now.lang : "en")))
+        return text
     }
 }
 
 struct LockView: View {
     var now: Moment
     var body: some View {
-        let progress = now.status?.progress(now.date) ?? 0
-        Button(intent: LogSession()) {
+        TapToAdd(now: now) {
             ZStack {
                 AccessoryWidgetBackground()
-                Circle().stroke(.primary.opacity(0.25), lineWidth: 5).padding(3)
-                Circle().trim(from: 0, to: progress).stroke(.primary, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                    .rotationEffect(.degrees(-90)).padding(3).widgetAccentable()
-                Image(systemName: now.status?.undo.map { $0 > now.date } == true ? "checkmark" : "plus")
-                    .font(.system(size: 24, weight: .heavy))
+                LockPlus(now: now).padding(1)
             }
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(now.txt["qlog"] ?? "Log a session")
-        .containerBackground(.clear, for: .widget)
     }
 }
 
-/// The same plus for the buttons at the bottom of the Lock Screen, Control Center and the Action button
+/// The same plus for the corners of the Lock Screen, Control Center and the Action button
 struct LogControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "log") {
-            ControlWidgetButton(action: LogSession()) {
-                Label("Log a session", systemImage: "plus.circle.fill")
+            ControlWidgetButton(action: AddPuff()) {
+                Label("Add a puff", systemImage: "plus.circle.fill")
             }
         }
-        .displayName("Log a session")
-        .description("Adds a session to Nimbo without opening it.")
+        .displayName("Add a puff")
+        .description("Adds one puff to Nimbo without opening it.")
     }
 }

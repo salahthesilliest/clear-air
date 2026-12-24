@@ -1,9 +1,9 @@
 import AppIntents
 
-/// The plus: logs a session without opening Nimbo.
-struct LogSession: AppIntent {
-    static let title: LocalizedStringResource = "Log a session"
-    static let description = IntentDescription("Adds a session to Nimbo with your usual number of puffs.")
+/// The plus: adds one puff without opening Nimbo.
+struct AddPuff: AppIntent {
+    static let title: LocalizedStringResource = "Add a puff"
+    static let description = IntentDescription("Adds one puff to Nimbo without opening it.")
     static let openAppWhenRun = false
     static var authenticationPolicy: IntentAuthenticationPolicy { .alwaysAllowed }
 
@@ -14,8 +14,8 @@ struct LogSession: AppIntent {
     }
 }
 
-struct UndoSession: AppIntent {
-    static let title: LocalizedStringResource = "Undo the last session"
+struct UndoPuff: AppIntent {
+    static let title: LocalizedStringResource = "Undo the last puff"
     static let openAppWhenRun = false
     static let isDiscoverable = false
 
