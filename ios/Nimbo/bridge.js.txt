@@ -2,7 +2,7 @@
 (() => {
   const post = (k, v) => webkit.messageHandlers.nimbo.postMessage({ k, ...v }).catch(() => null);
 
-  window.NIMBO_APP = 2; // this app has widgets, real vibrations and a menu on its icon
+  window.NIMBO_APP = 3; // this app has widgets, real vibrations, a menu on its icon and Nimbo Plus
   try { Object.defineProperty(navigator, 'standalone', { value: true, configurable: true }); } catch (e) {}
   navigator.vibrate = p => { post('haptic', { e: [[0, 0.5, 0.5]] }); return true; };
 
@@ -36,6 +36,9 @@
       if (r.risk !== false && c.todayN === 0 && c.streak > 0) add('streak', at(0, 22), 'Keep your streak', `Log today, or mark it vape-free, to keep ${c.streak} ${c.streak === 1 ? 'day' : 'days'}.`);
       if (r.rep !== false) { let n = (7 - d.getDay()) % 7; if (n === 0 && at(0, 19) < now) n = 7; add('week', at(n, 19), 'Your week is ready', 'See how it went.'); }
     }
+    // promised on the paywall: a reminder two days before the free week ends
+    const P = S.plus;
+    if (P && P.trial && P.until && perm === 'granted' && P.until - 1728e5 > now) L.push({ id: 'trial', t: P.until - 1728e5, title: NB.LX('Your free week ends soon'), body: NB.LX('Keep Plus, or cancel before you pay') });
     const s = JSON.stringify(L);
     if (s !== last) { last = s; post('reminders', { list: L }); }
   }

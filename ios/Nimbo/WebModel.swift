@@ -1,4 +1,5 @@
 import AuthenticationServices
+import StoreKit
 import SwiftUI
 import UserNotifications
 import WebKit
@@ -17,6 +18,7 @@ final class WebModel: NSObject, ObservableObject {
     private var signInWindow: ASWebAuthenticationSession?
     private var savedFile: URL?
     private let buzz = Buzz()
+    private let shop = PlusShop()
 
     lazy var view: NimboWeb = {
         let config = WKWebViewConfiguration()
@@ -36,6 +38,15 @@ final class WebModel: NSObject, ObservableObject {
         web.allowsLinkPreview = false
         return web
     }()
+
+    /// Tells the page when Plus starts or ends, for example after a code or a renewal
+    func startShop() {
+        shop.changed = { [weak self] has in
+            let json = has.flatMap { try? JSONSerialization.data(withJSONObject: $0) }.flatMap { String(data: $0, encoding: .utf8) } ?? "null"
+            self?.view.evaluateJavaScript("window.nimboPlus && nimboPlus(\(json))")
+        }
+        shop.start()
+    }
 
     func load() {
         if state != .loading { state = .loading }
@@ -90,6 +101,16 @@ final class WebModel: NSObject, ObservableObject {
             await schedule(body["list"] as? [[String: Any]] ?? [])
         case "icon":
             return await changeIcon(body["v"] as? String ?? "sky")
+        case "plus":
+            let scene = view.window?.windowScene
+            switch body["do"] as? String {
+            case "offers": return await shop.offers()
+            case "buy": return await shop.buy(body["id"] as? String ?? "y", in: scene)
+            case "restore": return await shop.restore()
+            case "manage": if let scene { try? await AppStore.showManageSubscriptions(in: scene) }
+            case "code": if let scene { try? await AppStore.presentOfferCodeRedeemSheet(in: scene) }
+            default: break
+            }
         case "signin":
             return await signIn(body["url"] as? String)
         default: break
@@ -226,6 +247,7 @@ struct WebView: UIViewRepresentable {
     let model: WebModel
     func makeUIView(context: Context) -> WKWebView {
         model.load()
+        model.startShop()
         return model.view
     }
     func updateUIView(_ view: WKWebView, context: Context) {}
