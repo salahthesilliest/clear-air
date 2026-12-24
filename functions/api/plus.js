@@ -1,5 +1,6 @@
 // Nimbo Plus: when selling starts, and the free codes for friends.
 //   GET                          -> { live, gift, n, early }   n = "Your Nimbo number", used to receive a gift
+//   GET ?v=5                     -> the same for the iPhone app from version 5 on: selling can start there first (conf 'plus_app')
 //   GET ?codes=1        (owner)  -> every code
 //   POST { act:'use', code, n }  -> gives Plus for life to that number. Used by the /gift page, no key needed
 //   POST { act:'make' | 'name' | 'del' | 'live' }  (owner)
@@ -26,9 +27,10 @@ export async function onRequest({ request, env }) {
     const uid = await who(request, env);
     if (!uid) return json({ error: 'missing key' }, 401);
     if (new URL(request.url).searchParams.get('codes')) return uid === OWNER ? list() : json({ error: 'not allowed' }, 403);
-    const live = await DB.prepare("SELECT v FROM conf WHERE k = 'plus_live'").first();
+    const conf = Object.fromEntries(((await DB.prepare("SELECT k, v FROM conf WHERE k IN ('plus_live','plus_app')").all()).results || []).map(x => [x.k, Number(x.v) || 0]));
+    const app = Number(new URL(request.url).searchParams.get('v')) >= 5 ? conf.plus_app || 0 : 0;
     const g = await DB.prepare('SELECT code FROM gift WHERE uid = ?1 LIMIT 1').bind(uid).first();
-    const on = live ? Number(live.v) || 0 : 0, a = await DB.prepare('SELECT MIN(t) AS t FROM accounts WHERE uid = ?1').bind(uid).first();
+    const on = app || conf.plus_live || 0, a = await DB.prepare('SELECT MIN(t) AS t FROM accounts WHERE uid = ?1').bind(uid).first();
     // early: signed in before selling started, so Plus is free for a year. null = no account yet
     return json({ live: on, gift: !!g, n: numOf(uid), early: a && a.t != null ? on > 0 && a.t < on : null });
   }

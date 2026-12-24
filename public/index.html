@@ -2033,7 +2033,7 @@ const fitH=()=>{let h=(window.visualViewport&&visualViewport.height)||innerHeigh
   if(!(below&&typing))R.style.setProperty('--H',app?(below?Math.round(innerHeight)+'px':'100vh'):Math.round(h)+'px');R.classList.add('fit');if(below&&!typing&&scrollY)scrollTo(0,0)};
 fitH();addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);['load','pageshow','orientationchange'].forEach(e=>addEventListener(e,()=>{fitH();setTimeout(fitH,350)}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fitH,150)});addEventListener('focusout',()=>setTimeout(fitH,250));
 
-const BUILD='1798129867';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
+const BUILD='1798138938';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('paused',document.hidden);if(!document.hidden){checkUpdate();if(!busy())render();remindTick()}});setTimeout(checkUpdate,4000);
 addEventListener('resize',()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});document.fonts&&document.fonts.ready.then(()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});
 if(GBACK)setTimeout(()=>toast(GBACK==='back'?'Your log is back.':'You’re signed in. Your log is safe.'),900);
@@ -2454,7 +2454,7 @@ window.nimboPlus=h=>plusSet(h);
 
 /* what the server says: has selling started, and did a friend's code open Plus for this person */
 const plApi=async(body,qs)=>{const r=await fetch('/api/plus'+(qs||''),{method:body?'POST':'GET',headers:{'x-key':KEY,'content-type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'}),d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'err'),{status:r.status});return d};
-async function plusNet(){if(!CF||!KEY)return;let d;try{d=await plApi()}catch(e){return}
+async function plusNet(){if(!CF||!KEY)return;let d;try{d=await plApi(null,INAPP?'?v='+(+window.NIMBO_APP||1):'')}catch(e){return}
   const was=isPlus(),live=+d.live||0,mine=S.plus&&S.plus.src==='gift';let ch=live!==PLUS_LIVE;PLUS_LIVE=live;MYNUM=d.n||'';if(d.early!=null&&live)EARLYB=!!d.early;try{if(EARLYB!=null)localStorage.setItem('nimbo_early',EARLYB?1:0);localStorage.setItem('nimbo_live',live);localStorage.setItem('nimbo_num',MYNUM)}catch(e){}
   if(d.gift&&!mine){S.plus={k:'life',src:'gift',t:Date.now()};save(true);ch=true;const hi=()=>busy()?setTimeout(hi,1500):plusHi();setTimeout(hi,300)}
   if(!d.gift&&mine){delete S.plus;save(true);ch=true}
