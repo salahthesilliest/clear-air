@@ -7,10 +7,10 @@
 const $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},h=new URLSearchParams(location.hash.slice(1));
 history.replaceState(null,'',location.pathname);
 let L='en';try{L=(JSON.parse(get('clearair')||'{}').look||{}).lang||navigator.language.slice(0,2)}catch(e){}
-const T={en:['One moment…','Finding your log.','Welcome back','This Google account already has a log with # sessions. Bring it here and add what is on this phone?','Yes, bring it back','No, keep this phone as it is','That didn’t work','Nothing was changed. Go back and try again.','Back to Nimbo'],
-fr:['Un instant…','On cherche ton journal.','Content de te revoir','Ce compte Google a déjà un journal avec # sessions. Le récupérer ici et y ajouter ce qui est sur ce téléphone ?','Oui, récupère-le','Non, ne change rien','Ça n’a pas marché','Rien n’a changé. Reviens en arrière et réessaie.','Retour à Nimbo'],
-es:['Un momento…','Buscando tu registro.','Qué bien verte de nuevo','Esta cuenta de Google ya tiene un registro con # sesiones. ¿Traerlo aquí y añadir lo que hay en este teléfono?','Sí, tráelo','No, déjalo como está','No ha funcionado','No ha cambiado nada. Vuelve e inténtalo otra vez.','Volver a Nimbo'],
-ar:['لحظة واحدة…','نبحث عن سجلك.','مرحباً بعودتك','حساب جوجل هذا لديه سجل فيه # جلسة. هل تريد استعادته هنا وإضافة ما في هذا الهاتف إليه؟','نعم، استعد السجل','لا، لا تغيّر شيئاً','لم تنجح العملية','لم يتغير أي شيء. ارجع وحاول مرة أخرى.','العودة إلى نيمبو']};
+const T={en:['One moment…','Finding your log.','Welcome back','This account already has a log with # sessions. Bring it here and add what is on this phone?','Yes, bring it back','No, keep this phone as it is','That didn’t work','Nothing was changed. Go back and try again.','Back to Nimbo'],
+fr:['Un instant…','On cherche ton journal.','Content de te revoir','Ce compte a déjà un journal avec # sessions. Le récupérer ici et y ajouter ce qui est sur ce téléphone ?','Oui, récupère-le','Non, ne change rien','Ça n’a pas marché','Rien n’a changé. Reviens en arrière et réessaie.','Retour à Nimbo'],
+es:['Un momento…','Buscando tu registro.','Qué bien verte de nuevo','Esta cuenta ya tiene un registro con # sesiones. ¿Traerlo aquí y añadir lo que hay en este teléfono?','Sí, tráelo','No, déjalo como está','No ha funcionado','No ha cambiado nada. Vuelve e inténtalo otra vez.','Volver a Nimbo'],
+ar:['لحظة واحدة…','نبحث عن سجلك.','مرحباً بعودتك','هذا الحساب لديه سجل فيه # جلسة. هل تريد استعادته هنا وإضافة ما في هذا الهاتف إليه؟','نعم، استعد السجل','لا، لا تغيّر شيئاً','لم تنجح العملية','لم يتغير أي شيء. ارجع وحاول مرة أخرى.','العودة إلى نيمبو']};
 if(!T[L])L='en';const t=T[L];document.documentElement.lang=L;if(L==='ar')document.body.dir='rtl';
 const say=(a,b,B=[])=>{$('h').textContent=a;$('p').textContent=b;$('b').innerHTML='';B.forEach(([x,f])=>{const e=document.createElement('button');e.textContent=x;e.onclick=f;$('b').append(e)})},home=()=>location.replace('/'),fail=()=>say(t[6],t[7],[[t[8],home]]);
 say(t[0],t[1]);
@@ -20,7 +20,7 @@ const key=get('clearair_key'),token=h.get('id_token');
 if(!W&&String(h.get('state')).startsWith('app')&&!(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.nimbo)){const u='nimbo://signin?'+h;say(t[0],'',[[t[8],()=>location.href=u]]);location.href=u;return}
 if(h.get('error')==='access_denied')return home();
 if(!key||!token||!W||h.get('state')!==W.state)return fail();
-const send=async m=>{const r=await fetch('/api/auth',{method:'POST',headers:{'x-key':key,'content-type':'application/json'},body:JSON.stringify({token,rnd:W.rnd,merge:m})});if(!r.ok)throw 0;return r.json()};
+const send=async m=>{const r=await fetch('/api/auth',{method:'POST',headers:{'x-key':key,'content-type':'application/json'},body:JSON.stringify({token,rnd:W.rnd,merge:m,via:W.via})});if(!r.ok)throw 0;return r.json()};
 const bring=async()=>{const r=await fetch('/api/data',{headers:{'x-key':key},cache:'no-store'}),d=await r.json();if(!d||!Array.isArray(d.logs))throw 0;localStorage.setItem('clearair',JSON.stringify(d));localStorage.removeItem('nimbo_wl');location.replace('/?g=back')};
 try{const r=await send();
   if(r.state==='new'||r.state==='same')return location.replace('/?g=new');

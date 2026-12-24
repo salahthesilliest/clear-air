@@ -6,7 +6,7 @@ import WebKit
 import WidgetKit
 
 /// Runs Nimbo and gives it what a web page can't do on its own:
-/// signing in with Google, reminders while the app is closed, vibration, and saving files.
+/// signing in with Google or Apple, reminders while the app is closed, vibration, and saving files.
 @MainActor
 final class WebModel: NSObject, ObservableObject {
     enum State { case loading, ready, offline }
@@ -17,6 +17,7 @@ final class WebModel: NSObject, ObservableObject {
     let home = URL(string: "https://getnimbo.pages.dev/")!
     private var signInWindow: ASWebAuthenticationSession?
     private var savedFile: URL?
+    private var appleAnswer: CheckedContinuation<String?, Never>?
     private let buzz = Buzz()
     private let shop = PlusShop()
 
@@ -73,6 +74,24 @@ final class WebModel: NSObject, ObservableObject {
         return answer?.absoluteString
     }
 
+    // MARK: Sign in with Apple
+
+    /// Shows Apple's own sign-in sheet and gives the page Apple's signed answer, which the server then checks
+    private func signInWithApple(_ nonce: String?) async -> String? {
+        guard let nonce, nonce.count == 64 else { return nil }
+        appleAnswer?.resume(returning: nil)
+        return await withCheckedContinuation { done in
+            appleAnswer = done
+            let request = ASAuthorizationAppleIDProvider().createRequest()
+            request.requestedScopes = [.email]
+            request.nonce = nonce
+            let sheet = ASAuthorizationController(authorizationRequests: [request])
+            sheet.delegate = self
+            sheet.presentationContextProvider = self
+            sheet.performRequests()
+        }
+    }
+
     // MARK: Messages from Nimbo
 
     func handle(_ body: [String: Any]) async -> Any? {
@@ -114,6 +133,8 @@ final class WebModel: NSObject, ObservableObject {
             }
         case "signin":
             return await signIn(body["url"] as? String)
+        case "apple":
+            return await signInWithApple(body["nonce"] as? String)
         default: break
         }
         return nil
@@ -185,6 +206,21 @@ final class WebModel: NSObject, ObservableObject {
                   let body = message.body as? [String: Any] else { return (nil, "Not allowed") }
             return (await model?.handle(body) ?? NSNull(), nil)
         }
+    }
+}
+
+extension WebModel: ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        view.window ?? ASPresentationAnchor()
+    }
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+        let token = (authorization.credential as? ASAuthorizationAppleIDCredential)?.identityToken
+        appleAnswer?.resume(returning: token.flatMap { String(data: $0, encoding: .utf8) } ?? "error")
+        appleAnswer = nil
+    }
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        appleAnswer?.resume(returning: (error as? ASAuthorizationError)?.code == .canceled ? nil : "error")
+        appleAnswer = nil
     }
 }
 
