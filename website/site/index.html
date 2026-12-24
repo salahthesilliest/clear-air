@@ -1,168 +1,306 @@
-<!doctype html>
-<html lang="en" dir="ltr">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Nimbo: wait a little longer</title><meta name="description" content="Nimbo counts your vapes, tells you when to wait, and helps when a craving hits. One small step at a time.">
-<link rel="canonical" href="https://nimboapp.pages.dev/"><link rel="alternate" hreflang="en" href="https://nimboapp.pages.dev/"><link rel="alternate" hreflang="fr" href="https://nimboapp.pages.dev/fr/"><link rel="alternate" hreflang="es" href="https://nimboapp.pages.dev/es/"><link rel="alternate" hreflang="ar" href="https://nimboapp.pages.dev/ar/"><link rel="alternate" hreflang="x-default" href="https://nimboapp.pages.dev/"><meta property="og:type" content="website"><meta property="og:title" content="Wait a little longer."><meta property="og:description" content="Nimbo counts your vapes, tells you when to wait, and helps when a craving hits. One small step at a time."><meta property="og:url" content="https://nimboapp.pages.dev/"><meta property="og:image" content="https://nimboapp.pages.dev/img/share.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#7CC2F6"><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preload" as="font" type="font/woff2" crossorigin href="/f/u.woff2">
-<style>@font-face{font-family:U;src:url(/f/u.woff2) format("woff2");font-weight:200 900;font-display:swap}
-@font-face{font-family:D;src:url(/f/d.woff2) format("woff2");font-weight:100 1000;font-display:swap;unicode-range:U+0-24F,U+2000-22FF}
-@font-face{font-family:DA;src:url(/f/r4.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+600-6FF,U+FB50-FEFF}
-@font-face{font-family:DA;src:url(/f/r6.woff2) format("woff2");font-weight:600 700;font-display:swap;unicode-range:U+600-6FF,U+FB50-FEFF}
-@font-face{font-family:UA;src:url(/f/a8.woff2) format("woff2");font-weight:600 900;font-display:swap;unicode-range:U+600-6FF,U+FB50-FEFF}
-:root{--ink:#102A33;--mut:#33525F;--blue:#1565A8;--red:#D8442F;--g:clamp(20px,5vw,72px);--fh:U,system-ui,sans-serif;--fb:D,system-ui,sans-serif}
-[lang=ar]{--fh:UA,U,sans-serif;--fb:DA,D,sans-serif}
-*{box-sizing:border-box;margin:0}html{overflow-x:clip;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font:18px/1.55 var(--fb);color:var(--ink);background:#8CCBF8;overflow-x:clip}
-[lang=ar] body{line-height:1.8}
-img,svg{display:block;max-width:100%}img{height:auto}h1,h2,h3{font-family:var(--fh);font-weight:700;line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
-[lang=ar] :is(h1,h2,h3){font-weight:800;letter-spacing:0;line-height:1.4}
-h1{font-size:clamp(38px,6.2vw,84px)}h2{font-size:clamp(30px,4.3vw,56px)}h3{font-size:clamp(20px,1.9vw,26px)}
-p{text-wrap:pretty}.lead{font-size:clamp(18px,1.6vw,22px)}.sm2{font-size:16px;color:var(--mut)}
-section{padding:clamp(72px,10vw,140px) max(var(--g),calc(50vw - 600px))}
-section p{max-width:34em}
-a{color:inherit}ul,ol{list-style:none;padding:0}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:3px solid #0B4F8A;outline-offset:3px;border-radius:12px}.ngt :focus-visible{outline-color:#fff}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.skip{position:absolute;top:-60px}.skip:focus{top:10px;z-index:9;background:#fff;padding:10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 30px;border-radius:28px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none;transition:transform .15s}
-.btn:active,.plus:active{transform:scale(.95)}.btn.sm{min-height:44px;padding:8px 18px;font-size:16px;white-space:nowrap}.btn.wh{background:#fff;color:#141B4D}
-/* top */
-.top{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:22px;padding:10px max(var(--g),calc(50vw - 600px));height:66px;margin-bottom:-66px}
-.top:before{content:"";position:absolute;inset:0;z-index:-1;background:#ffffffd9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);opacity:0;transition:opacity .25s}.top.on:before{opacity:1}
-.logo{display:flex;align-items:center;gap:6px;text-decoration:none;font:700 20px var(--fh);margin-inline-end:auto}
-.top nav{display:flex;gap:22px}.top nav a{text-decoration:none;font-weight:600;font-size:16px;padding:10px 0}
-.lg select{font:600 16px var(--fb);color:inherit;border:0;background:none;height:44px;cursor:pointer}
-/* phone */
-.ph{position:relative;box-sizing:content-box;width:min(282px,74vw);border-radius:48px;border:9px solid #0E1D28;background:#0E1D28;overflow:hidden;box-shadow:0 30px 60px -20px #0b2a3a66;aspect-ratio:804/1748;flex:none}
-.ph:after{content:"";position:absolute;top:11px;left:50%;width:84px;height:24px;border-radius:12px;background:#0E1D28;transform:translateX(-50%)}
-.ph img{width:100%;height:100%;object-fit:cover;object-position:top}
-/* hero */
-.hero{position:relative;overflow:hidden;background:linear-gradient(#7CC2F6,#CBE8FC 78%,#E4F3FD);padding-top:clamp(110px,11vw,150px);padding-bottom:0;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;min-height:min(900px,100svh)}
-.sun{position:absolute;width:300px;height:300px;border-radius:50%;background:#FFE58F;inset-inline-end:-60px;top:-70px}
-.ht{position:relative;z-index:2;padding-bottom:110px}.ht .lead{margin:22px 0 30px;max-width:27em}.ht .sm2{margin-top:16px;color:#1D4050}
-.hp{position:relative;z-index:1;align-self:end;justify-self:center;margin-bottom:-150px;padding-top:150px}.hp .ph{width:302px}
-.sit{position:absolute;top:-28px;left:50%;margin-left:-115px;z-index:2;cursor:pointer}
-.cl1{position:absolute;inset:auto 0 0;height:90px;z-index:2;background:linear-gradient(#F3F9FD,#F3F9FD) 0 100%/100% 36px no-repeat,radial-gradient(closest-side,#F3F9FD 98%,#F3F9FD00) -60px 26px/260px 200px repeat-x,radial-gradient(closest-side,#F3F9FD 98%,#F3F9FD00) 60px 46px/200px 150px repeat-x}
-/* how */
-.how{background:#F3F9FD;padding-top:90px}.how>h2{max-width:13em}
-.hg{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px}.stick{position:sticky;top:90px;align-self:start;display:grid;place-items:center;height:min(720px,calc(100svh - 100px))}
-.stick .ph{width:min(282px,36svh)}#hph img{position:absolute;inset:0;opacity:0;transition:opacity .4s}#hph img.on{opacity:1}
-.steps li{min-height:62svh;display:flex;flex-direction:column;justify-content:center;gap:12px;opacity:.3;transition:opacity .3s}.steps li.on{opacity:1}.steps h3{font-size:clamp(26px,3vw,38px)}.steps p{font-size:20px;max-width:26em}
-.crop{overflow:hidden;border-radius:30px;background:#BFE1F8}.steps .crop{display:none}
-/* widgets */
-.wid{background:linear-gradient(#F3F9FD,#E3F1FB);display:grid;grid-template-columns:.8fr 1.2fr;gap:50px;align-items:center}.wt p{margin-top:18px}
-.ws{display:grid;grid-template-columns:.92fr 1fr;gap:22px;align-items:center}
-.lock{border-radius:44px;padding:44px 20px 30px;color:#fff;background:linear-gradient(#123A66,#2E78B5 60%,#7FB9DE);text-align:center;min-height:430px}
-.ld{font-weight:600;font-size:16px}.lt{font:600 74px/1.1 var(--fb);letter-spacing:-.03em}
-.lw{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;text-align:start}.lw>div{display:grid;align-content:start;line-height:1.3;min-width:0}.lw b{font:700 25px/1.25 var(--fb);white-space:nowrap}[lang=ar] .lw b{text-align:right}.lw span{font-size:15px;font-weight:600}.wb{display:block;height:6px;border-radius:3px;background:#ffffff59;margin-top:7px;overflow:hidden}.wb u{display:block;height:100%;width:40%;border-radius:3px;background:#fff;transition:width .4s}
-.plus{width:68px;height:68px;border-radius:50%;background:#fff;color:var(--ink);font:600 34px/1 var(--fb);transition:transform .15s;flex:none}
-.plus.wide{width:100%;height:46px;border-radius:23px;background:var(--red);color:#fff;font:700 16px var(--fb);display:flex;align-items:center;justify-content:center;gap:7px}.plus em{font-style:normal;font-size:22px;line-height:1}
-.hw2 .wl b{font-size:22px;white-space:nowrap}
-.homew{display:grid;gap:18px}.hw1,.hw2{border-radius:34px;background:linear-gradient(#A8D8F8,#EAF6FE);padding:18px;box-shadow:0 14px 34px -18px #0b2a3a55}
-.hw1{width:206px;min-height:206px;display:grid;justify-items:start;gap:2px;line-height:1.25}.hw1 span,.hw2 span{font-size:14px;font-weight:600;color:#24485A}.hw1 b,.hw2 b{font:700 26px/1.2 var(--fh)}[lang=ar] .hw2 b{line-height:1.6}.hw1 .plus{margin-top:10px}
-.hw2{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:center}.wl{display:grid;gap:3px}.wbs{display:grid;gap:10px}.crv{height:46px;border-radius:23px;background:#0F7A5A;color:#fff;font-weight:700;font-size:16px;display:grid;place-items:center;text-decoration:none;text-align:center}
-.pop{animation:pop .35s}@keyframes pop{40%{transform:scale(1.12)}}
-/* breath */
-.brt{background:linear-gradient(#E3F1FB,#FFF3DF);text-align:center;display:grid;justify-items:center;gap:20px}.brt h2{max-width:13em}
-.orb{position:relative;width:min(420px,88vw);aspect-ratio:1;display:grid;place-items:center;margin:20px 0 0;--k:0}
-.orb>i{position:absolute;inset:0;border-radius:50%;background:#8CCBF8;opacity:.32;transform:scale(calc(.72 + .28*var(--k)))}.orb>i+i{inset:12%;background:#fff;opacity:.75}
-.orb>div{position:relative;transform:scale(calc(.8 + .28*var(--k)))}.say{min-height:1.6em;font:700 24px var(--fh)}
-/* graphs */
-.gra{background:linear-gradient(#FFF3DF,#FFE4C8)}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:48px}.g3 figure:nth-child(2){margin-top:56px}
-.crop.g{aspect-ratio:804/1130;box-shadow:0 18px 40px -24px #5b2a1466}.crop.g img{margin-top:-14%}figcaption{padding:20px 4px 0}figcaption p{margin-top:6px}
-/* buddies */
-.bud{background:linear-gradient(#FFE4C8,#FFC4A3);display:grid;grid-template-columns:1fr 1.1fr;gap:50px;align-items:center;padding-bottom:60px}.bt p{margin:20px 0}
-.two{display:flex;align-items:flex-start;justify-content:center;gap:22px}.two .ph{width:242px}.two .ph+.ph{margin-top:70px}
-.tick li{position:relative;padding-inline-start:38px;margin-top:14px;font-weight:600}.tick li:before{content:"";position:absolute;inset-inline-start:0;top:.12em;width:24px;height:24px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.500l3.500 3.500L17 9'/%3E%3C/svg%3E")}
-/* sunset, then night */
-.dusk{position:relative;height:clamp(260px,34vw,460px);background:linear-gradient(#FFC4A3,#F59A8B 45%,#A8659A 85%);overflow:hidden}.dusk svg{position:absolute;inset:auto 0 -1px;width:100%;height:70%}
-.sun2{position:absolute;width:clamp(150px,20vw,280px);aspect-ratio:1;border-radius:50%;background:#FFE3A1;left:50%;top:26%;transform:translateX(-50%)}
-.ngt{background:linear-gradient(#3A3578,#1D2359 26%,#0E1438);color:#fff}.ngt .sm2{color:#C6CEF2}.ngt p{color:#DDE3FF}
-.drs{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center;padding-top:80px}
-.stage{position:relative;aspect-ratio:1/1.02;border-radius:44px;overflow:hidden;background:linear-gradient(#7CC2F6,#E4F3FD);display:grid;place-items:end center;color:var(--ink)}
-.stage>svg{position:absolute;inset:0;width:100%;height:100%;max-width:none}.stn{position:relative;width:62%;margin-bottom:9%}.stn svg{width:100%;height:auto}
-.spb{position:absolute;z-index:2;top:26px;left:50%;transform:translateX(-50%);width:max-content;max-width:84%;background:#fff;border-radius:22px;padding:11px 20px;font-weight:700;text-align:center;line-height:1.4}
-.dt p{margin:18px 0 26px}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
-.tiles button{aspect-ratio:1;border-radius:24px;background:#EAF4FD;display:grid;place-items:center;overflow:hidden;padding:12%;border:4px solid transparent;transition:transform .15s}.tiles button svg{width:100%;height:100%}.tiles button.pl{padding:0}.tiles button[aria-pressed=true]{border-color:#F7B92B}.tiles button:active{transform:scale(.93)}
-.ics{grid-column:1/-1;margin-top:40px}.ics p{font-weight:600;color:#fff}.ics>div{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:18px}.ics img{border-radius:23%;width:100%}
-.crs{display:grid;grid-template-columns:1fr 1.1fr;gap:56px}.crs p{margin:18px 0 26px}
-.d7{counter-reset:d}.d7 li{counter-increment:d;display:flex;align-items:center;gap:18px;padding:15px 0;font-size:clamp(19px,1.8vw,23px);font-weight:600;border-bottom:1px solid #ffffff26}.d7 li:before{content:counter(d);flex:none;width:44px;height:44px;border-radius:50%;background:#F7B92B;color:#3A2600;font:700 19px/44px var(--fh);text-align:center}
-.prc h2{max-width:14em}.prc .lead{margin-top:16px}table{width:100%;border-collapse:collapse;margin-top:44px;font-size:18px}th,td{padding:17px 14px;text-align:center;border-bottom:1px solid #ffffff26;line-height:1.35}tbody th{text-align:start;font-weight:600;padding-inline-start:0}thead th{font:700 clamp(15px,1.7vw,22px)/1.3 var(--fh)}
-th:nth-child(3),td:nth-child(3){background:#ffffff1c;font-weight:700}thead th:nth-child(3){border-radius:26px 26px 0 0}tbody tr:last-child td:nth-child(3){border-radius:0 0 26px 26px;border-bottom:0}.ck{width:26px;height:26px;margin:auto}.pr{margin-top:24px;font-weight:600}
-.mine{display:grid;grid-template-columns:1fr 1.1fr;gap:56px}.mine .tick{font-size:20px}.ngt .tick li:before{background-color:#2A8F6C}
-.faq h2{margin-bottom:28px}details{border-bottom:1px solid #ffffff26}summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:22px 0;font-weight:700;font-size:20px}summary::-webkit-details-marker{display:none}summary:after{content:"";width:13px;height:13px;border:solid;border-width:0 3px 3px 0;transform:rotate(45deg);flex:none;margin:0 6px 6px;transition:transform .2s}details[open] summary:after{transform:rotate(225deg);margin:6px 6px 0}details p{padding-bottom:24px;max-width:40em}
-.end{position:relative;overflow:clip;text-align:center;display:grid;justify-items:center;gap:26px;padding-bottom:90px}.moon{position:absolute;top:60px;left:calc(50% + 120px);width:92px;height:92px;border-radius:50%;box-shadow:inset 22px -10px 0 0 #FFE9A8;transform:rotate(-20deg)}
-footer{padding:36px max(var(--g),calc(50vw - 600px)) 50px;border-top:1px solid #ffffff26;font-size:16px;color:#C6CEF2}footer nav{display:flex;flex-wrap:wrap;gap:8px 28px}footer a{padding:10px 0;font-weight:600;color:#fff}footer p{margin-top:16px;max-width:44em}
-/* small pages */
-.pg{min-height:100svh;background:linear-gradient(#A8D8F8,#F3F9FD 420px)}.pg section{padding-top:130px;max-width:none}.pg h3{margin:36px 0 8px}.pg .lead{margin-top:20px}.pg ol{counter-reset:d;margin:28px 0}.pg ol li{counter-increment:d;display:flex;gap:14px;align-items:center;margin-top:14px;font-weight:600}.pg ol li:before{content:counter(d);width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;text-align:center;font:700 16px/38px var(--fh);flex:none}.pg section .btn{margin-top:28px}.pg footer{border-color:#102a3326;color:var(--mut)}.pg footer a{color:var(--ink)}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nimbo: vape less, then not at all</title>
+<meta name="theme-color" content="#101615" id="tc">
+<meta name="description" content="Nimbo shows you when you vape, stretches the time between sessions, and stays with you through every craving.">
+<link rel="canonical" href="https://nimboapp.pages.dev/"><link rel="alternate" hreflang="en" href="https://nimboapp.pages.dev/"><link rel="alternate" hreflang="fr" href="https://nimboapp.pages.dev/fr/"><link rel="alternate" hreflang="es" href="https://nimboapp.pages.dev/es/"><link rel="alternate" hreflang="ar" href="https://nimboapp.pages.dev/ar/"><link rel="alternate" hreflang="x-default" href="https://nimboapp.pages.dev/"><meta property="og:type" content="website"><meta property="og:url" content="https://nimboapp.pages.dev/"><meta property="og:title" content="Vape less. Then not at all."><meta property="og:description" content="Nimbo shows you when you vape, stretches the time between sessions, and stays with you through every craving."><meta property="og:image" content="https://nimboapp.pages.dev/img/share.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+@font-face{font-family:U;src:url(/f/u.woff2) format("woff2");font-weight:200 900;font-display:swap}@font-face{font-family:D;src:url(/f/d.woff2) format("woff2");font-weight:100 1000;font-display:swap;unicode-range:U+0-24F,U+2000-22FF}@font-face{font-family:DA;src:url(/f/r4.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+600-6FF,U+FB50-FEFF}@font-face{font-family:DA;src:url(/f/r6.woff2) format("woff2");font-weight:600 700;font-display:swap;unicode-range:U+600-6FF,U+FB50-FEFF}@font-face{font-family:UA;src:url(/f/a8.woff2) format("woff2");font-weight:600 900;font-display:swap;unicode-range:U+600-6FF,U+FB50-FEFF}
+:root{color-scheme:light;--ink:#0F2B33;--soft:#33525E;--coral:#FF6B57;--mint:#3DDC97;--sun:#F7B92B;--fh:U,UA,system-ui,sans-serif;--fb:D,DA,system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1);--g:max(20px,calc((100vw - 1180px)/2))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px;background:#101615}
+body{margin:0;font:400 18px/1.55 var(--fb);color:var(--ink);overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3,.fh{font-family:var(--fh);font-weight:700;line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:clamp(30px,4.6vw,56px)}h3{font-size:clamp(20px,2vw,26px);letter-spacing:-.025em;line-height:1.18}
+p{text-wrap:pretty}a{color:inherit}img{display:block;max-width:100%}button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:12px}
+.w{color:#fff}.w p{color:#E3F1F5}.sec{position:relative;padding:clamp(90px,14vh,170px) var(--g)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 30px;border-radius:28px;background:var(--coral);color:#2B0A05;font-weight:700;font-size:18px;text-decoration:none;transition:transform .25s var(--ease)}
+.btn:active{transform:scale(.96)}
+/* sky + smoke behind everything */
+#sky,#fog{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}@supports(height:100lvh){#sky,#fog{height:100lvh}}#sky{z-index:-2;background:linear-gradient(#101615,#2A2E2B)}#fog{z-index:-1}
 /* Nimbo */
-.cl{overflow:visible}[data-n]{display:inline-block}.cbob{animation:cbob 4.5s ease-in-out infinite;transform-origin:62px 96px}.cblk{animation:cblk 5s infinite;transform-origin:62px 52px}.cwv{animation:cwv 3s ease-in-out infinite;transform-origin:108px 67px}
-@keyframes cbob{50%{transform:translateY(-3px) scale(1.012,.988)}}@keyframes cblk{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}@keyframes cwv{0%,60%,100%{transform:rotate(0)}70%,90%{transform:rotate(-16deg)}80%{transform:rotate(5deg)}}
-.pw{transform-box:fill-box;transform-origin:0 100%;animation:pw 1.6s ease-in-out infinite}@keyframes pw{50%{transform:rotate(7deg)}}.stm{animation:stm 2.6s ease-in-out infinite}@keyframes stm{50%{opacity:.25;transform:translateY(-3px)}}
-@media(max-width:900px){.top nav{display:none}}
-@media(max-width:820px){
-.top{gap:8px;padding-inline:16px}.hero{grid-template-columns:1fr;gap:0;padding-top:104px;text-align:center}.ht{padding:0;display:grid;justify-items:center}.sun{width:190px;height:190px;top:-60px;inset-inline-end:-60px}.hp{margin-bottom:-190px;padding-top:176px}.hp .ph{width:252px}.sit{top:20px;margin-left:-105px}.sit svg{width:210px;height:auto}.cl1{height:70px}
-.hg{display:block}.stick{display:none}.steps li{opacity:1;min-height:0;margin-top:56px}.steps .crop{display:block;margin-top:14px;border-radius:32px}.steps p{font-size:18px}.c1{aspect-ratio:804/560}.c1 img{margin-top:-108%}.c2{aspect-ratio:804/540}.c2 img{margin-top:-42%}.c3{aspect-ratio:804/760}.c3 img{margin-top:-46%}
-.wid,.bud,.drs,.crs,.mine{grid-template-columns:1fr;gap:36px}.ws{grid-template-columns:1fr}.lock{min-height:0;padding-bottom:40px}.homew{justify-items:center}.hw2 .wl b{font-size:19px}.hw2{width:100%}
-.g3{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--g)*-1);padding:0 var(--g) 20px;gap:16px;scrollbar-width:none}.g3::-webkit-scrollbar{display:none}.g3 figure{flex:0 0 80%;scroll-snap-align:center}.g3 figure:nth-child(2){margin-top:0}
-.two{gap:12px}.two .ph{width:calc(50vw - 40px);border-width:6px;border-radius:32px}.two .ph:after{width:22%;height:12px;top:7px}.two .ph+.ph{margin-top:44px}
-.ics>div{grid-template-columns:repeat(6,1fr)}.moon{left:calc(50% + 74px);top:46px;width:74px;height:74px}.crs i{display:none}table{font-size:16px}th,td{padding:14px 8px}.btn.wh{width:100%}.end .btn{width:auto}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.cl{display:block;overflow:visible}.cbob{animation:bob 4.6s ease-in-out infinite;transform-origin:62px 90px}.cblk{animation:blk 5.2s infinite;transform-origin:62px 52px}.cwv{animation:wv 1.5s ease-in-out infinite;transform-origin:104px 62px}
+@keyframes bob{50%{transform:translateY(-3px) scaleY(1.015)}}@keyframes blk{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}@keyframes wv{50%{transform:rotate(-16deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mob{display:none}@media(max-width:860px){.desk{display:none!important}.mob{display:block}}
+</style>
+<style>
+.lockw{position:absolute;inset:auto 26px 26px;border-radius:30px;padding:20px 22px;color:#fff;background:linear-gradient(120deg,#145B94,#7CC3F3)}.lkt{display:block;text-align:center;font:700 clamp(38px,4.4vw,54px)/1.1 var(--fh);letter-spacing:-.04em}.lkr{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:12px}.lkr small{display:block;font-size:14.5px;font-weight:600;line-height:1.3}.lkr b{font:700 25px/1.25 var(--fb)}.lkr i{display:block;height:6px;width:120px;border-radius:3px;background:#ffffff59;margin-top:5px;overflow:hidden}.lkr u{display:block;height:100%;width:38%;border-radius:3px;background:#fff}.lkc{display:flex;align-items:center;gap:10px}.lkc svg{width:46px;height:46px}.lkc small{max-width:7em}
+.sh img,.crp img{height:auto!important;display:block}.t3 .sh{top:236px!important}.mtop a{white-space:nowrap}.t5{min-height:390px!important}.t6{min-height:390px!important}
+.lgs{appearance:none;-webkit-appearance:none;border:0;border-radius:16px;height:36px;padding:0 12px;background:rgba(255,255,255,.16);font:600 15px var(--fb);color:inherit;cursor:pointer;text-align:center}.nav.day .lgs{background:rgba(15,43,51,.1)}.lgs option{color:#0F2B33}
+footer nav{display:contents}@media(min-width:861px){.sum{font-size:clamp(34px,5.4vw,78px)!important;white-space:nowrap}}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] .fh,[dir=rtl] .say p,[dir=rtl] .lang,[dir=rtl] .logo,[dir=rtl] .sum,[dir=rtl] #cue,[dir=rtl] .lkt,[dir=rtl] .fld output,[dir=rtl] .st{letter-spacing:0!important;line-height:1.36!important}[dir=rtl] input[type=range]{direction:ltr}[dir=rtl] .bento,[dir=rtl] .row,[dir=rtl] .ml{direction:ltr}[dir=rtl] .bento>*,[dir=rtl] .row>*,[dir=rtl] .ml>*{direction:rtl}[dir=rtl] .gap [data-d]{direction:ltr}[dir=rtl] .t1 .sh,[dir=rtl] .t4 .sh{right:auto;left:44px}[dir=rtl] .st{text-align:right}
+:lang(fr) .hero h1,:lang(es) .hero h1{font-size:clamp(40px,6.6vw,84px)}:lang(fr) .stp h2,:lang(es) .stp h2{font-size:clamp(26px,3.1vw,44px)}
+:lang(fr) .big text+text,:lang(es) .big text+text{font-size:19px}.mz h2{position:relative;z-index:1;margin-top:26px!important}@media(max-width:480px){:lang(es) .mg .g4 h3{font-size:min(17px,4.3vw)!important}}@media(max-width:400px){.mtop{gap:6px!important}.mtop a{font-size:14.5px!important;padding:0 13px!important}.mtop span{width:38px!important}.mtop span svg{width:38px!important}}:lang(fr) .mob h1,:lang(es) .mob h1{font-size:clamp(26px,8.5vw,42px)}
+@media(max-width:860px){[dir=rtl] .t1 .sh,[dir=rtl] .t4 .sh{left:50%}}
+.mg .g6,.mg .g7,.mg .g8{position:relative;overflow:hidden}.g6{background:#fff!important;color:var(--ink)}.g6 .crp{height:250px;margin:18px auto 0;width:82%;border-radius:26px 26px 0 0;overflow:hidden;box-shadow:0 0 0 7px #05100F}.g6 .crp img{width:100%;margin-top:-13%}.g7{background:#6B4BD8!important;color:#fff!important}.g7 p{color:#E8E1FF!important}.g7 .fit{display:flex;justify-content:space-between;margin:16px -8px 0}.g7 .fit span{width:32%}.g7 .fit svg{width:100%;height:auto}.g8{background:linear-gradient(160deg,#145B94,#6FB9EC)!important;color:#fff!important}.g8 p{color:#EAF6FF!important}.g8 .lockw{position:static;background:none;padding:14px 0 0;border-radius:0}.mtop .lgs{height:44px;padding:0 10px!important;font-size:15px!important;border-radius:22px;margin-inline-start:auto;background:rgba(255,255,255,.14);color:#fff;font-size:16px}.mtop .lgs+a{margin-inline-start:8px!important}
+.mst .st{max-width:none!important;flex:1;justify-content:center}
 </style>
 </head>
-<body class="">
-<a class="skip" href="#main">How it works</a>
-<header class="top"><a class="logo" href="/" aria-label="Nimbo"><i data-n="happy" data-w="38" data-s="1"></i><b>Nimbo</b></a>
-<nav><a href="#how">How it works</a><a href="#widgets">Widgets</a><a href="#buddies">Buddies</a><a href="#price">Price</a></nav>
-<label class="lg"><span class="vh">Language</span><select id="lg"><option value="/" selected>English</option><option value="/fr/">Français</option><option value="/es/">Español</option><option value="/ar/">العربية</option></select></label><a class="btn sm" href="https://getnimbo.pages.dev/">Open Nimbo</a></header>
-<main id="main">
+<body>
+<div class="desk">
+<div id="sky" aria-hidden="true"></div><canvas id="fog" aria-hidden="true"></canvas>
 
-<section class="hero"><div class="sun"></div>
-<div class="ht"><h1>Wait a little longer.</h1><p class="lead">Nimbo is a small cloud that helps you vape less, until you stop. It counts, tells you when to wait, and stays with you when it’s hard.</p><a class="btn" href="https://getnimbo.pages.dev/">Open Nimbo</a><p class="sm2">Works in your browser today. The iPhone app is coming soon.</p></div>
-<div class="hp"><div class="sit" id="sit" data-n="wave" data-w="230"></div><div class="ph"><img src="/img/today-en.webp" width="804" height="1748" alt="" fetchpriority="high"></div></div>
-<div class="cl1"></div></section>
+<style>
+.nav{position:fixed;z-index:20;top:14px;left:50%;transform:translateX(-50%);width:min(1000px,calc(100vw - 24px));height:60px;padding:0 8px 0 14px;border-radius:30px;display:flex;align-items:center;gap:24px;color:#fff;background:rgba(9,24,26,.62);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);transition:background .5s,color .5s}
+.nav.day{color:var(--ink);background:rgba(255,255,255,.78)}
+.nav a{text-decoration:none;font-weight:600;font-size:16px}.nav .logo{display:flex;align-items:center;gap:9px;margin-inline-end:auto;font:700 19px var(--fh);letter-spacing:-.03em}
+.nav .lv{font:600 14px var(--fb);letter-spacing:0;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.16);transition:background .5s}.nav.day .lv{background:rgba(15,43,51,.1)}
+.nav a,.nav .lv,.st{white-space:nowrap}.nav .go{height:44px;padding:0 20px;border-radius:22px;background:var(--coral);color:#2B0A05;display:flex;align-items:center;font-weight:700}
+@media(max-width:760px){.nav .lk{display:none}.nav{gap:10px;top:8px;height:56px;border-radius:28px}.nav .go{height:42px;padding:0 17px}}@media(max-width:374px){.nav .lv{display:none}.st svg{display:none}.st small{font-size:11.5px!important}}
+</style>
+<header class="nav" id="nav"><a class="logo" href="#top"><span id="face" style="width:42px"></span>Nimbo<span class="lv" id="lv" title="The air on this page. It clears as you scroll.">Smoke</span></a><a class="lk" href="#features">Features</a><a class="lk" href="#cost">Cost</a><a class="lk" href="#questions">Questions</a><select class="lgs" aria-label="Language" onchange="location.href=this.value"><option value="/" selected>English</option><option value="/fr/">Français</option><option value="/es/">Español</option><option value="/ar/">العربية</option></select><a class="go" href="https://getnimbo.pages.dev">Start free</a></header>
 
-<section class="how" id="how"><h2>You don’t have to stop today.</h2>
-<div class="hg"><div class="stick"><div class="ph" id="hph"><img class="on" src="/img/today-en.webp" width="804" height="1748" alt="" loading="lazy"><img src="/img/wait-en.webp" width="804" height="1748" alt="" loading="lazy"><img src="/img/course-en.webp" width="804" height="1748" alt="" loading="lazy"></div></div>
-<ol class="steps"><li class="on"><h3>Tap when you vape</h3><p>That’s your whole job. One second, and Nimbo remembers the rest.</p><div class="crop c1"><img src="/img/today-en.webp" width="804" height="1748" alt="" loading="lazy"></div></li><li><h3>Nimbo starts the clock</h3><p>It tells you when the next one is fine. The first wait is easy, because it starts from how you vape now.</p><div class="crop c2"><img src="/img/wait-en.webp" width="804" height="1748" alt="" loading="lazy"></div></li><li><h3>The wait grows with you</h3><p>When it feels easy, Nimbo adds a little. Sleep never counts.</p><div class="crop c3"><img src="/img/course-en.webp" width="804" height="1748" alt="" loading="lazy"></div></li></ol></div></section>
+<style>
+/* one long scene: the hero and the four steps share the same phone */
+.story{height:640vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip;--pw:min(318px,35svh);--ph:calc(var(--pw)*2.11)}
+.hero{position:absolute;inset:0 var(--g) auto;top:clamp(96px,14svh,150px);text-align:center;z-index:2;will-change:transform,opacity}
+.hero h1{font-size:clamp(42px,7.6vw,96px);line-height:1.02;letter-spacing:-.05em}
+.hero>p{max-width:33em;margin:22px auto 26px;font-size:clamp(18px,1.6vw,21px)}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.st{display:inline-flex;align-items:center;gap:11px;height:56px;padding:0 20px 0 16px;border-radius:16px;background:#000;color:#fff;text-align:left;font:600 19px/1.1 var(--fb);letter-spacing:-.01em;box-shadow:inset 0 0 0 1px #6d7478;transition:transform .25s var(--ease)}
+.st:active{transform:scale(.96)}.st small{display:block;font:500 12.5px/1.2 var(--fb);letter-spacing:0;color:#D7DEE0;margin-bottom:2px}.st svg{width:26px;height:26px;flex:none}
+.phone{position:relative;width:var(--pw);height:var(--ph);border-radius:calc(var(--pw)*.15);background:#05100F;padding:calc(var(--pw)*.03);box-shadow:0 0 0 1.5px #5F7C80,0 40px 90px rgba(2,14,16,.55)}
+.phone .in{position:relative;width:100%;height:100%;border-radius:calc(var(--pw)*.122);overflow:hidden;background:#0B1F1C}
+.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.rig{position:absolute;left:50%;top:max(200px,calc(56% - var(--ph)/2));transform-origin:50% 0;width:var(--pw);margin-left:calc(var(--pw)/-2);z-index:3;will-change:transform}
+.sit{position:absolute;left:50%;bottom:calc(100% - var(--pw)*.09);width:calc(var(--pw)*.5);margin-left:calc(var(--pw)*-.25);z-index:2}.sit>*{position:absolute;bottom:0;left:0;width:100%;opacity:0;transition:opacity .35s,transform .55s cubic-bezier(.34,1.56,.64,1);transform:translateY(24px) scale(.8)}.sit>.on{opacity:1;transform:none}.sit svg{width:100%;height:auto}
+.stp{position:absolute;z-index:2;top:50%;left:var(--g);width:calc((100vw - 2*var(--g) - var(--pw))/2 - 60px);will-change:transform,opacity;opacity:0}
+.stp p{margin-top:16px;font-size:clamp(18px,1.5vw,21px)}.stp h2{font-size:clamp(28px,3.7vw,52px)}
+.big{position:absolute;z-index:1;top:50%;right:var(--g);width:calc((100vw - 2*var(--g) - var(--pw))/2 - 50px);opacity:0;will-change:transform,opacity}.big svg{width:100%;height:auto;overflow:visible}
+@media(max-width:860px){
+ .stage{--pw:min(72vw,300px,40svh)}.hero{top:clamp(88px,12svh,112px)}.hero h1{font-size:min(9.3vw,56px)}.hero>p{margin:16px auto 20px;line-height:1.45}.hero .btn{width:100%;max-width:352px}.cta{gap:10px}
+ .st{flex:1;max-width:171px;padding:0 10px 0 11px;font-size:16px;gap:8px}.st small{font-size:12px}
+ .stage{--pw:min(78vw,330px,44svh);--rt:max(356px,44.5svh)}.rig{top:var(--rt)}.stp{left:22px;right:22px;width:auto;top:auto;bottom:calc(100% - var(--rt) + var(--pw)*.37 + 14px);text-align:center}.stp p{margin-top:10px;line-height:1.45}.stp h2{font-size:clamp(28px,8.2vw,38px)}.big{display:none}.sit{width:calc(var(--pw)*.46);margin-left:calc(var(--pw)*-.23)}
+}
+.flat .story{height:auto}.flat .stage{position:relative;height:auto;overflow:visible;padding-bottom:60px}.flat .hero,.flat .rig,.flat .stp{position:relative;inset:auto;top:auto;left:auto;right:auto;width:auto;margin:0;opacity:1!important;transform:none!important;text-align:center;padding:0 20px}.flat .hero{padding-top:110px}.flat .rig{width:var(--pw);margin:130px auto 60px;padding:0}.flat .stp{margin:50px auto;max-width:620px}.flat .big{display:none}
+</style>
+<main id="top">
+<section class="story w" id="story" aria-label="What Nimbo does"><div class="stage">
+ <div class="hero" id="hero"><h1>Vape less.<br>Then not at all.</h1><p>Nimbo shows you when you vape, stretches the time between sessions, and stays with you through every craving.</p>
+  <div class="cta"><a class="btn" href="https://getnimbo.pages.dev">Start free</a><button class="st" data-store><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.500" y="2.500" width="13" height="21" rx="3.500"/><path d="M13 7.500v7M10 12l3 3 3-3M11.500 20h3"/></svg><span><small>Coming soon to the</small>App Store</span></button></div></div>
+ <div class="rig" id="rig"><div class="sit" id="sit"></div><div class="phone"><div class="in" id="scr"><img src="/img/d-wait-en.webp" width="804" height="1748" alt="Nimbo’s Today screen"><img src="/img/d-stats-en.webp" width="804" height="1748" alt="Puffs a day going down over a month" style="opacity:0"><img src="/img/d-calm-en.webp" width="804" height="1748" alt="Nimbo breathing with you" style="opacity:0"><img src="/img/d-rewards-en.webp" width="804" height="1748" alt="A path of levels" style="opacity:0"></div></div></div>
+ <div class="stp"><h2>Hold to log. Done.</h2><p>It takes one second. Nimbo counts the rest and tells you when your next window opens.</p></div>
+ <div class="stp"><h2>Watch the line go down.</h2><p>Your puffs, your longest wait and your hardest hours, by day, week, month or year.</p></div>
+ <div class="stp"><h2>Craving? One tap.</h2><p>Nimbo breathes with you for three minutes. There’s a small game too, and the reasons you wrote for yourself.</p></div>
+ <div class="stp"><h2>Every wait clears the sky.</h2><p>Earn points for waiting, unlock badges, and climb eight skies, from Smoke to Free.</p></div>
+ <div class="big" aria-hidden="true"><svg viewBox="0 0 400 400"><path d="M83 317A165 165 0 1 1 317 317" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="26" stroke-linecap="round"/><path id="arc" pathLength="1" d="M83 317A165 165 0 1 1 317 317" fill="none" stroke="#F5C451" stroke-width="26" stroke-linecap="round" stroke-dasharray="1.200" stroke-dashoffset="1"/><text x="200" y="216" text-anchor="middle" fill="#fff" font-family="U,UA,sans-serif" font-weight="700" font-size="76" letter-spacing="-5" id="arcn">2h</text><text x="200" y="258" text-anchor="middle" fill="#E3F1F5" font-size="22" font-family="D,DA,sans-serif">until your next window</text></svg></div>
+ <div class="big" aria-hidden="true"><svg viewBox="0 0 420 320"><path id="ln" pathLength="1" d="M8 40C40 30 52 78 84 66S120 40 150 92s52 6 78 58 40-8 74 44 40 22 56 48 30 14 52 34" fill="none" stroke="#6FC3FF" stroke-width="11" stroke-linecap="round" stroke-dasharray="1.200" stroke-dashoffset="1"/><circle id="dot" r="15" fill="#fff" stroke="#6FC3FF" stroke-width="8"/></svg></div>
+ <div class="big" aria-hidden="true"><svg viewBox="0 0 400 400"><g id="rng" fill="#7CC4F7"><circle cx="200" cy="200" r="70" fill-opacity=".34"/><circle cx="200" cy="200" r="118" fill-opacity=".2"/><circle cx="200" cy="200" r="170" fill-opacity=".12"/></g></svg></div>
+ <div class="big" aria-hidden="true"><svg viewBox="0 0 400 400" id="pth"></svg></div>
+</div></section>
 
-<section class="wid" id="widgets"><div class="wt"><h2>Your day, without opening the app.</h2><p>Your Lock Screen shows when your next window opens. On your Home Screen, one tap on the plus is one puff. Try it here.</p><p class="sm2">Widgets come with the iPhone app.</p></div>
-<div class="ws"><div class="lock"><div class="ld">Wednesday, December 16</div><div class="lt">16:43</div>
-<div class="lw"><div><span>Next window</span><b class="wat" dir="ltr">17:55</b><i class="wb"><u></u></i></div><div><b class="lpf"></b><span class="lof"></span><span class="lmg"></span></div></div></div>
-<div class="homew"><div class="hw1"><i data-n="happy" data-w="66" data-s="1" id="wn"></i><span>Next window in</span><b class="wtm">1h 12m</b><button class="plus wide"><em>+</em>1 puff</button></div>
-<div class="hw2"><div class="wl"><span id="wof"></span><b id="wpf"></b><span id="wmg"></span></div><div class="wbs"><button class="plus wide"><em>+</em>1 puff</button><a class="crv" href="#breathe">I’m craving</a></div></div></div></div></section>
+<style>
+.say{min-height:90vh;display:grid;place-items:center;text-align:center}.say p{font:600 clamp(32px,6vw,78px)/1.14 var(--fh);letter-spacing:-.045em;max-width:14em;color:#fff;text-wrap:balance}.say span{opacity:.22}.flat .say span{opacity:1}
+</style>
+<section class="sec say w" data-sky="3"><p id="words">You don’t have to stop today. Just wait a little longer than last time.</p></section>
 
-<section class="brt" id="breathe"><h2>When it’s hard, breathe with Nimbo.</h2><p class="lead">Most cravings pass in a few minutes. Nimbo stays for three, with breathing, a small game and the reasons you wrote for yourself.</p>
-<div class="orb" id="orb"><i></i><i></i><div id="on" data-n="calm" data-w="210"></div></div><p class="say" id="say" aria-live="polite"></p>
-<button class="btn" id="brb">Take one breath</button><p class="sm2">Always free</p></section>
+<style>
+.air{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.orb{position:relative;width:min(300px,64vw);aspect-ratio:1;margin:clamp(50px,8vh,90px) 0 clamp(56px,9vh,96px);display:grid;place-items:center}
+.orb i{position:absolute;inset:0;border-radius:50%;background:#BFE4FB;opacity:.2;transform:scale(var(--s,1))}.orb i:nth-child(2){transform:scale(calc(var(--s,1)*1.22));opacity:.13}.orb i:nth-child(3){transform:scale(calc(var(--s,1)*1.46));opacity:.08}
+#lung{position:relative;width:62%;transform:scale(var(--n,1))}#lung svg{width:100%;height:auto}
+.air #cue{font:700 clamp(26px,3vw,36px)/1.2 var(--fh);letter-spacing:-.03em;min-height:1.2em;color:#fff}.air .btn{margin-top:22px;background:#fff;color:#0F2B33;min-width:240px}
+</style>
+<section class="sec air w" data-sky="4" id="breathe"><h2>Try one breath with Nimbo.</h2><p style="margin-top:14px;max-width:34em">Most cravings fade in a few minutes. This is what you do while they pass.</p><div class="orb" id="orb"><i></i><i></i><i></i><div id="lung"></div></div><div id="cue" role="status">Ready when you are</div><button class="btn" id="bgo">Breathe with me</button></section>
 
-<section class="gra"><h2>Watch it go down.</h2><div class="g3">
-<figure><div class="crop g"><img src="/img/stats-en.webp" width="804" height="1748" alt="" loading="lazy"></div><figcaption><h3>Your puffs</h3><p>By day, week, month or year, said in words too.</p></figcaption></figure>
-<figure><div class="crop g"><img src="/img/nic-en.webp" width="804" height="1748" alt="" loading="lazy"></div><figcaption><h3>Your nicotine</h3><p>How much you take in each day, worked out from your own vape.</p></figcaption></figure>
-<figure><div class="crop g"><img src="/img/health-en.webp" width="804" height="1748" alt="" loading="lazy"></div><figcaption><h3>Your body</h3><p>What changes hour by hour. Every health fact shows its source.</p></figcaption></figure></div></section>
+<style>
+.cost{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(30px,6vw,90px);align-items:center;margin-top:60vh}.cost p{color:var(--soft)}
+.fld{margin-top:26px}.fld label{display:flex;justify-content:space-between;font-weight:600}.fld output{font:700 20px var(--fh);letter-spacing:-.03em}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;touch-action:pan-y}input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--coral) var(--v,30%),rgba(15,43,51,.16) var(--v,30%))}input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:rgba(15,43,51,.16)}input[type=range]::-moz-range-progress{height:12px;border-radius:6px;background:var(--coral)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(15,43,51,.12),0 4px 12px rgba(15,43,51,.28)}input[type=range]::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(15,43,51,.28)}
+.cur{display:flex;gap:6px;margin-top:18px}.cur button{min-width:56px;height:44px;padding:0 14px;border-radius:22px;font-weight:600;background:rgba(255,255,255,.6)}.cur .on{background:var(--ink);color:#fff}
+.pile{background:#fff;border-radius:44px;padding:clamp(22px,3vw,40px)}.pile .sum{font:700 clamp(44px,7vw,92px)/1 var(--fh);letter-spacing:-.06em}.pile .vs{display:flex;flex-wrap:wrap-reverse;align-content:flex-start;gap:calc(var(--z)*.42px) calc(var(--z)*.32px);height:clamp(230px,29vw,340px);margin-top:28px;overflow:hidden}
+.vs i{width:calc(var(--z)*1px);height:calc(var(--z)*2.9px);border-radius:calc(var(--z)*.42px) calc(var(--z)*.42px) calc(var(--z)*.3px) calc(var(--z)*.3px);position:relative;animation:drop .5s var(--ease) both}.vs i::before{content:"";position:absolute;left:28%;right:28%;top:-9%;height:15%;border-radius:30%;background:#33525E}@keyframes drop{from{transform:translateY(-140px);opacity:0}}
+@media(max-width:860px){.end h2{font-size:min(8.8vw,52px)}.cost{display:flex;flex-direction:column;align-items:stretch;gap:0;margin-top:40vh}.cost>div:first-child{display:contents}.cost h2{order:1}.cost h2+p{order:2;margin-top:10px!important}.pile{order:3;border-radius:34px;margin-top:22px;padding:22px}.pile .sum{font-size:min(15vw,64px)}.pile .vs{height:128px;margin-top:14px}.fld{order:4;margin-top:12px}.fld+.fld{margin-top:2px}.cur{order:5;margin-top:10px}}
+</style>
+<section class="sec cost" data-sky="5" id="cost"><div><h2>See what a year of vaping costs.</h2><p style="margin-top:16px">Move the sliders. Nimbo does this for you in the app, with what you really paid.</p>
+ <div class="fld"><label for="qn">Vapes or pods a month<output id="qno">6</output></label><input type="range" id="qn" min="1" max="20" value="6"></div>
+ <div class="fld"><label for="pr">Price of each<output id="pro">€9</output></label><input type="range" id="pr" min="1" max="40" value="9"></div>
+ <div class="cur" id="cur" role="group" aria-label="Currency"><button class="on" data-c="€">€</button><button data-c="$">$</button><button data-c="£">£</button><button data-c="MAD">MAD</button></div></div>
+ <div class="pile"><div class="sum" id="sum" role="status">€648</div><p style="margin-top:8px;color:var(--soft)" id="sumt">a year, and 72 of these in the bin</p><div class="vs" id="vs" aria-hidden="true"></div></div></section>
 
-<section class="bud" id="buddies"><div class="bt"><h2>Don’t do it alone.</h2><p>Invite a friend who wants to cut down too. Each day you both check in, your bridge grows from both sides.</p><ul class="tick"><li>Text each other when it’s hard</li><li>Call your friend to breathe with you</li><li>They never see when you vape</li></ul></div>
-<div class="two"><div class="ph"><img src="/img/buddy-en.webp" width="804" height="1748" alt="" loading="lazy"></div><div class="ph"><img src="/img/chat-en.webp" width="804" height="1748" alt="" loading="lazy"></div></div></section>
+<style>
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;margin-top:clamp(36px,5vw,60px)}
+.t{position:relative;overflow:hidden;border-radius:40px;padding:clamp(24px,2.6vw,38px);min-height:470px;background:#fff}.t p{margin-top:10px;color:var(--soft);max-width:26em}
+.t .sh{position:absolute;border-radius:34px;overflow:hidden;box-shadow:0 0 0 8px #05100F,0 24px 50px rgba(10,40,55,.28)}.t .sh img{width:100%}
+.t1{grid-column:span 7;background:#0D3A4B;color:#fff}.t1 p,.t5 p{color:#CFE4EA}.t1 .sh{width:300px;right:44px;top:44px}.t1 div:first-child{max-width:calc(100% - 350px)}
+.t2{grid-column:span 5;background:#FFD977}.t2 p{color:#5B3B00}.wk{list-style:none;counter-reset:w;margin:22px 0 0;padding:0;font-weight:600;font-size:18px;color:#3B2600}.wk li{counter-increment:w;display:flex;align-items:center;gap:14px;padding:6px 0;line-height:1.25}.wk li::before{content:counter(w);flex:none;width:32px;height:32px;border-radius:16px;display:grid;place-items:center;background:#3B2600;color:#FFD977;font:700 14px var(--fh);letter-spacing:0}
+.t3{grid-column:span 5;background:#fff}.t3 .sh{width:min(300px,78%);left:50%;transform:translateX(-50%);top:210px}
+.t4{grid-column:span 7;background:#6B4BD8;color:#fff}.t4 p{color:#E8E1FF}.t4 .sh{width:300px;right:44px;top:44px}.t4 div:first-child{max-width:calc(100% - 350px)}
+.t5{grid-column:span 6;background:#0B1F1C;color:#fff;min-height:330px}.t6{grid-column:span 6;background:var(--coral);color:#2B0A05;min-height:330px}.t6 p{color:#4A130A}
+.moon{position:absolute;right:30px;bottom:26px;width:min(210px,44%)}.lang{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:26px;font:700 clamp(24px,3vw,38px)/1.25 var(--fh);letter-spacing:-.04em}.lang [lang=ar]{font-family:UA,DA,sans-serif;letter-spacing:0;font-weight:600}
+.dots{display:none}
+@media(max-width:860px){
+ #features{padding-left:0;padding-right:0}#features>h2,#features>p{margin-left:20px;margin-right:20px}
+ .bento{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;padding:0 20px;margin-top:28px;scrollbar-width:none}.bento::-webkit-scrollbar{display:none}
+ .bento .t{flex:none;width:min(84vw,360px);height:548px;min-height:0;scroll-snap-align:start;border-radius:36px;padding:28px 24px}.t h3{font-size:25px}.t p{font-size:17px;line-height:1.45}
+ .t1 div:first-child,.t4 div:first-child{max-width:none}.t1 .sh,.t4 .sh,.t3 .sh{width:78%;right:auto;left:50%;transform:translateX(-50%);top:222px}
+ .wk{margin-top:16px}.wk li{padding:7.5px 0;font-size:17.5px}.wk li::before{width:34px;height:34px}
+ .t5 .moon{right:0;left:0;margin:auto;bottom:44px;width:72%}.lang{flex-direction:column;align-items:flex-start;gap:10px;margin-top:34px;font-size:38px}
+ @media(max-width:380px){.t h3{font-size:22px}.wk li{font-size:16px;padding:6px 0;gap:11px}}
+ .dots{display:flex;justify-content:center;gap:8px;margin-top:20px}.dots i{width:8px;height:8px;border-radius:4px;background:var(--ink);opacity:.25;transition:width .3s var(--ease),opacity .3s}.dots .on{width:26px;opacity:1}
+}
+</style>
+<section class="sec" data-sky="6" id="features"><h2 style="max-width:14em">Everything you need to cut down, in one place.</h2><div class="bento">
+ <article class="t t1"><div><h3>See what your body does with the break</h3><p>Heart rate, breathing, taste and nicotine left, hour by hour since your last session.</p></div><div class="sh"><img loading="lazy" src="/img/d-health-en.webp" width="804" height="1748" alt="Nicotine left and four recovery rings"></div></article>
+ <article class="t t2"><div><h3>A 7-day course to get you started</h3><p>One small lesson a day, about 4 minutes.</p></div><ol class="wk"><li>Find your real reason</li><li>Spot what sets you off</li><li>Get through a craving</li><li>Make the wait longer</li><li>Move for two minutes</li><li>Lower your nicotine safely</li><li>Get back up after a bad day</li></ol></article>
+ <article class="t t3"><div><h3>Better with a friend</h3><p>Check in every day, text each other, and call when it’s hard. They never see when you vape.</p></div><div class="sh"><img loading="lazy" src="/img/d-buddy-en.webp" width="804" height="1748" alt="Two friends and their bridge"></div></article>
+ <article class="t t4"><div><h3>Dress Nimbo up</h3><p>You earn points by waiting, never by vaping. Use them for outfits, pets and places.</p></div><div class="sh"><img loading="lazy" src="/img/d-shop-en.webp" width="804" height="1748" alt="Nimbo’s shop"></div></article>
+ <article class="t t5"><h3>Your day, without opening the app</h3><p>Widgets for your Home Screen and Lock Screen come with the iPhone app.</p><div class="lockw" aria-hidden="true"><b class="lkt">16:43</b><div class="lkr"><span><small>Next window</small><b>17:55</b><i><u></u></i></span><span class="lkc"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="6"/><circle cx="32" cy="32" r="27" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="38 100" transform="rotate(-90 32 32)"/></svg><small>3 of 8 today</small></span></div></div></article>
+ <article class="t t6"><h3>Speaks your language</h3><p>The whole app, in four languages.</p><div class="lang"><span>English</span><span lang="fr">Français</span><span lang="es">Español</span><span lang="ar" dir="rtl">العربية</span></div></article>
+</div><div class="dots" id="dots" aria-hidden="true"></div><p style="margin-top:18px;font-size:15px;color:var(--soft)">The screens on this page show sample data.</p></section>
 
-<div class="dusk" aria-hidden="true"><div class="sun2"></div><svg viewBox="0 0 1440 220" preserveAspectRatio="none"><path fill="#5B4A93" d="M0 120C90 60 180 70 250 108 310 50 430 44 510 96 590 40 720 46 790 104 860 60 980 56 1060 110 1140 70 1260 70 1330 116 1370 100 1410 100 1440 112V221H0z" opacity=".55"/><path fill="#3A3578" d="M0 170C100 120 200 126 280 160 370 112 480 118 560 158 660 116 780 118 860 162 960 124 1080 126 1160 164 1250 132 1360 134 1440 160V221H0z"/></svg></div>
+<style>
+.lin{padding-left:0;padding-right:0}.lin header{padding:0 var(--g);display:flex;justify-content:space-between;align-items:end;gap:20px}.ar{display:flex;gap:8px}.ar button{width:52px;height:52px;border-radius:26px;background:#fff;display:grid;place-items:center}.ar button:disabled{opacity:.45}
+.row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--g);padding:36px var(--g) 10px;scrollbar-width:none}.row::-webkit-scrollbar{display:none}
+.lvl{flex:none;width:min(300px,74vw);height:400px;scroll-snap-align:start;border-radius:36px;padding:26px;display:flex;flex-direction:column;align-items:center;text-align:center}.lvl svg{margin:auto;width:74%;height:auto}.lvl p{font-size:16px;line-height:1.4;min-height:2.8em;margin-top:8px}
+@media(max-width:860px){.ar{display:none}}
+</style>
+<section class="sec lin" data-sky="6" aria-label="The eight skies"><header><h2 style="max-width:12em">Nimbo clears up as you do.</h2><div class="ar"><button id="lp" aria-label="Previous"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="ln2" aria-label="Next"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></header><div class="row" id="row" tabindex="0" aria-label="Levels from Smoke to Free"></div></section>
 
-<div class="ngt">
-<section class="drs" id="dress"><div class="stgw"><div class="stage" id="stage"><div class="spb" id="quip" aria-live="polite"></div><div class="stn" id="dn"></div></div></div>
-<div class="dt"><h2>Dress Nimbo with your patience.</h2><p>You earn points by waiting, never by vaping. Tap something and Nimbo tries it on.</p><div class="tiles" id="tiles"></div><button class="btn wh" id="rnd">Surprise me</button></div>
-<div class="ics"><p>And pick the icon you like.</p><div><img src="/img/i-sky.webp" width="120" height="120" alt="" loading="lazy"><img src="/img/i-coral.webp" width="120" height="120" alt="" loading="lazy"><img src="/img/i-mint.webp" width="120" height="120" alt="" loading="lazy"><img src="/img/i-lilac.webp" width="120" height="120" alt="" loading="lazy"><img src="/img/i-night.webp" width="120" height="120" alt="" loading="lazy"><img src="/img/i-sunset.webp" width="120" height="120" alt="" loading="lazy"><img src="/img/i-gold.webp" width="120" height="120" alt="" loading="lazy"><img src="/img/i-aurora.webp" width="120" height="120" alt="" loading="lazy"><img src="/img/i-glass.webp" width="120" height="120" alt="" loading="lazy"><img src="/img/i-comic.webp" width="120" height="120" alt="" loading="lazy"><img src="/img/i-dunes.webp" width="120" height="120" alt="" loading="lazy"><img src="/img/i-poster.webp" width="120" height="120" alt="" loading="lazy"></div></div></section>
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,7vw,110px);align-items:start}.two dl{margin:0}.two dt{font:700 clamp(19px,1.9vw,24px)/1.25 var(--fh);letter-spacing:-.03em}.two dd{margin:6px 0 0;color:var(--soft)}.two dl>div{padding:22px 0;border-top:1.5px solid rgba(15,43,51,.16)}.two dl>div:first-child{border:0;padding-top:4px}.two dl>div{display:grid;grid-template-columns:52px 1fr;column-gap:16px}.two dl svg{grid-row:span 2;width:52px;height:52px;padding:13px;border-radius:18px;background:#fff;fill:none;stroke:#15609F;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec two" data-sky="6" id="privacy"><div><h2>What you log stays yours.</h2><p style="margin-top:16px;max-width:27em;color:var(--soft)">Vaping is personal. Nimbo is built so you can be honest with it.</p><p style="margin-top:16px"><a href="https://getnimbo.pages.dev/privacy.html" style="font-weight:600">Read the privacy policy</a></p></div>
+ <dl><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a1.500 1.500 0 0 1 1.500 1.500v15A1.500 1.500 0 0 1 16 21H8a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 8 3zM10 13.500l1.500 1.500 3-3.500"/></svg><dt>New phone, same log</dt><dd>Sign in once with Google or Apple. No forms, no phone number.</dd></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/></svg><dt>No ads and no trackers in the app</dt><dd>Your log is never sold or used for advertising.</dd></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"/></svg><dt>Your copy, your choice</dt><dd>It’s saved on your phone, with an online safety copy you can turn off.</dd></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg><dt>Delete it any time</dt><dd>Erase your log and its online copy from the app.</dd></div></dl></section>
 
-<section class="crs"><div><h2>7 days, 7 tools.</h2><p>A short course to start with. About 4 minutes a day, and you keep one tool each time.</p><i data-n="proud" data-w="190" data-s="1"></i></div><ol class="d7"><li>Find your real reason</li><li>Spot what sets it off</li><li>Get past a craving</li><li>Make the wait longer</li><li>Move for two minutes</li><li>Lower your nicotine gently</li><li>Get back up after a bad day</li></ol></section>
+<style>
+.get{background:#0F2B33;color:#fff;border-radius:48px;margin:0 max(12px,calc((100vw - 1260px)/2));padding:clamp(40px,6vw,84px) clamp(24px,5vw,72px)}.get p{color:#D3E4E8}
+.hs{display:grid;grid-template-columns:repeat(6,68px);gap:18px;justify-content:start;margin-bottom:34px}.hs i{height:68px;border-radius:18px;background:rgba(255,255,255,.09)}.hs img{width:68px;height:68px;border-radius:18px;box-shadow:0 0 0 4px rgba(61,220,151,.9)}.hs b{display:block;text-align:center;font-size:14px;margin-top:8px}@media(max-width:760px){.hs{grid-template-columns:repeat(4,1fr);gap:14px}.hs i{height:auto;aspect-ratio:1;align-self:start}.hs img{width:100%;height:auto}.hs i:nth-of-type(1),.hs i:nth-of-type(n+5){display:none}}
+.seg{display:inline-flex;background:rgba(255,255,255,.12);border-radius:26px;padding:5px;margin-top:26px}.seg button{height:44px;padding:0 24px;border-radius:22px;font-weight:600}.seg .on{background:#fff;color:#0F2B33}
+.steps{list-style:none;counter-reset:s;margin:34px 0 36px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}.steps li{counter-increment:s}.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:22px;background:var(--mint);color:#06251F;font:700 18px var(--fh);margin-bottom:14px}.steps b{display:block;font-size:20px;line-height:1.3}.steps span{color:#D3E4E8}
+.get .cta{justify-content:flex-start}
+@media(max-width:760px){.get{border-radius:34px}.steps{grid-template-columns:minmax(0,1fr);gap:20px}.steps li{display:grid;grid-template-columns:58px 1fr}.steps li::before{grid-row:span 2;margin:0}.get .btn{width:100%}.get .cta{flex-direction:column}.get .st{max-width:none;width:100%;flex:none}}
+</style>
+<section data-sky="6" id="get"><div class="get"><div class="hs" aria-hidden="true"><i></i><i></i><i></i><span><img src="/img/icon.png" alt=""><b>Nimbo</b></span><i></i><i></i></div><h2>Use it today. No store needed.</h2><p style="margin-top:14px;max-width:34em">Nimbo already runs on your phone. Add it to your Home Screen and it opens like any other app. The App Store version is on its way.</p><div class="seg" id="os" role="group" aria-label="Your phone"><button class="on" data-o="0">iPhone</button><button data-o="1">Android</button></div><ol class="steps" id="steps"></ol><div class="cta"><a class="btn" href="https://getnimbo.pages.dev">Start free</a><button class="st" data-store></button></div></div></section>
 
-<section class="prc" id="price"><h2>Start free. Stay free if you like.</h2><p class="lead">Everything is open to everyone until the iPhone app is out.</p>
-<table><thead><tr><td></td><th scope="col">Free</th><th scope="col">Nimbo Plus</th></tr></thead><tbody><tr><th scope="row">Logging, timer, daily limit</th><td><svg class="ck" viewBox="0 0 26 26" role="img" aria-label="Included"><path d="M5 14l5.500 5.500L21 8" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td><svg class="ck" viewBox="0 0 26 26" role="img" aria-label="Included"><path d="M5 14l5.500 5.500L21 8" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr><tr><th scope="row">Widgets</th><td><svg class="ck" viewBox="0 0 26 26" role="img" aria-label="Included"><path d="M5 14l5.500 5.500L21 8" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td><svg class="ck" viewBox="0 0 26 26" role="img" aria-label="Included"><path d="M5 14l5.500 5.500L21 8" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr><tr><th scope="row">Help with cravings and health info</th><td><svg class="ck" viewBox="0 0 26 26" role="img" aria-label="Included"><path d="M5 14l5.500 5.500L21 8" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td><svg class="ck" viewBox="0 0 26 26" role="img" aria-label="Included"><path d="M5 14l5.500 5.500L21 8" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr><tr><th scope="row">Quit buddies</th><td>1</td><td>As many as you want</td></tr><tr><th scope="row">Graphs</th><td>This week</td><td>Everything</td></tr><tr><th scope="row">7-day course</th><td>First 2 days</td><td>All 7 days</td></tr><tr><th scope="row">Pets, outfits and places</th><td>A few</td><td>Everything</td></tr><tr><th scope="row">App icons</th><td>3</td><td>All 12</td></tr></tbody></table><p class="pr">$4.99 a month or $29.99 a year, first week free</p></section>
+<style>
+.faq{max-width:900px;margin:0 auto}.faq details{border-top:1.5px solid rgba(15,43,51,.16)}.faq details:last-child{border-bottom:1.5px solid rgba(15,43,51,.16)}.faq summary{list-style:none;cursor:pointer;padding:22px 44px 22px 0;font:700 clamp(18px,1.8vw,22px)/1.3 var(--fh);letter-spacing:-.03em;position:relative}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"";position:absolute;right:6px;top:50%;width:12px;height:12px;margin-top:-9px;border:solid var(--ink);border-width:0 3px 3px 0;border-radius:2px;transform:rotate(45deg);transition:transform .3s var(--ease)}.faq [open] summary::after{transform:translateY(5px) rotate(225deg)}.faq details p{padding:0 44px 26px 0;color:var(--soft);max-width:62ch}
+</style>
+<section class="sec" data-sky="6" id="questions"><div class="faq"><h2 style="margin-bottom:34px">Questions</h2>
+<details open><summary>Do I have to quit right away?</summary><p>No. Nimbo starts from how you vape now and makes the wait between sessions a little longer, at a pace you pick. If you’re ready to stop completely, there’s a quit mode for that too.</p></details>
+<details><summary>What if I go over my limit?</summary><p>Nothing is lost. Your points and badges stay. Log it, and the next window starts from there.</p></details>
+<details><summary>Which vapes does it work with?</summary><p>Disposables, pre-filled pods, refillable pods and tanks. You can add the nicotine strength, the liquid and what you paid.</p></details>
+<details><summary>How much does it cost?</summary><p>Logging, your timer and help with cravings are always free. Nimbo Plus will add the rest for $4.99 a month or $29.99 a year, with a free week. It isn’t on sale yet, so today everything is free.</p></details>
+<details><summary>Is it medical advice?</summary><p>No. Nimbo is a habit tool, not a medical service. For help with quitting nicotine, talk to a doctor, a pharmacist or a local stop-smoking service.</p></details>
+</div></section>
 
-<section class="mine"><h2>Your log is yours.</h2><ul class="tick"><li>No ads, no ad tracking, no selling your data</li><li>New phone, same log</li><li>Delete everything in two taps</li></ul></section>
-
-<section class="faq"><h2>Questions</h2><details><summary>Do I have to quit right away?</summary><p>No. Nimbo starts from how you vape now and makes the wait a little longer, at a pace you choose. If you’re ready to stop completely, there’s a mode for that too.</p></details><details><summary>What if I go over my limit?</summary><p>Nothing is lost. Your points and badges stay. Log it, and the next wait starts from there.</p></details><details><summary>Which vapes does it work with?</summary><p>All of them: disposables, pods, refillable pods and tanks. You can add the nicotine strength, the liquid and what you paid.</p></details><details><summary>What stays free?</summary><p>Logging, the timer, widgets and all the help with cravings. If you join before the iPhone app is out, you also keep Plus free for a year.</p></details><details><summary>Is it medical advice?</summary><p>No. Nimbo helps with the habit. For help with nicotine, talk to a doctor, a pharmacist or a stop-smoking service near you.</p></details></section>
-
-<section class="end"><div class="moon"></div><div data-n="sleepy" data-w="220" id="slp"></div><h2>Start with one less.</h2><a class="btn wh" href="https://getnimbo.pages.dev/">Open Nimbo</a></section>
-<footer><nav><a href="https://getnimbo.pages.dev/privacy.html">Privacy</a><a href="/support/">Support</a><a href="/delete/">Delete your account</a></nav><p>Nimbo is for people who already vape and want to cut down or stop. It doesn’t sell or promote nicotine. The screens show sample data.</p></footer></div>
+<style>
+.end{min-height:120vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:clip;padding-bottom:26vh}.end h2{font-size:clamp(28px,7vw,92px);letter-spacing:-.05em}.end #fly{width:min(330px,66vw);margin-bottom:10px;will-change:transform}.end #fly svg{width:100%;height:auto}.bank{position:absolute;left:50%;bottom:-2px;width:max(1500px,100vw);transform:translateX(-50%);z-index:0}.end>*:not(.bank){position:relative;z-index:1}
+footer{background:#fff;padding:10px var(--g) 60px;display:flex;flex-wrap:wrap;gap:10px 28px;font-size:15px;color:var(--soft)}footer span{flex:1 1 320px}footer a{min-height:24px}
+</style>
+<section class="sec end" data-sky="7" id="end"><div id="fly"></div><h2>Clear skies start<br>with one less.</h2><div class="cta" style="margin-top:32px"><a class="btn" href="https://getnimbo.pages.dev">Start free</a></div><svg class="bank" viewBox="0 0 1500 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff"><circle cx="60" cy="170" r="90"/><circle cx="200" cy="190" r="110"/><circle cx="340" cy="150" r="80"/><circle cx="480" cy="200" r="120"/><circle cx="640" cy="170" r="84"/><circle cx="780" cy="190" r="110"/><circle cx="930" cy="150" r="88"/><circle cx="1070" cy="195" r="118"/><circle cx="1220" cy="160" r="84"/><circle cx="1360" cy="190" r="112"/><circle cx="1470" cy="150" r="84"/><rect y="190" width="1500" height="20"/></g></svg></section>
 </main>
-<script>let clN=0;
+<footer><span>Nimbo is for people aged 16 and older who already vape and want to cut down or stop. It doesn’t sell or promote nicotine, and it isn’t medical advice.</span><a href="https://getnimbo.pages.dev/privacy.html">Privacy</a><a href="/support/">Support</a><a href="/delete/">Delete your account</a><a href="#top">Back to top</a></footer>
+</div>
+<div class="mob" id="mob">
+<style>
+.mob{font-size:18px;line-height:1.5;color:var(--ink);background:#fff;overflow-x:clip}
+.mob section{position:relative;padding:64px 22px 92px}.mob h1,.mob h2{letter-spacing:-.045em;line-height:1.08}.mob h1{font-size:clamp(28px,10vw,48px);letter-spacing:-.055em}.mob h2{font-size:clamp(30px,8.6vw,40px)}.mob h3{font-size:21px;line-height:1.2}
+.mob .p{margin-top:12px;font-size:18px}.mob .lt{color:#fff}.mob .lt .p{color:#DCECF1}.mob .btn{width:100%}
+.mob .edge{position:absolute;left:0;bottom:-1px;width:100%;height:44px;display:block}
+.mph{position:relative;margin:0 auto;border-radius:46px;padding:9px;background:#05100F;box-shadow:0 0 0 1.5px #54706F,0 24px 50px rgba(2,14,16,.38)}.mph img{width:100%;height:auto;aspect-ratio:390/844;border-radius:38px;background:#0B1F1C}
+</style>
+
+<style>
+.m0{background:linear-gradient(#101615,#1C2A29 60%,#22312F);padding-top:14px!important;overflow:clip;text-align:center}
+.mtop{display:flex;align-items:center;gap:9px;height:52px;font:700 21px var(--fh);letter-spacing:-.04em;text-align:left}.mtop span{width:46px}.mtop span svg{width:46px;height:auto}.mtop a{margin-left:auto;font:700 16px var(--fb);letter-spacing:0;color:#2B0A05;background:var(--coral);height:44px;padding:0 20px;border-radius:22px;display:flex;align-items:center;text-decoration:none}
+.m0 h1{margin-top:34px}.m0 .st{flex:1;max-width:none;height:58px;padding:0 10px 0 12px;font-size:17px;gap:9px}.m0 .st small{font-size:12px}
+.mst{display:flex;gap:10px;margin-top:10px}.m0 .btn{margin-top:24px}
+.msit{width:148px;margin:30px auto -14px;position:relative;z-index:2;display:block}.msit svg{width:100%;height:auto}
+.smk{position:absolute;width:420px;height:260px;border-radius:50%;background:radial-gradient(closest-side,rgba(168,178,174,.42),rgba(168,178,174,0));animation:dr 16s ease-in-out infinite alternate;pointer-events:none}@keyframes dr{to{transform:translate(70px,-26px) scale(1.18)}}
+#hrig{perspective:900px;perspective-origin:50% 0}#hph{transform-origin:50% 0;will-change:transform}.m0>*:not(.smk):not(.edge){position:relative}.m0 .msit{z-index:2}
+</style>
+<section class="m0 lt" data-c="#101615"><i class="smk" style="left:-190px;top:30px"></i><i class="smk" style="right:-230px;top:330px;animation-delay:-6s"></i><i class="smk" style="left:-240px;top:700px;animation-delay:-11s"></i>
+ <div class="mtop"><span data-n="stormy"></span>Nimbo<select class="lgs" aria-label="Language" onchange="location.href=this.value"><option value="/" selected>EN</option><option value="/fr/">FR</option><option value="/es/">ES</option><option value="/ar/">ع</option></select><a href="https://getnimbo.pages.dev">Start free</a></div>
+ <h1>Vape less.<br>Then not at all.</h1><p class="p">Nimbo helps you wait a little longer between vapes, until you don’t need it any more.</p>
+ <a class="btn" href="https://getnimbo.pages.dev">Start free</a><div class="mst"><button class="st" data-ms="0"></button></div>
+ <div id="hrig"><button class="msit" id="msit" aria-label="Say hi to Nimbo"></button><div class="mph" id="hph" style="width:min(78vw,320px)"><img src="/img/d-wait-en.webp" width="804" height="1748" alt="Nimbo’s Today screen"></div></div>
+ <svg class="edge" data-e="#123B4A"></svg></section>
+
+<style>
+.m1{background:#123B4A}.mob .qt{font-size:clamp(34px,11.4vw,54px);line-height:1.1;letter-spacing:-.055em;padding-top:14px}.gap{margin-top:22px;display:grid;gap:22px}.gap b{display:flex;justify-content:space-between;font-size:17px}.gap b span{font-weight:500;color:#DCECF1}.gap div div{position:relative;height:30px;margin-top:8px}.gap div div::before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;border-radius:1px;background:rgba(255,255,255,.22)}
+.gap i{position:absolute;top:6px;width:18px;height:18px;margin-left:-9px;border-radius:9px;background:var(--coral);transition:left 1.1s var(--ease)}
+</style>
+<section id="m-why" class="m1 lt" data-c="#123B4A"><h2 class="qt" id="qt">You don’t have to stop today. Just wait a little longer than last time.</h2><p class="p" style="margin-top:34px;font-weight:600">What that looks like. Every dot is a vape:</p>
+ <div class="gap" id="gap"><div><b>Week 1 <span>every hour</span></b><div data-d="12"></div></div><div><b>Week 4 <span>every 2 hours</span></b><div data-d="6"></div></div><div><b>Week 8 <span>every 4 hours</span></b><div data-d="3"></div></div></div>
+ <p style="margin-top:22px;font-size:15px;color:#DCECF1">An example. You pick your own pace.</p><svg class="edge" data-e="#165A80"></svg></section>
+
+<style>
+.m2{background:linear-gradient(#165A80,#1B6796 55%,#2A7AB2)}.m2 h2{margin-bottom:4px}.mob .m2{padding-bottom:44px}
+.pin{height:330vh;height:calc(230vh + 100svh);position:relative}.box{--h:100vh;--w:min(100vw - 72px,(var(--h) - 214px)*.4621 + 18px);position:sticky;top:18px;height:calc(var(--h) - 36px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}@supports(height:100svh){.box{--h:100svh}}
+.cap{position:relative;width:100%;height:112px;flex:none}.cap div{position:absolute;left:0;right:0;bottom:20px;opacity:0;transform:translateY(22px);transition:opacity .35s,transform .5s var(--ease)}.cap .on{opacity:1;transform:none}.cap .up{transform:translateY(-22px)}.cap h3{font-size:26px;letter-spacing:-.045em}.cap p{font-size:17px;line-height:1.35;color:#DCECF1;margin-top:6px}
+.box .mph{width:var(--w);margin:0;flex:none}.box .scr{position:relative;border-radius:calc(var(--w)*.12);overflow:hidden;aspect-ratio:390/844;background:#0B1F1C}.box .scr img{position:absolute;inset:0;height:100%;border-radius:0;opacity:0;transform:scale(1.05);transition:opacity .4s,transform .8s var(--ease)}.box .scr .on{opacity:1;transform:none}.box .mph{border-radius:calc(var(--w)*.12 + 9px)}
+.pg{display:flex;gap:6px;width:150px;margin-top:18px;flex:none}.pg i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}.pg i::after{content:"";display:block;height:100%;border-radius:3px;background:#fff;transform-origin:0 50%;transform:scaleX(var(--p,0))}
+</style>
+<section id="m-how" class="m2 lt" data-c="#165A80"><h2>How it works</h2>
+ <div class="pin" id="pin"><div class="box"><div class="cap" id="cap"><div class="on"><h3>Log each vape</h3><p>Hold the red button. Nimbo starts your next wait.</p></div><div><h3>See your puffs go down</h3><p>By day, week, month or year.</p></div><div><h3>Craving? Tap once</h3><p>Nimbo breathes with you for three minutes.</p></div><div><h3>Get points for waiting</h3><p>The longer you wait, the higher you climb.</p></div></div>
+ <div class="mph"><div class="scr" id="pscr"><img class="on" src="/img/d-wait-en.webp" width="804" height="1748" alt="Nimbo’s Today screen"><img src="/img/d-stats-en.webp" width="804" height="1748" alt="Puffs a day going down over a month"><img src="/img/d-calm-en.webp" width="804" height="1748" alt="Nimbo breathing with you"><img src="/img/d-rewards-en.webp" width="804" height="1748" alt="A path of levels"></div></div><div class="pg" id="pg" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>
+ <svg class="edge" data-e="#2A7AB2" style="display:none"></svg></section>
+
+<style>
+.m3{background:linear-gradient(#2A7AB2,#3F92CB);text-align:center;padding-top:20px!important;margin-top:-1px}.morb{position:relative;width:min(56vw,230px);aspect-ratio:1;margin:46px auto 44px;display:grid;place-items:center}.morb i{position:absolute;inset:0;border-radius:50%;background:#fff;opacity:.16;transform:scale(var(--s,1))}.morb i+i{transform:scale(calc(var(--s,1)*1.24));opacity:.1}.morb div{position:relative;width:66%;transform:scale(var(--n,1))}.morb svg{width:100%;height:auto}.m3 .btn{background:#fff;color:var(--ink)}#mcue{font:700 26px/1.2 var(--fh);letter-spacing:-.035em;margin-bottom:18px}
+</style>
+<section id="m-try" class="m3 lt" data-c="#2A7AB2"><h2>Try it now</h2><p class="p">Most cravings fade in a few minutes. Breathe with Nimbo while they pass.</p><div class="morb" id="morb"><i></i><i></i><div></div></div><div id="mcue" role="status">Ready when you are</div><button class="btn" id="mgo">Breathe with me</button><svg class="edge" data-e="#BFE3FA"></svg></section>
+
+<style>
+.m4{background:#BFE3FA}.m4 .p{color:#27454F}.mcard{background:#fff;border-radius:32px;padding:22px 20px 18px;margin-top:24px}.mcard .sum{font:700 min(15.5vw,68px)/1 var(--fh);letter-spacing:-.06em}.mcard .vs{display:flex;flex-wrap:wrap-reverse;align-content:flex-start;gap:calc(var(--z)*.42px) calc(var(--z)*.32px);height:112px;margin:16px 0 8px;overflow:hidden}.mcard label{display:flex;justify-content:space-between;font-weight:600;margin-top:8px}.mcard output{font:700 19px var(--fh);letter-spacing:-.03em}.mcard .cur{margin-top:8px}.mcard .cur button{flex:1;background:#E6F0F4;padding:0}.mcard .cur .on{background:var(--ink)}
+</style>
+<section id="m-cost" class="m4" data-c="#BFE3FA"><h2>What does your vape cost you?</h2><div class="mcard" data-z><div class="sum" id="msum" role="status">€648</div><p id="msumt" style="color:#33525E;margin-top:4px">a year, and 72 of these in the bin</p><div class="vs" id="mvs" aria-hidden="true"></div>
+ <label for="mq">Vapes or pods a month<output id="mqo">6</output></label><input type="range" id="mq" min="1" max="20" value="6"><label for="mp">Price of each<output id="mpo">€9</output></label><input type="range" id="mp" min="1" max="40" value="9">
+ <div class="cur" id="mcur" role="group" aria-label="Currency"><button class="on" data-c="€">€</button><button data-c="$">$</button><button data-c="£">£</button><button data-c="MAD">MAD</button></div></div><svg class="edge" data-e="#EFF8FE"></svg></section>
+
+<style>
+.m5{background:#EFF8FE;padding-bottom:40px!important}.mg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}.mob [data-z]{will-change:transform;transform-origin:50% 0}.mg>div{border-radius:30px;padding:22px 20px;overflow:hidden}.mg .wd{grid-column:1/-1}.mg p{font-size:16px;line-height:1.4;margin-top:6px}.mg h3{letter-spacing:-.035em}
+.g1{background:#0D3A4B;color:#fff}.g1 p{color:#CFE4EA}.rg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px;text-align:center;font-size:14.5px;font-weight:600;line-height:1.25}.rg svg{width:100%;height:auto;display:block;margin-bottom:8px}
+.g2{background:#FFD977;color:#3B2600}.g2 ol{list-style:none;counter-reset:w;margin:16px 0 0;padding:0;font-weight:600;font-size:17px}.g2 li{counter-increment:w;display:flex;align-items:center;gap:12px;padding:5.500px 0;line-height:1.25}.g2 li::before{content:counter(w);flex:none;width:32px;height:32px;border-radius:16px;display:grid;place-items:center;background:#3B2600;color:#FFD977;font:700 14px var(--fh)}
+.g3{background:#6B4BD8;color:#fff}.g3 b{display:block;font:700 54px/1 var(--fh);letter-spacing:-.06em}.g3 p{color:#EDE7FF}.g4{background:#0B1F1C;color:#fff}.g4 svg{width:100%;height:auto;margin-bottom:10px}.g4 p{color:#CFE4DE}.g5{background:var(--coral);color:#2B0A05}.g5 span{font:700 clamp(19px,5.6vw,24px)/1.5 var(--fh);letter-spacing:-.04em}.g5 [lang=ar]{font-family:UA,DA,sans-serif;letter-spacing:0;font-weight:600}.g5 div{display:grid;grid-template-columns:1fr 1fr;margin-top:8px}
+</style>
+<section class="m5" data-c="#EFF8FE" id="m-features"><h2>What you get</h2><div class="mg">
+ <div class="wd g1" data-z><h3>Watch your body recover</h3><p>Hour by hour since your last vape.</p><div class="rg" id="rg"></div></div>
+ <div class="wd g2" data-z><h3>A 7-day course to start</h3><p>One small lesson a day, about 4 minutes.</p><ol><li>Find your real reason</li><li>Spot what sets you off</li><li>Get through a craving</li><li>Make the wait longer</li><li>Move for two minutes</li><li>Lower your nicotine safely</li><li>Get back up after a bad day</li></ol></div>
+ <div class="wd g6" data-z><h3>Better with a friend</h3><p>Check in every day, text each other, and call when it’s hard. They never see when you vape.</p><div class="crp"><img loading="lazy" src="/img/d-buddy-en.webp" width="804" height="1748" alt="Two friends and their bridge"></div></div>
+ <div class="wd g7" data-z><h3>Dress Nimbo up</h3><p>You earn points by waiting, never by vaping. Use them for outfits, pets and places.</p><div class="fit" id="mfit" aria-hidden="true"></div></div>
+ <div class="wd g8" data-z><h3>Your day, without opening the app</h3><p>Widgets for your Home Screen and Lock Screen come with the iPhone app.</p><div class="lockw" aria-hidden="true"><b class="lkt">16:43</b><div class="lkr"><span><small>Next window</small><b>17:55</b><i><u></u></i></span><span class="lkc"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="6"/><circle cx="32" cy="32" r="27" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="38 100" transform="rotate(-90 32 32)"/></svg><small>3 of 8 today</small></span></div></div></div>
+ <div class="g3" data-z><b>72</b><h3 style="margin-top:6px">fewer puffs</h3><p>See your progress every week.</p></div>
+ <div class="g4" data-z><span data-n="sleepy"></span><h3>Night owl?</h3><p>Your day ends when you sleep, not at midnight.</p></div>
+ <div class="wd g5" data-z><h3>In your language</h3><div><span>English</span><span lang="fr">Français</span><span lang="es">Español</span><span lang="ar">العربية</span></div></div>
+</div><p data-z style="margin-top:14px;font-size:15px;color:#33525E">Numbers and screens show sample data.</p></section>
+
+<style>
+.m6{background:#EFF8FE;padding:30px 0 92px!important}.m6 h2{margin:0 22px}.ml{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:22px 22px 0;scroll-padding:0 22px;scrollbar-width:none}.ml::-webkit-scrollbar{display:none}.ml div{flex:none;width:158px;border-radius:28px;padding:18px 12px 18px;text-align:center;scroll-snap-align:start}.ml svg{width:104px;height:auto;margin:0 auto 10px}.ml p{font-size:15px;line-height:1.35;margin-top:4px}.ml h3{font-size:19px}
+</style>
+<section class="m6" data-c="#EFF8FE"><h2>Nimbo clears up as you do</h2><div class="ml" id="ml" tabindex="0" aria-label="The eight levels, from Smoke to Free"></div><svg class="edge" data-e="#FFFFFF"></svg></section>
+
+<style>
+.m7{background:#fff;padding-top:44px!important}.m7 ul{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:18px}.m7 li{display:grid;grid-template-columns:52px 1fr;column-gap:15px;align-items:center;line-height:1.35}.m7 li b{font-size:18px}.m7 li span{color:#33525E;font-size:16.500px;display:block}.m7 li svg{width:52px;height:52px;padding:13px;border-radius:18px;background:#DCEEFB;fill:none;stroke:#15609F;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<section class="m7" data-c="#FFFFFF"><h2>Your log stays yours</h2><ul id="m7"></ul><p style="margin-top:22px"><a href="https://getnimbo.pages.dev/privacy.html" style="font-weight:600">Read the privacy policy</a></p><svg class="edge" data-e="#0F2B33"></svg></section>
+
+<style>
+.m8{background:#0F2B33;padding-top:44px!important}.m8 .seg{display:flex;margin-top:22px}.m8 .seg button{flex:1}.m8 ol{list-style:none;counter-reset:s;margin:24px 0 26px;padding:0;display:grid;gap:18px}.m8 li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;line-height:1.35}.m8 li::before{content:counter(s);grid-row:span 2;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--mint);color:#06251F;font:700 18px var(--fh)}.m8 li b{font-size:18px}.m8 li span{color:#D3E4E8;font-size:16.500px}
+.mhd{display:flex;align-items:center;gap:16px}.mhd img{width:76px;height:76px;border-radius:19px;flex:none}
+</style>
+<section class="m8 lt" data-c="#0F2B33" id="m-get"><div class="mhd"><img src="/img/icon.png" width="76" height="76" alt="Nimbo app icon"><h2>Put it on your phone</h2></div><p class="p">It works today. The App Store version is on its way.</p><div class="seg" id="mos" role="group" aria-label="Your phone"><button class="on">iPhone</button><button>Android</button></div><ol id="mstep"></ol><a class="btn" href="https://getnimbo.pages.dev">Start free</a><svg class="edge" data-e="#EFF8FE"></svg></section>
+
+<style>.m9{background:#EFF8FE;padding-top:40px!important}.m9 .faq{margin-top:14px}.m9 .faq summary{padding:18px 40px 18px 0;font-size:18.500px}.m9 .faq details p{padding:0 10px 20px 0;font-size:17px}</style>
+<section class="m9" data-c="#EFF8FE"><h2>Questions</h2><div class="faq" id="mfaq"></div><svg class="edge" data-e="#8CCDF5"></svg></section>
+
+<style>.mz{background:linear-gradient(#8CCDF5,#E9F4F6 60%,#FFE7B3);text-align:center;padding-top:36px!important;padding-bottom:110px!important}.mz span{will-change:transform;display:block;width:210px;margin:0 auto 8px}.mz span svg{width:100%;height:auto}.mz .btn{margin-top:22px}.mft{background:#fff;padding:14px 22px 40px;font-size:15px;line-height:1.5;color:#33525E}.mft a{display:inline-block;padding:10px 18px 10px 0;font-weight:600}</style>
+<section class="mz" data-c="#8CCDF5"><span id="mfly" data-n="cheer"></span><h2>Clear skies start with one less.</h2><a class="btn" href="https://getnimbo.pages.dev">Start free</a><svg class="edge" data-e="#FFFFFF"></svg></section>
+<div class="mft" data-c="#FFFFFF">Nimbo is for people aged 16 and older who already vape and want to cut down or stop. It doesn’t sell or promote nicotine, and it isn’t medical advice.<br><a href="https://getnimbo.pages.dev/privacy.html">Privacy</a><a href="/support/">Support</a><a href="/delete/">Delete your account</a><a href="#mob">Back to top</a></div>
+</div>
+
+
+<script>
+let clN=0;
 /* ================= the new Nimbo: flat base, two feet, plain shape ================= */
 const NB_BODY='M27 91C18.500 91 13 85.500 13 77.500C13 68 20 61 29 60.500C28.500 38.500 42 23 61.500 23C78.500 23 91 33.500 94 49.500C105 49.500 113 58.500 113 69.500C113 83 107.500 91 98 91Z';
 const SKINS={
@@ -255,7 +393,7 @@ NECK.bag='<path d="M22 62C38 80 66 88 99 80" stroke="#fff" stroke-width="7" fill
 FEET.chunky=two((x,d)=>`<g transform="translate(${x} 97) scale(${d} 1)"><path d="M-8.500-9H3.500q2.500 5.500 9.500 7 6 1 6 6.500H-10Q-10.500-3.500-8.500-9z" fill="#FDFDFF"/><path d="M-9.500-1.500Q0 .5 6.500-5.500l4 2.800Q2 5-10 4z" fill="#FF7FA8"/><path d="M-8.500-9H3.500l1 2.800H-9z" fill="#C9D6E8"/><path d="M-11 3.500H20q1.500 7-4 7H-7.500q-5 0-3.500-7z" fill="#fff" stroke="#C6D3E2" stroke-width="1.200"/><path d="M-9.500 7h28" stroke="#9B7BF0" stroke-width="2.600" stroke-linecap="round"/></g>`);
 HATS.ribbon='<g transform="translate(58 27) rotate(-6)"><path d="M0 0C-8-13-22-13-22-5S-9 7 0 0zM0 0C8-13 22-13 22-5S9 7 0 0z" fill="#FF7FA8"/><path d="M-3 1Q-10 8-14 15M3 1Q9 8 11 16" stroke="#F0608F" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M-6-2Q-12-7-17-6M6-2Q12-7 17-6" stroke="#FFC2D6" stroke-width="2.200" stroke-linecap="round" fill="none"/><rect x="-5" y="-5" width="10" height="10" rx="4" fill="#F0608F"/></g>';
 HATS.cap='<g transform="rotate(-4 62 30)"><path d="M36 38C34 17 46 9 62 9s28 8 26 29z" fill="#FFF3DC"/><path d="M62 9v20M48 13q-6 10-5 24M76 13q6 10 5 24" stroke="#EBD5AE" stroke-width="1.700" fill="none"/><circle cx="62" cy="9" r="3" fill="#EBD5AE"/><path d="M32 40Q62 25 92 40q3 5-3 5Q62 35 35 45q-6 0-3-5z" fill="#E5484D"/><path d="M36 41.500Q62 30 88 41.500" stroke="#FF8B8B" stroke-width="1.800" fill="none" stroke-linecap="round"/><g transform="translate(62 22)"><path d="M-4 3Q-2-5 4-6Q3-1 5 3" stroke="#3B9A5B" stroke-width="1.600" fill="none"/><circle cx="-4" cy="4" r="3.400" fill="#E5484D"/><circle cx="5" cy="4" r="3.400" fill="#E5484D"/></g></g>';
-const FITD={skin:'classic',neck:'scarf'},wearNow=()=>{try{return(S.shop&&S.shop.fit)||FITD}catch(e){return FITD}};
+const FITD={skin:'classic'},wearNow=()=>{try{return(S.shop&&S.shop.fit)||FITD}catch(e){return FITD}};
 function cloud(m='happy',w=96,anim=true,shadow=false,fit){fit={...(fit||wearNow())};[['hat',HATS],['eyes',EYES],['neck',NECK],['hand',HAND],['feet',FEET]].forEach(([k,o])=>{if(!o[fit[k]])delete fit[k]});if(w<64&&fit.hand&&!HAND[fit.hand].foot)delete fit.hand;const g='c'+(clN++),sk0=SKINS[fit.skin]||SKINS.classic,sad=m==='sad'||m==='stormy',cl0=!fit.skin||fit.skin==='classic';
   const sk=cl0&&m==='sad'?{...sk0,a:'#E4ECF3',b:'#BCCBD9',r:'#8CA3B7',f:'#8299AE'}:cl0&&m==='stormy'?{...sk0,a:'#AFBDCB',b:'#8093A6',r:'#5B7186',f:'#566B80'}:sk0,K=sk.k,GL=K==='#FFFFFF'?'#2E3F86':'#fff',E=mkEye(K,GL),L=49,R=76;
   const hd=fit.hand&&HAND[fit.hand],hold=hd&&!hd.foot;
@@ -293,31 +431,138 @@ const PLACE={
 const PSKY={beach:[['#8ED4FF','#DDF4FF'],['#0C2742','#1F5A7C']],sahara:[['#FFC48C','#FFEBCB'],['#17153D','#6B4585']],town:[['#FFCFA6','#FFEFDC'],['#1B1838','#6A4468']],snow:[['#A9D8F8','#EFF8FF'],['#101F3E','#3F5F92']]};
 let pgN=0;
 const placeSvg=(p,cls='pls',x='')=>{const d=isDk(),c=PSKY[p][d?1:0],g='p'+(pgN++);return`<svg class="${cls}" viewBox="0 0 390 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true" ${x}><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".75" stop-color="${c[1]}"/></linearGradient></defs>${PLACE[p](d).replace('#pg','#'+g)}${p==='snow'?`<g fill="#fff" class="flk">${[[30,40],[90,90],[150,30],[210,70],[270,24],[330,84],[60,150],[180,130],[300,140],[366,30]].map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="${i%3?2.200:3.200}" opacity=".85"/>`).join('')}</g>`:''}</svg>`};
+</script>
+<script>
+const PHONE=matchMedia('(max-width:860px)');PHONE.addEventListener('change',()=>location.reload());
+if(PHONE.matches){
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],M=$('#mob'),CALM=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=m=>new Promise(r=>setTimeout(r,m));
+/* a cloud edge in the next section's colour joins the sections */
+$$('.mob .edge').forEach((e,i)=>{const X=[[20,30,30],[70,24,26],[118,32,32],[176,24,28],[226,34,30],[282,22,26],[332,32,32],[386,24,28]];e.setAttribute('viewBox','0 0 400 44');e.setAttribute('preserveAspectRatio','none');e.setAttribute('aria-hidden','true');e.innerHTML=`<g fill="${e.dataset.e}"${i%2?' transform="matrix(-1 0 0 1 400 0)"':''}>${X.map(([x,y,r])=>`<circle cx="${x}" cy="${y+8}" r="${r}"/>`).join('')}<rect y="34" width="400" height="12"/></g>`});
+$$('.mob [data-n]').forEach(e=>e.innerHTML=cloud(e.dataset.n,220));
+const st=$$('.desk .hero [data-store]').map(b=>b.innerHTML);$$('[data-ms]').forEach((b,i)=>{b.innerHTML=st[i];b.onclick=()=>$('#m-get').scrollIntoView({behavior:CALM?'auto':'smooth'})});
+/* Nimbo on the phone: tap him and he cheers up */
+const sit=$('#msit'),MO=['stormy','sad','calm','happy','wave','cheer'];let mi=0;const face=()=>sit.innerHTML=cloud(MO[mi],148);face();sit.onclick=()=>{mi=(mi+1)%MO.length;face();if(!CALM)sit.firstChild.animate([{transform:'scale(.86)'},{transform:'scale(1.08)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.34,1.56,.64,1)'})};
+/* dots drift apart */
+$$('#gap [data-d]').forEach(e=>{const n=+e.dataset.d;e.innerHTML=Array.from({length:n+1},(_,k)=>`<i style="left:calc(9px + (100% - 18px)*${(k/n).toFixed(4)})"></i>`).join('')});
+if(!CALM&&'IntersectionObserver'in window){const g=$('#gap'),L=[...g.querySelectorAll('[data-d]')].map(e=>[...e.children].map(i=>[i,i.style.left]));const io=new IntersectionObserver(v=>{if(!v[0].isIntersecting)return;io.disconnect();L.forEach(r=>r.forEach(([i],k)=>{i.style.transition='none';i.style.left=`calc(9px + (100% - 18px)*${(k/12).toFixed(4)})`}));g.offsetWidth;setTimeout(()=>L.forEach(r=>r.forEach(([i,l])=>{i.style.transition='';i.style.left=l})),250)},{threshold:.5});io.observe(g)}
+/* the quote lights up word by word, and is fully lit before it reaches the middle of the screen */
+const qt=$('#qt');if(!CALM)qt.innerHTML=qt.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');const qw=[...qt.children];
+/* everything that moves with the scroll. It follows the finger with a little softness, and only ever moves or scales */
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),out=t=>1-(1-t)**3,pin=$('#pin'),caps=[...$('#cap').children],scr=[...$('#pscr').children],pgs=[...$('#pg').children],hph=$('#hph'),hrig=$('#hrig'),smk=$$('.smk'),Z=$$('.mob [data-z]'),fly=$('#mfly'),rg=$('#rg');let y=scrollY,step=0,ringOn=0;
+function show(k){if(k===step)return;step=k;caps.forEach((e,i)=>{e.classList.toggle('on',i===k);e.classList.toggle('up',i<k)});scr.forEach((e,i)=>e.classList.toggle('on',i===k))}
+function move(){const vh=innerHeight,near=r=>r.bottom>-200&&r.top<vh+200;y+=(scrollY-y)*(CALM?1:.2);if(Math.abs(scrollY-y)<.4)y=scrollY;const lag=scrollY-y;
+ let r=pin.getBoundingClientRect();if(near(r)){const p=cl(-(r.top-18)/(r.height-pin.firstElementChild.offsetHeight))*4;show(Math.min(3,Math.floor(p)));pgs.forEach((e,i)=>e.style.setProperty('--p',cl(p-i).toFixed(3)))}
+ if(!CALM){r=hrig.getBoundingClientRect();if(near(r)){const t=cl((vh*.86-(r.top+lag))/(vh*.72));hph.style.transform=`rotateX(${((1-t)*38).toFixed(2)}deg) scale(${(.84+.16*t).toFixed(4)})`;const o=cl(scrollY/vh,0,3);smk.forEach((e,i)=>e.style.translate=`${(i%2?1:-1)*o*130}px 0`)}
+  Z.forEach(e=>{const q=e.getBoundingClientRect(),off=e._o||0,t=out(cl((vh+30-(q.top-off+lag))/(vh*.42))),o=(1-t)*38;e._o=o;e.style.transform=t<1?`translateY(${o.toFixed(1)}px) scale(${(.93+.07*t).toFixed(4)})`:''});
+  r=fly.parentElement.getBoundingClientRect();if(near(r)){const t=cl((vh-(r.top+lag))/(vh*1.1));fly.style.transform=`translateY(${((1-t)*150).toFixed(1)}px) rotate(${((1-t)*-14).toFixed(1)}deg)`}}
+ r=qt.getBoundingClientRect();if(qw.length&&near(r)){const p=cl((vh*.9-(r.top+lag))/(vh*.5))*(qw.length+1);qw.forEach((e,i)=>e.style.opacity=(.4+.6*cl(p-i)).toFixed(2))}
+ if(!ringOn&&rg.getBoundingClientRect().top<vh*.8){ringOn=1;rings(1)}
+ requestAnimationFrame(move)}
+/* breathe */
+const orb=$('#morb'),nb=orb.querySelector('div'),cue=$('#mcue'),go=$('#mgo');let run=0;nb.innerHTML=cloud('breathe',150,false);
+go.onclick=async()=>{if(run){run=0;return}const me=run=Date.now();nb.innerHTML=cloud('breathe',150,false);go.textContent='Stop';const set=(s,n,ms)=>{[...orb.children].forEach(e=>e.style.transition=`transform ${ms}ms cubic-bezier(.45,.05,.4,1)`);orb.style.setProperty('--s',s);orb.style.setProperty('--n',n)},hold=async t=>{for(let q=0;q<t/100&&run===me;q++)await wait(100);return run===me};
+ let ok=true;for(let k=0;k<3&&ok;k++){cue.textContent='Breathe in';set(1.2,1.2,4000);ok=await hold(4000);if(!ok)break;cue.textContent='Breathe out';set(.84,.88,6000);ok=await hold(6000)}
+ run=0;set(1,1,700);cue.textContent=ok?'Nice. That was half a minute.':'Ready when you are';go.textContent=ok?'Go again':'Breathe with me';nb.innerHTML=cloud(ok?'cheer':'breathe',150,false)};
+/* cost */
+const q=$('#mq'),p=$('#mp'),vs=$('#mvs'),CO=['#FF6B57','#F7B92B','#3DBE86','#2F93E0','#8662E8'];let C='€',was=0;const mon=n=>C==='MAD'?n.toLocaleString('en-US')+' MAD':C+n.toLocaleString('en-US');
+function cost(){const a=+q.value,b=+p.value,n=a*12;[q,p].forEach(e=>e.style.setProperty('--v',(e.value-e.min)/(e.max-e.min)*100+'%'));$('#mqo').textContent=a;$('#mpo').textContent=mon(b);$('#msum').textContent=mon(n*b);$('#msum').style.fontSize=mon(n*b).length>8?'min(11vw,48px)':'';$('#msumt').textContent=`a year, and ${n} of these in the bin`;vs.style.setProperty('--z',Math.min(30,Math.sqrt(vs.clientWidth*112*(.6+.26*n/240)/n/4.4)).toFixed(1));while(vs.children.length>n)vs.lastChild.remove();for(let j=vs.children.length;j<n;j++){const e=document.createElement('i');e.style.background=CO[(j*7+Math.floor(j/5))%5];e.style.animationDelay=Math.min(400,(j-was)*8)+'ms';vs.append(e)}was=n}
+q.oninput=p.oninput=cost;$('#mcur').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=C;C=b.dataset.c;$$('#mcur button').forEach(x=>x.classList.toggle('on',x===b));if((o==='MAD')!==(C==='MAD')){const m=C==='MAD';p.min=m?10:1;p.max=m?400:40;p.step=m?10:1;p.value=m?90:9}cost()};cost();
+/* body rings fill up when you reach them */
+const RG=[['Heart rate',100,'#3DDC97'],['Oxygen',27,'#6FC3FF'],['Taste, smell',4,'#F5C451']];rg.innerHTML=RG.map(([t,v,c])=>`<div><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="12"/><circle class="a" cx="50" cy="50" r="41" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="${v} 100" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-family="U,UA,sans-serif" font-weight="700" font-size="19" letter-spacing="-1" fill="#fff">${v}%</text></svg>${t}</div>`).join('');
+function rings(){if(CALM)return;const A=[...rg.querySelectorAll('.a')],T=[...rg.querySelectorAll('text')],t0=performance.now();(function f(n){const t=out(cl((n-t0)/1300));RG.forEach((g,i)=>{A[i].setAttribute('stroke-dasharray',`${Math.max(.5,g[1]*t)} 100`);T[i].textContent=Math.round(g[1]*t)+'%'});if(t<1)requestAnimationFrame(f)})(t0)}
+$('#mfit').innerHTML=[['wave',{skin:'classic',hat:'studio'}],['proud',{skin:'peach',eyes:'shades',hand:'matcha'}],['cheer',{skin:'mint',hat:'bucket'}]].map(([m,f])=>`<span>${cloud(m,130,false,false,f)}</span>`).join('');
+/* levels */
+$('#ml').innerHTML=[['Smoke','#101615','#2B302D','stormy','Everyone starts here'],['Haze','#0B1F1C','#1D3F3A','sad','Your first honest logs'],['Mist','#0E2F3B','#1C5464','calm','You see your habits'],['Drizzle','#0F4468','#1D6E9B','happy','You wait longer'],['Breeze','#145B94','#2A7AB2','wave','Waiting feels normal'],['Clear sky','#7CC3F3','#D3ECFC','proud','You reach your goal'],['Open air','#A9D9F8','#DDF0FC','cheer','30 good days in a row'],['Free','#79C6F6','#FFE7B3','cheer','14 days, no vape at all']].map((s,i)=>`<div style="background:linear-gradient(${s[1]},${i===7?'#E9F4F6 55%,':''}${s[2]});color:${i<5?'#fff':'#0F2B33'}">${cloud(s[3],104,false)}<h3>${s[0]}</h3><p>${s[4]}</p></div>`).join('');
+/* privacy, steps and questions come from the big page, so the words stay the same */
+$('#m7').innerHTML=$$('.desk #privacy dl>div').map(d=>`<li>${d.querySelector('svg').outerHTML}<div><b>${d.querySelector('dt').textContent}</b><span>${d.querySelector('dd').textContent}</span></div></li>`).join('');
+$('#mfaq').innerHTML=$$('.desk #questions details').map((d,i)=>`<details${i?'':' open'}>${d.innerHTML}</details>`).join('');
+const OS=[[['Open Nimbo in Safari','Tap Start free below'],['Tap the Share button','The square with an arrow pointing up'],['Tap “Add to Home Screen”','Nimbo opens like any other app']],[['Open Nimbo in Chrome','Tap Start free below'],['Tap the three dots','At the top right'],['Tap “Add to Home screen”','It may say “Install app”']]],os=i=>{$('#mstep').innerHTML=OS[i].map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span></li>`).join('');$$('#mos button').forEach((b,j)=>b.classList.toggle('on',j===i))};$('#mos').onclick=e=>{const b=e.target.closest('button');if(b)os($$('#mos button').indexOf(b))};os(/Android/i.test(navigator.userAgent)?1:0);
+/* the browser's own bars take the colour of the section under them */
+const SC=$$('.mob [data-c]'),tc=$('#tc');let last='',tk=0;const tint=()=>{tk=0;let c=SC[0].dataset.c;for(const s of SC)if(s.getBoundingClientRect().top<=4)c=s.dataset.c;if(c!==last){last=c;tc.content=c;document.documentElement.style.backgroundColor=c}};addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(tint)},{passive:true});tint();
+requestAnimationFrame(move);
+}
 
-const T={"wof": "{n} of 8 today", "wp": "{n} puffs", "wmg": "{n} mg of nic", "cin": "Breathe in", "cout": "And slowly out", "cd": "That’s it. You can do this.", "t2": "2h 0m", "dc": ".", "q0": "Tap something. I’ll try it on."},$=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const put=(e,m,w,s,f)=>{e.innerHTML=cloud(m,w||+e.dataset.w,true,!!s,f||{skin:'classic',neck:'scarf'})};
-document.querySelectorAll('[data-n]').forEach(e=>put(e,e.dataset.n,0,e.dataset.s));
-addEventListener('scroll',()=>$('.top').classList.toggle('on',scrollY>30),{passive:true});$('.top').classList.toggle('on',scrollY>30);
-$('#lg').onchange=e=>{try{localStorage.setItem('nl',e.target.value)}catch(x){}location.href=e.target.value};
-const sit=$('#sit');if(sit){
- let ms=['cheer','wink','proud','wave'],mi=0;sit.onclick=()=>put(sit,ms[mi++%4]);
- const st=[...document.querySelectorAll('.steps li')],im=[...document.querySelectorAll('#hph img')];
- const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const k=st.indexOf(e.target);st.forEach((x,i)=>x.classList.toggle('on',i===k));im.forEach((x,i)=>x.classList.toggle('on',i===k))}}),{rootMargin:'-49% 0px -50% 0px'});st.forEach(x=>io.observe(x));
- /* widgets */
- let pf=0,se=3,ss=0;const all=(q,v)=>document.querySelectorAll(q).forEach(x=>x.textContent=v),wd=()=>{all('#wof,.lof',T.wof.replace('{n}',se));all('#wpf,.lpf',T.wp.replace('{n}',18+pf));all('#wmg,.lmg',T.wmg.replace('{n}',((18+pf)*.045).toFixed(1).replace('.',T.dc)))};wd();
- document.querySelectorAll('.plus').forEach(b=>b.onclick=()=>{if(!ss){ss=1;se++}pf++;wd();document.querySelectorAll('.wtm').forEach(x=>x.textContent=T.t2);all('.wat','18:43');$('.wb u').style.width='4%';[b,$('.wl')].forEach(x=>{x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop')});put($('#wn'),'wink',66,1);clearTimeout(b.t);b.t=setTimeout(()=>put($('#wn'),'happy',66,1),1400);navigator.vibrate&&navigator.vibrate(10)});
- /* one breath: 4 seconds in, 6 out */
- const orb=$('#orb'),say=$('#say'),bb=$('#brb');let go=0;const tw=(a,b,ms,f)=>{const t0=performance.now(),ez=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;(function s(t){const u=Math.min(1,Math.max(0,(t-t0)/ms));orb.style.setProperty('--k',a+(b-a)*ez(u));u<1?requestAnimationFrame(s):f()})(t0)};
- bb.onclick=()=>{if(go)return;go=1;bb.style.visibility='hidden';put($('#on'),'breathe');say.textContent=T.cin;tw(0,1,4e3,()=>{say.textContent=T.cout;tw(1,0,6e3,()=>{say.textContent=T.cd;put($('#on'),'cheer');bb.style.visibility='';go=0})})};
- /* dress */
- const IT=[{"s": "neck", "id": "silk", "n": "Silk scarf", "q": "Feel it. Go on. So soft."}, {"s": "hat", "id": "studio", "n": "Studio headphones", "q": "I can’t hear you. It’s perfect."}, {"s": "eyes", "id": "shades", "n": "Sunglasses", "q": "Too cool to vape."}, {"s": "hand", "id": "matcha", "n": "Iced matcha", "q": "It tastes like grass. I love it."}, {"s": "pet", "id": "cat", "n": "Cat", "q": "It picked me. I had no choice."}, {"s": "wrist", "id": "gold", "n": "Gold watch", "q": "It’s always time to look good."}, {"s": "hat", "id": "fez", "n": "Tarbouche", "q": "Very serious now. Very."}, {"s": "feet", "id": "babouches", "n": "Babouches", "q": "Comfort first. Always."}, {"s": "pet", "id": "dragon", "n": "Baby dragon", "q": "It breathes fire. We’re working on it."}, {"s": "skin", "id": "night", "n": "Night sky", "q": "I’ve got stars in me."}, {"s": "place", "id": "beach", "n": "Beach", "q": "I can’t swim. I can float."}, {"s": "place", "id": "sahara", "n": "Desert", "q": "Not a cloud in the sky. Just me."}],VB={hat:'15 -7 96 57',eyes:'27 34 71 36',neck:'12 50 102 58',feet:'20 80 82 34',wrist:'-13 -13 26 26',pet:'-24 -42 48 46',studio:'14 6 96 66',matcha:'102 18 30 56'},SRC={hat:HATS,eyes:EYES,neck:NECK,feet:FEET,wrist:WRIST,pet:PET};
- let fit={skin:'classic',neck:'scarf'};const tl=$('#tiles'),stg=$('#stage'),dn=$('#dn'),qp=$('#quip');
- const th=i=>i.s==='place'?placeSvg(i.id):i.s==='skin'?cloud('happy',70,false,false,{skin:i.id}):`<svg viewBox="${VB[i.id]||VB[i.s]}" aria-hidden="true"><defs><clipPath id="t${i.id}"><path d="${CRES}"/></clipPath></defs>${(i.s==='hand'?(HAND[i.id].b||'')+HAND[i.id].f:SRC[i.s][i.id]).replaceAll('#CRS','#t'+i.id)}</svg>`;
- const draw=(m,q)=>{stg.querySelectorAll(':scope>svg').forEach(x=>x.remove());if(fit.place)stg.insertAdjacentHTML('afterbegin',placeSvg(fit.place));put(dn,m,240,1,fit);qp.textContent=q;[...tl.children].forEach((b,k)=>b.setAttribute('aria-pressed',fit[IT[k].s]===IT[k].id))};
- tl.innerHTML=IT.map((i,k)=>`<button data-k="${k}" class="${i.s==='place'?'pl':''}" aria-label="${i.n}">${th(i)}</button>`).join('');
- tl.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=IT[b.dataset.k];if(fit[i.s]===i.id){delete fit[i.s];if(i.s==='neck')fit.neck='scarf';if(i.s==='skin')fit.skin='classic';return draw('happy',T.q0)}fit={...fit,[i.s]:i.id};draw('cheer',i.q)};
- $('#rnd').onclick=()=>{fit={skin:'classic',neck:'scarf'};let l;[...new Set(IT.map(i=>i.s))].forEach(s=>{const o=IT.filter(i=>i.s===s);if(Math.random()<.6){l=o[Math.random()*o.length|0];fit[s]=l.id}});l=l||IT[4];fit[l.s]=l.id;draw(['cheer','wink','proud'][Math.random()*3|0],l.q)};
- draw('happy',T.q0);
+}else{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;if(CALM)document.documentElement.classList.add('flat');
+/* the eight skies of the app: name, top and bottom colour, smoke, Nimbo's mood, what it takes */
+const SKY=[['Smoke','#101615','#2B302D',1,'stormy','Where everyone starts'],['Haze','#0B1F1C','#1D3F3A',.8,'sad','Your first honest logs'],['Mist','#0E2F3B','#1C5464',.55,'calm','You see your pattern'],['Drizzle','#0F4468','#1D6E9B',.34,'happy','You wait a little longer'],['Breeze','#145B94','#2A7AB2',.16,'wave','Waiting starts to feel normal'],['Clear sky','#7CC3F3','#D3ECFC',.12,'proud','You reach your goal wait'],['Open air','#A9D9F8','#EFF8FE',.16,'cheer','30 days in a row within your limit'],['Free','#79C6F6','#FFE7B3',.2,'cheer','14 days with no vape at all']];
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),SK=SKY.map((s,i)=>{const a=hx(s[1]),b=hx(s[2]);return[a,b,s[3],i===7?hx('#E9F4F6'):a.map((v,k)=>(v+b[k])/2)]}),rgb=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(mix(v,b[i],t)))})`;
+
+/* fill in Nimbo and the repeated parts */
+$('#sit').innerHTML=['stormy','wave','happy','breathe','cheer'].map((m,i)=>`<span class="${i?'':'on'}">${cloud(m,160)}</span>`).join('');
+$('#lung').innerHTML=cloud('breathe',190,false);$('#fly').innerHTML=cloud('cheer',330);
+$('#row').innerHTML=SKY.map((s,i)=>`<div class="lvl" style="background:linear-gradient(${s[1]},${i===7?'#E9F4F6 55%,':''}${s[2]});color:${i<5?'#fff':'#0F2B33'}">${cloud(s[4],210,false)}<h3>${s[0]}</h3><p>${s[5]}</p></div>`).join('');
+const ST=$$('.hero [data-store]').map(b=>b.innerHTML);$$('.get [data-store]').forEach((b,i)=>b.innerHTML=ST[i]);
+$$('.hero [data-store]').forEach(b=>b.onclick=()=>$('#get').scrollIntoView({behavior:CALM?'auto':'smooth'}));$$('.get [data-store]').forEach(b=>{b.disabled=true;b.style.cursor='default'});
+$('#words').innerHTML=$('#words').textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');const WD=$$('#words span');
+/* step 4: the path of skies */
+const PT=[[60,350],[150,318],[214,250],[300,222],[330,140],[262,76],[340,20]];$('#pth').innerHTML=Array.from({length:40},(_,k)=>{const u=k/39*(PT.length-1),i=Math.min(PT.length-2,Math.floor(u)),t=u-i;return`<circle cx="${mix(PT[i][0],PT[i+1][0],t).toFixed(1)}" cy="${mix(PT[i][1],PT[i+1][1],t).toFixed(1)}" r="6.500" fill="#fff" opacity=".25"/>`}).join('')+PT.map(p=>`<circle class="k" cx="${p[0]}" cy="${p[1]}" r="21" fill="#F7B92B"/>`).join('');const PD=$$('#pth circle:not(.k)'),PK=$$('#pth .k');
+
+/* smoke: soft puffs that drift, get pushed by a finger or a breath, and thin out as the air clears */
+const fog=$('#fog'),fx=fog.getContext('2d'),Q=4;let W=0,H=0,P=[],dens=1,mouse={x:-999,y:-999,p:0},blow=0,tint=0;
+const puff=c=>{const s=document.createElement('canvas');s.width=s.height=160;const g=s.getContext('2d');for(let i=0;i<9;i++){const a=i*2.4,r=i?34:0,x=80+Math.cos(a)*r,y=80+Math.sin(a)*r*.8,q=g.createRadialGradient(x,y,0,x,y,46);q.addColorStop(0,`rgba(${c},.2)`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(0,0,160,160)}return s};
+const GREY=puff('158,168,165'),WHITE=puff('255,255,255');
+function size(){W=fog.width=Math.ceil(innerWidth/Q);H=fog.height=Math.ceil((fog.clientHeight||innerHeight)/Q);const n=innerWidth<800?34:58;P=Array.from({length:n},(_,i)=>({x:Math.random()*W,y:Math.random()*H,r:(.16+Math.random()*.2)*Math.max(W,H*.7),v:.05+Math.random()*.12,vx:0,vy:0,a:.45+Math.random()*.55,k:Math.random()}))}
+size();let lastW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lastW){lastW=innerWidth;size()}});
+addEventListener('pointermove',e=>{mouse={x:e.clientX/Q,y:e.clientY/Q,p:1}},{passive:true});
+function smoke(){fx.clearRect(0,0,W,H);mouse.p*=.96;for(const p of P){let f=0,cx=mouse.x,cy=mouse.y,R=W<220?46:70;if(mouse.p>.05){const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy)||1;if(d<R){f=(1-d/R)*.9*mouse.p;p.vx+=dx/d*f;p.vy+=dy/d*f}}
+  if(blow>0){const dx=p.x-W/2,dy=p.y-H/2,d=Math.hypot(dx,dy)||1;p.vx+=dx/d*blow*.5;p.vy+=dy/d*blow*.5}
+  p.vx*=.95;p.vy*=.95;p.x+=p.v+p.vx;p.y+=p.vy-.02;if(p.x-p.r>W)p.x=-p.r;if(p.x+p.r<0)p.x=W+p.r;if(p.y+p.r<0)p.y=H+p.r;if(p.y-p.r>H)p.y=-p.r;
+  const al=cl(dens*1.5-p.k*.5)*p.a;if(al<.02)continue;fx.globalAlpha=al;fx.drawImage(tint>.5?WHITE:GREY,p.x-p.r,p.y-p.r*.72,p.r*2,p.r*1.44)}}
+
+/* scroll */
+const story=$('#story'),hero=$('#hero'),rig=$('#rig'),steps=$$('.stp'),bigs=$$('.big'),scr=$$('#scr img'),sit=$$('#sit>span'),secs=$$('[data-sky]'),nav=$('#nav'),sky=$('#sky'),arc=$('#arc'),ln=$('#ln'),dot=$('#dot'),rng=$('#rng');
+let cur=-1,lvl=-1,bar='',y=scrollY,mood=-1;const LEN=ln.getTotalLength();
+function skyAt(){ // which air are we in, from 0 (Smoke) to 7 (Free)
+  const vh=innerHeight,mid=vh*.5,r=story.getBoundingClientRect();if(r.bottom>vh)return cl(-r.top/(r.height-vh))*3;
+  let v=3;for(const s of secs){const b=s.getBoundingClientRect(),t=cl((mid+vh*.42-b.top)/(vh*.55)),to=+s.dataset.sky;if(t<=0)break;v=mix(v,to,ease(t))}return v}
+function frame(){
+  y+=(scrollY-y)*(CALM?1:.16);if(Math.abs(scrollY-y)<.3)y=scrollY;const vh=innerHeight,small=innerWidth<=860,lag=scrollY-y;
+  const s=skyAt(),i=Math.min(6,Math.floor(s)),t=s-i;sky.style.background=`linear-gradient(${rgb(SK[i][0],SK[i+1][0],t)},${rgb(SK[i][3],SK[i+1][3],t)} 55%,${rgb(SK[i][1],SK[i+1][1],t)})`;{const c=rgb(SK[i][0],SK[i+1][0],t);if(c!==bar){bar=c;$('#tc').content=c;document.documentElement.style.backgroundColor=c}}dens=mix(SK[i][2],SK[i+1][2],t);tint=s>2.6?1:0;if(CALM)fog.style.opacity=dens*.45;
+  const L=Math.round(s);if(L!==lvl){lvl=L;$('#lv').textContent=SKY[L][0];$('#face').innerHTML=cloud(SKY[L][4],42,false);nav.classList.toggle('day',s>4.4)}
+  if(!CALM){const r=story.getBoundingClientRect();if(r.bottom>-vh*.2){const p=cl((-(r.top+lag))/(r.height-vh)),h=ease(cl(p/.15)),rr=(p-.13)/.87*4;
+    hero.style.opacity=1-cl(p/.075);hero.style.transform=`translateY(${-h*90}px)`;hero.style.visibility=p>.09?'hidden':'';
+    const base=small?Math.max(0,hero.offsetTop+hero.offsetHeight+88-rig.offsetTop):Math.max(vh*.2,hero.offsetTop+hero.offsetHeight+160-rig.offsetTop);
+    rig.style.transform=`translateY(${(1-h)*base}px) scale(${mix(small?1:1.08,1,h)})`;
+    const k=p<.1?-1:Math.min(3,Math.floor(cl(rr,0,3.999)));
+    steps.forEach((e,j)=>{const q=rr-j,o=cl((q-.02)/.2)*(j<3?1-cl((q-.8)/.18):1);e.style.opacity=o;e.style.visibility=o?'':'hidden';e.style.transform=`translateY(${small?0:'-50%'}) translateY(${(q<.5?1-cl((q-.02)/.25):-cl((q-.78)/.22)*(j<3))*46}px)`;const g=bigs[j];g.style.opacity=o;g.style.transform=`translateY(-50%) scale(${mix(.86,1,cl(q/.4))})`});
+    if(k!==cur){cur=k;scr.forEach((e,j)=>{e.style.transition='opacity .45s';e.style.opacity=j<=Math.max(0,k)?1:0});sit.forEach((e,j)=>e.classList.toggle('on',j===k+1))}
+    const q0=cl(rr/.8),q1=cl((rr-1)/.75),q3=cl((rr-3)/.8);arc.style.strokeDashoffset=1-q0*.8;$('#arcn').textContent=(m=>m>=60?`${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}`:m+'m')(Math.round(120-q0*79));ln.style.strokeDashoffset=1-q1;const c=ln.getPointAtLength(LEN*q1);dot.setAttribute('cx',c.x);dot.setAttribute('cy',c.y);
+    const z=1+.13*Math.sin(performance.now()/1500);rng.setAttribute('transform',`translate(200 200) scale(${z}) translate(-200 -200)`);
+    PD.forEach((e,j)=>e.setAttribute('opacity',j/39<q3?1:.25));PK.forEach((e,j)=>{const a=cl((q3*7-j)*1.4);e.setAttribute('r',mix(9,21,ease(a)));e.setAttribute('fill',a>.1?'#F7B92B':'#5E95B4')})}
+   const b=$('#words').getBoundingClientRect(),wp=cl((vh*.86+lag-b.top)/(vh*.62));WD.forEach((e,j)=>e.style.opacity=mix(.22,1,cl(wp*WD.length*1.15-j)));
+   const f=$('#end').getBoundingClientRect();$('#fly').style.transform=`translateY(${cl((f.top+lag)/vh,-.3,1)*180}px) rotate(${cl((f.top+lag)/vh,-1,1)*-8}deg)`;
+   smoke()}
+  requestAnimationFrame(frame)}
+if(CALM){smoke()}requestAnimationFrame(frame);
+setTimeout(()=>{blow=.9;setTimeout(()=>blow=0,700)},900); // Nimbo's first breath parts the smoke
+
+/* breathe */
+const orb=$('#orb'),cue=$('#cue'),bgo=$('#bgo');let run=0;const wait=m=>new Promise(r=>setTimeout(r,m));
+async function breathe(){if(run){run=0;return}const me=run=Date.now();bgo.textContent='Stop';const set=(s,n,ms)=>{const L=[...orb.querySelectorAll('i'),$('#lung')];L.forEach(e=>e.style.transition=`transform ${ms}ms cubic-bezier(.45,.05,.4,1)`);orb.style.setProperty('--s',s);orb.style.setProperty('--n',n)};
+  for(let k=0;k<3;k++){cue.textContent='Breathe in';set(1.22,1.2,4000);for(let q=0;q<40&&run===me;q++)await wait(100);if(run!==me)break;cue.textContent='Breathe out';set(.86,.88,6000);blow=.22;for(let q=0;q<60&&run===me;q++)await wait(100);blow=0;if(run!==me)break}
+  const done=run===me;run=0;blow=0;set(1,1,900);cue.textContent=done?'Nice. That was half a minute.':'Ready when you are';bgo.textContent=done?'Go again':'Breathe with me';$('#lung').innerHTML=cloud(done?'cheer':'breathe',190,false)}
+bgo.onclick=()=>{if(!run)$('#lung').innerHTML=cloud('breathe',190,false);breathe()};
+
+/* cost */
+const qn=$('#qn'),pr=$('#pr'),vs=$('#vs'),COL=['#FF6B57','#F7B92B','#3DBE86','#2F93E0','#8662E8'];let C='€',shown=0;
+const mon=n=>C==='MAD'?n.toLocaleString('en-US')+' MAD':C+n.toLocaleString('en-US');
+function cost(){const a=+qn.value,b=+pr.value,n=a*12;[qn,pr].forEach(e=>e.style.setProperty('--v',(e.value-e.min)/(e.max-e.min)*100+'%'));$('#qno').textContent=a;$('#pro').textContent=mon(b);$('#sum').textContent=mon(n*b);$('#sumt').textContent=`a year, and ${n} of these in the bin`;
+  const A=vs.clientWidth*vs.clientHeight*(.5+.36*n/240);vs.style.setProperty('--z',Math.min(46,Math.sqrt(A/n/4.4)).toFixed(1));while(vs.children.length>n)vs.lastChild.remove();for(let j=vs.children.length;j<n;j++){const e=document.createElement('i');e.style.background=COL[(j*7+Math.floor(j/5))%5];e.style.animationDelay=Math.min(500,(j-shown)*9)+'ms';vs.append(e)}shown=n}
+qn.oninput=pr.oninput=cost;$('#cur').onclick=e=>{const b=e.target.closest('button');if(!b)return;const was=C;C=b.dataset.c;$$('#cur button').forEach(x=>x.classList.toggle('on',x===b));if((was==='MAD')!==(C==='MAD')){const m=C==='MAD';pr.min=m?10:1;pr.max=m?400:40;pr.step=m?10:1;pr.value=m?90:9}cost()};cost();
+
+/* levels row */
+const row=$('#row'),lp=$('#lp'),l2=$('#ln2'),mv=d=>row.scrollBy({left:d*314,behavior:CALM?'auto':'smooth'}),ends=()=>{lp.disabled=row.scrollLeft<8;l2.disabled=row.scrollLeft>row.scrollWidth-row.clientWidth-8};lp.onclick=()=>mv(-1);l2.onclick=()=>mv(1);row.onscroll=ends;row.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();mv(1)}if(e.key==='ArrowLeft'){e.preventDefault();mv(-1)}};ends();addEventListener('resize',cost);
+
+/* phone: dots under the feature cards */
+const bn=$('.bento'),dt=$('#dots');dt.innerHTML='<i class="on"></i>'+'<i></i>'.repeat(bn.children.length-1);bn.addEventListener('scroll',()=>{const k=Math.round(bn.scrollLeft/(bn.children[1].offsetLeft-bn.children[0].offsetLeft)),end=bn.scrollLeft>bn.scrollWidth-bn.clientWidth-6;[...dt.children].forEach((e,j)=>e.classList.toggle('on',j===(end?bn.children.length-1:k)))},{passive:true});
+
+/* install steps */
+const OS=[[['Open Nimbo in Safari','Tap Start free below.'],['Tap the Share button','The square with an arrow pointing up.'],['Choose “Add to Home Screen”','Nimbo gets its own icon.']],[['Open Nimbo in Chrome','Tap Start free below.'],['Tap the menu','The three dots at the top right.'],['Choose “Add to Home screen”','It may say “Install app”.']]];
+const os=i=>{$('#steps').innerHTML=OS[i].map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span></li>`).join('');$$('#os button').forEach((b,j)=>b.classList.toggle('on',j===i))};$('#os').onclick=e=>{const b=e.target.closest('button');if(b)os(+b.dataset.o)};os(/Android/i.test(navigator.userAgent)?1:0);
 }
 </script>
-</body></html>
+</body>
+</html>

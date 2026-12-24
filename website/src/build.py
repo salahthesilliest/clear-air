@@ -51,3 +51,6 @@ open(O+'robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {U}/sitemap.x
 open(O+'sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{U}{path(l,p)}</loc></url>' for l in L for p in('','support','delete'))+'</urlset>')
 open(O+'_headers','w').write('/f/*\n  Cache-Control: public, max-age=31536000, immutable\n/img/*\n  Cache-Control: public, max-age=86400\n')
 open(O+'404.html','w').write('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nimbo</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#A8D8F8;color:#102A33;font:600 20px system-ui}a{color:inherit}</style><p>This page drifted away.<br><a href="/">Back to Nimbo</a></p>')
+
+import subprocess,sys
+subprocess.run([sys.executable,W+'old.py'] if 'W' in globals() else [sys.executable,'/home/claude/web/old.py'],check=True)
