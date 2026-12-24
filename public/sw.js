@@ -1,7 +1,7 @@
 // Nimbo offline support: keeps the app opening without internet.
 // The app page is fetched fresh when online and served from the saved copy when offline.
 // Sync calls (/api/...) are never cached.
-const CACHE = 'nimbo-v36';
+const CACHE = 'nimbo-v37';
 const SHELL = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/privacy.html'];
 
 self.addEventListener('install', e => {
@@ -14,7 +14,7 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
-  if (req.method !== 'GET' || url.pathname.startsWith('/api/')) return;
+  if (req.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/gift')) return;
   if (url.origin === location.origin) {
     // network first, saved copy when offline
     e.respondWith(fetch(req).then(res => {

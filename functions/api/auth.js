@@ -68,6 +68,7 @@ export async function onRequest({ request, env }) {
   const there = await count(acc.uid), here = await count(cur);
   if (!there || (!(there.n > 0) && here && here.n > 0)) { // that account's log was deleted, or is empty: this phone's log takes its place
     await DB.prepare('UPDATE accounts SET uid = ?2, mail = ?3 WHERE sub = ?1').bind(sub, cur, label(via, c)).run();
+    await DB.prepare('UPDATE gift SET uid = ?2 WHERE uid = ?1').bind(acc.uid, cur).run();
     return json({ state: 'new' });
   }
   if (here && here.n > 0 && b.merge !== true) return json({ state: 'pick', n: there.n || 0, here: here.n });
@@ -82,7 +83,7 @@ export async function onRequest({ request, env }) {
     DB.prepare('UPDATE accounts SET uid = ?2 WHERE uid = ?1').bind(cur, acc.uid),
     // buddies made on this phone come along
     DB.prepare('UPDATE buds SET a = ?2 WHERE a = ?1').bind(cur, acc.uid), DB.prepare('UPDATE buds SET b = ?2 WHERE b = ?1').bind(cur, acc.uid), DB.prepare('DELETE FROM buds WHERE a = b'),
-    DB.prepare('UPDATE push SET uid = ?2 WHERE uid = ?1').bind(cur, acc.uid), DB.prepare('UPDATE bud_wit SET whose = ?2 WHERE whose = ?1').bind(cur, acc.uid),
+    DB.prepare('UPDATE push SET uid = ?2 WHERE uid = ?1').bind(cur, acc.uid), DB.prepare('UPDATE gift SET uid = ?2 WHERE uid = ?1').bind(cur, acc.uid), DB.prepare('UPDATE bud_wit SET whose = ?2 WHERE whose = ?1').bind(cur, acc.uid),
     DB.prepare('UPDATE bud_msg SET uid = ?2 WHERE uid = ?1').bind(cur, acc.uid), DB.prepare('UPDATE bud_msg SET frm = ?2 WHERE frm = ?1').bind(cur, acc.uid),
     DB.prepare('INSERT INTO alias (id, target) VALUES (?1, ?2) ON CONFLICT(id) DO UPDATE SET target = ?2').bind(raw, acc.uid));
   await DB.batch(L);

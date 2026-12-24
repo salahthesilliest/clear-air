@@ -70,6 +70,7 @@ export async function onRequest({ request, env }) {
       // messages to the team and votes. Safety reports stay
       env.DB.prepare("DELETE FROM fb WHERE uid = ?1 AND kind <> 'report'").bind(id),
       env.DB.prepare('DELETE FROM votes WHERE uid = ?1').bind(id),
+      env.DB.prepare("UPDATE gift SET uid = 'gone' WHERE uid = ?1").bind(id),
       ...['bud_state', 'bud_code', 'bud_try', 'push'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE uid = ?1`).bind(id)),
     ]);
     return json('{"ok":true}');
