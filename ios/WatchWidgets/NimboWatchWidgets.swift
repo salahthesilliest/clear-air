@@ -51,7 +51,9 @@ struct FaceHelp: Widget {
 
 struct FaceWindowView: View {
     var now: Moment
-    @Environment(\.widgetFamily) private var family
+    var drawn: WidgetFamily? = nil // only for checking the pictures
+    @Environment(\.widgetFamily) private var here
+    private var family: WidgetFamily { drawn ?? here }
 
     var body: some View {
         Group {
