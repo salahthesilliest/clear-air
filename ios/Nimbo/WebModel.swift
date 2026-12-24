@@ -18,7 +18,7 @@ final class WebModel: NSObject, ObservableObject {
     private var savedFile: URL?
     private let buzz = Buzz()
 
-    lazy var view: WKWebView = {
+    lazy var view: NimboWeb = {
         let config = WKWebViewConfiguration()
         config.limitsNavigationsToAppBoundDomains = true // lets Nimbo keep an offline copy
         config.allowsInlineMediaPlayback = true
@@ -26,7 +26,7 @@ final class WebModel: NSObject, ObservableObject {
         config.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.addScriptMessageHandler(Handler(self), contentWorld: .page, name: "nimbo")
 
-        let web = WKWebView(frame: .zero, configuration: config)
+        let web = NimboWeb(frame: .zero, configuration: config)
         web.navigationDelegate = self
         web.uiDelegate = self
         web.isOpaque = false
@@ -67,6 +67,8 @@ final class WebModel: NSObject, ObservableObject {
         switch body["k"] as? String {
         case "haptic":
             buzz.play(body["e"] as? [[Double]] ?? [[0, 0.5, 0.5]])
+        case "keys":
+            view.keyBar = body["bar"] as? Bool ?? true
         case "pending":
             // what the widgets, the Lock Screen and the icon's menu asked for while Nimbo was closed
             let go = Store.go
@@ -212,6 +214,12 @@ extension WebModel: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
         guard let file = savedFile else { return }
         top?.present(UIActivityViewController(activityItems: [file], applicationActivities: nil), animated: true)
     }
+}
+
+/// Leaves out the strip with arrows above the keyboard where Nimbo doesn't need it
+final class NimboWeb: WKWebView {
+    var keyBar = true
+    override var inputAccessoryView: UIView? { keyBar ? super.inputAccessoryView : nil }
 }
 
 struct WebView: UIViewRepresentable {
