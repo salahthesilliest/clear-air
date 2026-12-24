@@ -35,6 +35,21 @@ struct Draw {
             let r = ImageRenderer(content: v); r.scale = 3
             try? r.uiImage?.pngData()?.write(to: out.appendingPathComponent("lock-\(name).png"))
         }
+        // the ones made of buttons, in two languages
+        for (name, m) in [all[0], all[2]] {
+            for scheme in [ColorScheme.light, .dark] {
+                func card(_ f: WidgetFamily, _ w: Double) -> some View {
+                    QuickView(now: m).padding(16).frame(width: w, height: 170).background(Look(dark: scheme == .dark).sky).clipShape(RoundedRectangle(cornerRadius: 24)).previewFamily(f)
+                }
+                let v = HStack(spacing: 14) { card(.systemSmall, 170); card(.systemMedium, 364) }.environment(\.colorScheme, scheme).padding(14).background(Color(scheme == .dark ? 0x101820 : 0xC9DCE6))
+                let r = ImageRenderer(content: v); r.scale = 3
+                try? r.uiImage?.pngData()?.write(to: out.appendingPathComponent("quick-\(name)-\(scheme == .dark ? "dark" : "light").png"))
+            }
+            let v = HStack(spacing: 8) { LockLogView(now: m).frame(width: 164, height: 72); LockButton(now: m, whole: false).frame(width: 72, height: 72); LockButton(now: m, whole: true).frame(width: 72, height: 72) }
+                .environment(\.colorScheme, .dark).foregroundStyle(.white).padding(16).background(Color(0x35506B))
+            let r = ImageRenderer(content: v); r.scale = 3
+            try? r.uiImage?.pngData()?.write(to: out.appendingPathComponent("locklog-\(name).png"))
+        }
         print("drawn")
     }
 
@@ -54,6 +69,7 @@ struct Draw {
         check("next window skips the night", st(snap(last: base), [15 * h], 15 * h).next.timeIntervalSince1970 * 1000 == 25 * h)
         check("limit reached waits for the morning", st(snap(7, last: base), [5 * h], 5 * h).next.timeIntervalSince1970 * 1000 == 24 * h)
         check("4 taps are 4 puffs in one session", { let x = st(snap(last: base), [base + 3 * h, base + 3 * h + 5000, base + 3 * h + 9000, base + 3 * h + 20000], base + 4 * h); return x.n == 4 && x.session == 4 && x.puffs == 4 }())
+        check("a session button adds all its puffs", { let x = Status(snap(last: base), logs: [QuickLog(id: "w0", t: base + 3 * h, puffs: 5)], undone: [], latest: nil, now: Date(timeIntervalSince1970: (base + 3 * h) / 1000)); return x.n == 4 && x.session == 5 && x.puffs == 5 }())
         check("a new day starts at 0", st(snap(last: base), [], 21 * h).n == 0)
         check("a log after the day ends is 1", st(snap(last: base), [21 * h], 21 * h).n == 1)
     }

@@ -6,101 +6,15 @@ import WidgetKit
 struct NimboWidgets: WidgetBundle {
     var body: some Widget {
         HomeWidget()
+        QuickWidget()
         NextWidget()
         TodayWidget()
         RingWidget()
+        LockLogWidget()
+        LockPuffWidget()
+        LockSessionWidget()
         LogControl()
-    }
-}
-
-// MARK: Time
-
-struct Moment: TimelineEntry {
-    var date: Date
-    var status: Status?
-    var snap: Snap?
-    var txt: [String: String] { snap?.txt ?? [:] }
-    var lang: String { snap?.lang ?? "en" }
-    func say(_ key: String, _ other: String) -> String { txt[key] ?? other }
-    func puffs(_ n: Int) -> String { snap?.puffs(n) ?? "\(n) puffs" }
-    /// "3 of 8 today"
-    var count: String { String(format: say("of", "%1$@ of %2$@ today"), "\(status?.n ?? 0)", "\(status?.limit ?? 0)") }
-
-    static let sample: Moment = {
-        let now = Date.now, ms = now.timeIntervalSince1970 * 1000
-        let s = Snap(last: ms - 50 * 6e4, next: ms + 72 * 6e4, gap: 122 * 6e4, n: 3, limit: 8, puffs: 5, day: ms + 6 * 36e5, quit: 0, sleep: [], txt: [:], lang: "en", pn: 21, sp: 4, mg: 2.1, mgp: 0.1)
-        return Moment(date: now, status: Status(s, logs: [], undone: [], latest: nil, now: now), snap: s)
-    }()
-}
-
-struct Clock: TimelineProvider {
-    func placeholder(in context: Context) -> Moment { .sample }
-    func getSnapshot(in context: Context, completion: @escaping (Moment) -> Void) {
-        completion(context.isPreview && Store.snap == nil ? .sample : moments().first!)
-    }
-    func getTimeline(in context: Context, completion: @escaping (Timeline<Moment>) -> Void) {
-        completion(Timeline(entries: moments(), policy: .after(.now.addingTimeInterval(6 * 3600))))
-    }
-
-    /// Now, a few steps while the ring fills, the moment the window opens, and the start of a new day
-    private func moments() -> [Moment] {
-        let now = Date.now
-        guard let s = Store.snap else { return [Moment(date: now)] }
-        let logs = Store.logs, undone = Store.undone, latest = Store.latest
-        func at(_ d: Date) -> Moment { Moment(date: d, status: Status(s, logs: logs, undone: undone, latest: latest, now: d), snap: s) }
-        let first = at(now)
-        var dates: Set<Date> = [Date(timeIntervalSince1970: s.day / 1000)]
-        if let st = first.status {
-            if let undo = st.undo { dates.insert(undo) }
-            if st.next > now {
-                dates.insert(st.next)
-                let step = max(120, st.next.timeIntervalSince(now) / 24)
-                var d = now.addingTimeInterval(step)
-                while d < st.next { dates.insert(d); d.addTimeInterval(step) }
-            }
-        }
-        return [first] + dates.filter { $0 > now }.sorted().map(at)
-    }
-}
-
-// MARK: Look
-
-extension Color {
-    init(_ hex: UInt32) { self.init(red: Double(hex >> 16 & 255) / 255, green: Double(hex >> 8 & 255) / 255, blue: Double(hex & 255) / 255) }
-}
-
-struct Look {
-    let dark: Bool
-    var sky: LinearGradient {
-        LinearGradient(colors: dark ? [Color(0x123B4A), Color(0x0F2E33), Color(0x0B1F1C)] : [Color(0x8FCBF1), Color(0xCFE9F8), Color(0xF3F8FA)], startPoint: .top, endPoint: .bottom)
-    }
-    var text: Color { dark ? Color(0xEAF4F1) : Color(0x0F2B33) }
-    var soft: Color { dark ? Color(0xB4CBC6) : Color(0x3E5A64) }
-    var track: Color { dark ? .white.opacity(0.16) : Color(0x14465F).opacity(0.14) }
-    var green: Color { dark ? Color(0x3DDC97) : Color(0x1FA971) }
-    var blue: Color { dark ? Color(0x6FC3FF) : Color(0x2F93E0) }
-    var gold: Color { dark ? Color(0xF5C451) : Color(0xF7B92B) }
-    var log: Color { Color(0xD8442F) }
-    var card: Color { dark ? .white.opacity(0.13) : .white.opacity(0.92) }
-}
-
-func title(_ size: CGFloat, _ lang: String) -> Font {
-    lang == "ar" ? .system(size: size, weight: .heavy, design: .rounded) : .custom("Unbounded-Bold", fixedSize: size)
-}
-
-/// Nimbo in what it wears today, or the plain cloud until the app has drawn it
-struct NimboPicture: View {
-    var mood: String
-    var body: some View {
-        Group {
-            if let url = Store.folder?.appendingPathComponent(mood + ".png"), let image = UIImage(contentsOfFile: url.path) {
-                Image(uiImage: image).resizable().widgetAccentedRenderingMode(.fullColor)
-            } else {
-                Image("Nimbo").resizable().widgetAccentedRenderingMode(.fullColor)
-            }
-        }
-        .scaledToFit()
-        .accessibilityHidden(true)
+        SessionControl()
     }
 }
 
@@ -251,6 +165,90 @@ struct HomeView: View {
     }
 }
 
+// MARK: Quick log, Home Screen
+
+/// Made of buttons: a puff, two, three, or a whole session, without opening Nimbo.
+struct QuickWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "quick", provider: Clock()) { QuickView(now: $0) }
+            .configurationDisplayName("Quick log")
+            .description("Add a puff or a whole session with one tap.")
+            .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+struct QuickView: View {
+    var now: Moment
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var scheme
+    private var look: Look { Look(dark: scheme == .dark) }
+    private var wide: Bool { family != .systemSmall }
+
+    var body: some View {
+        Group {
+            if let st = now.status {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 10) {
+                        if wide { NimboPicture(mood: st.undo == nil ? "wave" : "happy").frame(width: 62, height: 62).padding(.vertical, -6) }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(now.puffs(st.puffs)).font(title(wide ? 22 : 17, now.lang)).contentTransition(.numericText())
+                                .foregroundStyle(look.text).lineLimit(1).minimumScaleFactor(0.55)
+                            if wide || st.undo == nil {
+                                Text(now.count).font(.system(size: 13, weight: .semibold)).foregroundStyle(look.soft).lineLimit(1).minimumScaleFactor(0.7)
+                            }
+                            if !wide, st.undo != nil { undo }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        if wide, st.undo != nil { undo }
+                    }
+                    Spacer(minLength: 4)
+                    if wide {
+                        HStack(spacing: 8) {
+                            plus(1); plus(2); plus(3)
+                            session.frame(maxWidth: .infinity).layoutPriority(1)
+                        }
+                    } else {
+                        VStack(spacing: 7) {
+                            HStack(spacing: 7) { plus(1); plus(2) }
+                            session
+                        }
+                    }
+                }
+            } else {
+                Text("Open Nimbo to start").font(.system(size: 14, weight: .semibold)).multilineTextAlignment(.center).foregroundStyle(look.text)
+            }
+        }
+        .environment(\.layoutDirection, now.lang == "ar" ? .rightToLeft : .leftToRight)
+        .containerBackground(for: .widget) { look.sky }
+    }
+
+    private var undo: some View {
+        Button(intent: UndoPuff()) {
+            Text(now.say("undo", "Undo")).font(.system(size: 13, weight: .bold)).foregroundStyle(look.text)
+                .padding(.horizontal, 12).frame(minHeight: wide ? 34 : 26).background(look.card, in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+    private func plus(_ n: Int) -> some View {
+        Button(intent: AddPuffs(n)) {
+            Text(verbatim: "+\(n)").font(.system(size: wide ? 21 : 19, weight: .heavy, design: .rounded)).foregroundStyle(look.text)
+                .frame(maxWidth: .infinity, minHeight: wide ? 54 : 42).background(look.card, in: Capsule())
+                .environment(\.layoutDirection, .leftToRight)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(now.puffs(n))
+    }
+    private var session: some View {
+        Button(intent: LogSession()) {
+            Text(now.say("sess", "Session")).font(.system(size: wide ? 17 : 16, weight: .bold)).foregroundStyle(.white)
+                .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 12)
+                .frame(maxWidth: .infinity, minHeight: wide ? 54 : 42).background(look.log, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(now.say("qlog", "Log a session"))
+    }
+}
+
 // MARK: Lock Screen
 
 /// Two slots wide: the hour of the next window, with the wait filling up under it.
@@ -283,7 +281,8 @@ struct RingWidget: Widget {
     }
 }
 
-/// On the Lock Screen a tap only opens Nimbo. It never adds a puff.
+/// The frame every Lock Screen widget sits in. The ones that show the time or the day only open Nimbo;
+/// only the ones made of buttons, below, can log.
 struct LockFrame<Content: View>: View {
     var now: Moment
     @ViewBuilder var content: Content
@@ -376,6 +375,105 @@ struct RingView: View {
     }
 }
 
+// MARK: Quick log, Lock Screen
+
+/// Two slots wide, the longest there is: +1, +2 and a session.
+struct LockLogWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "lock-log", provider: Clock()) { LockLogView(now: $0) }
+            .configurationDisplayName("Quick log")
+            .description("Add a puff or a whole session with one tap.")
+            .supportedFamilies([.accessoryRectangular])
+    }
+}
+
+/// One slot: one puff.
+struct LockPuffWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "lock-puff", provider: Clock()) { LockButton(now: $0, whole: false) }
+            .configurationDisplayName("Add a puff")
+            .description("Adds one puff to Nimbo without opening it.")
+            .supportedFamilies([.accessoryCircular])
+    }
+}
+
+/// One slot: a session.
+struct LockSessionWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "lock-session", provider: Clock()) { LockButton(now: $0, whole: true) }
+            .configurationDisplayName("Log a session")
+            .description("Logs your usual session without opening Nimbo.")
+            .supportedFamilies([.accessoryCircular])
+    }
+}
+
+struct LockLogView: View {
+    var now: Moment
+    var body: some View {
+        LockFrame(now: now) {
+            if let st = now.status {
+                VStack(spacing: 5) {
+                    HStack(spacing: 6) {
+                        Text(now.puffs(st.puffs)).font(.system(size: 15, weight: .heavy, design: .rounded)).contentTransition(.numericText())
+                            .lineLimit(1).minimumScaleFactor(0.65).widgetAccentable()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if st.undo != nil {
+                            Button(intent: UndoPuff()) {
+                                Text(now.say("undo", "Undo")).font(.system(size: 14, weight: .bold)).underline().padding(.leading, 14).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .frame(height: 21)
+                    HStack(spacing: 5) {
+                        Button(intent: AddPuffs(1)) { key("+1").frame(width: 45) }.buttonStyle(.plain).accessibilityLabel(now.puffs(1))
+                        Button(intent: AddPuffs(2)) { key("+2").frame(width: 45) }.buttonStyle(.plain).accessibilityLabel(now.puffs(2))
+                        Button(intent: LogSession()) { key(now.say("sess", "Session")) }.buttonStyle(.plain).accessibilityLabel(now.say("qlog", "Log a session"))
+                    }
+                }
+            }
+        }
+    }
+    private func key(_ t: String) -> some View {
+        Text(verbatim: t).font(.system(size: 16, weight: .heavy, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
+            .padding(.horizontal, 6).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.primary.opacity(0.22), in: Capsule()).contentShape(Capsule())
+            .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+/// The small round button, with today's number under the sign. Right after a tap it shows a tick.
+struct LockButton: View {
+    var now: Moment
+    var whole: Bool
+    var body: some View {
+        LockFrame(now: now) {
+            if let st = now.status {
+                if whole {
+                    Button(intent: LogSession()) { face("cloud.fill", st.n, just(st)) }.buttonStyle(.plain).accessibilityLabel(now.say("qlog", "Log a session"))
+                } else {
+                    Button(intent: AddPuff()) { face(nil, st.puffs, just(st)) }.buttonStyle(.plain).accessibilityLabel(now.say("add", "Add a puff"))
+                }
+            }
+        }
+    }
+    private func just(_ st: Status) -> Bool { st.undo != nil && now.date.timeIntervalSince(st.last ?? .distantPast) < 20 }
+    private func face(_ icon: String?, _ n: Int, _ done: Bool) -> some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            VStack(spacing: 0) {
+                Group {
+                    if done { Image(systemName: "checkmark") } else if let icon { Image(systemName: icon) } else { Text(verbatim: "+1") }
+                }
+                .font(.system(size: icon == nil || done ? 22 : 19, weight: .heavy, design: .rounded)).frame(height: 25).widgetAccentable()
+                Text(verbatim: "\(n)").font(.system(size: 13, weight: .bold, design: .rounded)).contentTransition(.numericText()).opacity(0.8)
+            }
+        }
+        .contentShape(Circle())
+        .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
 /// The same plus for the corners of the Lock Screen, Control Center and the Action button
 struct LogControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
@@ -386,5 +484,18 @@ struct LogControl: ControlWidget {
         }
         .displayName("Add a puff")
         .description("Adds one puff to Nimbo without opening it.")
+    }
+}
+
+/// A whole session, for the same places
+struct SessionControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "log-session") {
+            ControlWidgetButton(action: LogSession()) {
+                Label("Log a session", systemImage: "cloud.fill")
+            }
+        }
+        .displayName("Log a session")
+        .description("Logs your usual session without opening Nimbo.")
     }
 }

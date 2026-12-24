@@ -20,6 +20,10 @@ struct Snap: Codable {
     var mg: Double?       // nicotine today
     var mgp: Double?      // nicotine in one puff
     var puff: [String]?   // "1 puff", "2 puffs"… in the person's language
+    var us: Int?          // how many puffs this person usually takes in one session
+
+    /// What the session button adds
+    var usual: Int { max(1, us ?? 5) }
 
     func puffs(_ n: Int) -> String {
         if n < 1 { return txt["none"] ?? "No puffs today" }
@@ -57,6 +61,20 @@ enum Store {
         get { read("undone") ?? [] }
         set { write("undone", newValue) }
     }
+    /// Every log Nimbo hasn't counted yet. On the watch that includes what the iPhone is still holding
+    static var all: [QuickLog] {
+        #if os(watchOS)
+        let phone: [QuickLog] = read("phone") ?? [], gone = Set(undone), mine = logs
+        return (phone.filter { p in !mine.contains { $0.id == p.id } } + mine).filter { !gone.contains($0.id) }
+        #else
+        return logs
+        #endif
+    }
+    /// Ids that Nimbo has already counted, so the watch can stop showing its own copy
+    static var took: [String] {
+        get { read("took") ?? [] }
+        set { write("took", Array(newValue.suffix(200))) }
+    }
     /// Where Nimbo should go when it opens: log, crave or icons
     static var go: String {
         get { box?.string(forKey: "go") ?? "" }
@@ -70,18 +88,24 @@ enum Store {
         }
     }
 
-    static func add(now: Date = .now) {
+    static func add(_ puffs: Int = 1, now: Date = .now) {
         let t = now.timeIntervalSince1970 * 1000
-        // one tap is one puff
-        let log = QuickLog(id: "w" + UUID().uuidString.lowercased().prefix(12), t: t, puffs: 1)
+        let log = QuickLog(id: "w" + UUID().uuidString.lowercased().prefix(12), t: t, puffs: max(1, min(200, puffs)))
         logs.append(log)
         latest = log
     }
 
     static func undo() {
         guard let latest else { return }
-        if logs.contains(where: { $0.id == latest.id }) { logs.removeAll { $0.id == latest.id } }
-        else { undone.append(latest.id) }
+        let waiting = logs.contains { $0.id == latest.id }
+        logs.removeAll { $0.id == latest.id }
+        #if os(watchOS)
+        // the iPhone may already have it, so it always hears about an undo
+        undone = Array((undone + [latest.id]).suffix(50))
+        _ = waiting
+        #else
+        if !waiting { undone.append(latest.id) }
+        #endif
         // the tap before it can be taken back next
         self.latest = logs.last
     }

@@ -153,14 +153,19 @@ final class WebModel: NSObject, ObservableObject {
               let snap = try? JSONDecoder().decode(Snap.self, from: data) else { return }
         let took = Set(body["took"] as? [String] ?? []), undone = Set(body["undone"] as? [String] ?? [])
         Store.box?.set(data, forKey: "snap")
-        if !took.isEmpty { Store.logs.removeAll { took.contains($0.id) } }
+        if !took.isEmpty {
+            Store.logs.removeAll { took.contains($0.id) }
+            Store.took += took
+        }
         if !undone.isEmpty { Store.undone.removeAll { undone.contains($0) } }
         for (mood, picture) in body["img"] as? [String: String] ?? [:] {
             guard ["happy", "wave", "cheer", "breathe"].contains(mood), let png = Data(base64Encoded: picture),
                   let file = Store.folder?.appendingPathComponent(mood + ".png") else { continue }
             try? png.write(to: file, options: .atomic)
+            PhoneLink.shared.send(picture: file)
         }
         Store.refresh()
+        PhoneLink.shared.send()
         // the menu when you hold the app icon
         UIApplication.shared.shortcutItems = [("log", "qlog", "plus"), ("crave", "crave", "wind"), ("icons", "qicon", "paintpalette")].compactMap { id, key, symbol in
             snap.txt[key].map { UIApplicationShortcutItem(type: id, localizedTitle: $0, localizedSubtitle: nil, icon: UIApplicationShortcutIcon(systemImageName: symbol)) }
