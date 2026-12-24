@@ -2033,7 +2033,7 @@ const fitH=()=>{let h=(window.visualViewport&&visualViewport.height)||innerHeigh
   if(!(below&&typing))R.style.setProperty('--H',app?(below?Math.round(innerHeight)+'px':'100vh'):Math.round(h)+'px');R.classList.add('fit');if(below&&!typing&&scrollY)scrollTo(0,0)};
 fitH();addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);['load','pageshow','orientationchange'].forEach(e=>addEventListener(e,()=>{fitH();setTimeout(fitH,350)}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fitH,150)});addEventListener('focusout',()=>setTimeout(fitH,250));
 
-const BUILD='1798138938';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
+const BUILD='1798139884';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('paused',document.hidden);if(!document.hidden){checkUpdate();if(!busy())render();remindTick()}});setTimeout(checkUpdate,4000);
 addEventListener('resize',()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});document.fonts&&document.fonts.ready.then(()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});
 if(GBACK)setTimeout(()=>toast(GBACK==='back'?'Your log is back.':'You’re signed in. Your log is safe.'),900);
@@ -2448,7 +2448,7 @@ const FREEIC=new Set(['sky','coral','night']),FREEDAYS=2,FREEBUDS=1;
 /* what the phone's shop says; these numbers only show until it answers */
 let OFFER={y:{p:'$29.99',m:'$2.50'},m:{p:'$4.99'},save:50,trial:true,ok:false};
 const toShop=o=>INAPP?webkit.messageHandlers.nimbo.postMessage({k:'plus',...o}).catch(()=>null):Promise.resolve(null);
-function plusSet(h){if(h===undefined||S.plus&&S.plus.src==='gift')return;const was=JSON.stringify(S.plus||null),n=h&&h.k?{k:h.k,until:h.until||0,trial:h.trial||0,src:'ios',t:Date.now()}:(S.plus&&S.plus.src==='ios'?null:S.plus||null);if(JSON.stringify({...n,t:0})===JSON.stringify({...(S.plus||{}),t:0}))return;if(n)S.plus=n;else delete S.plus;if(JSON.stringify(S.plus||null)!==was){save(true);refreshTop();if(!STACK.length)renderTab(TAB,false)}}
+function plusSet(h){if(h===undefined||S.plus&&S.plus.src==='gift')return;const was=JSON.stringify(S.plus||null),/* the shop still counts it although the date has passed: the card failed and Apple is trying again, so Plus stays */ut=h&&h.until&&h.until<Date.now()?sod(Date.now())+3*DAY:(h&&h.until)||0,n=h&&h.k?{k:h.k,until:ut,trial:h.trial||0,src:'ios',t:Date.now()}:(S.plus&&S.plus.src==='ios'?null:S.plus||null);if(JSON.stringify({...n,t:0})===JSON.stringify({...(S.plus||{}),t:0}))return;if(n)S.plus=n;else delete S.plus;if(JSON.stringify(S.plus||null)!==was){save(true);refreshTop();if(!STACK.length)renderTab(TAB,false)}}
 async function plusLoad(){const o=await toShop({do:'offers'});if(!o)return OFFER;if(o.y&&o.m)OFFER={y:o.y,m:o.m,save:o.save||0,trial:o.trial!==false,ok:true};plusSet(o.has||null);return OFFER}
 window.nimboPlus=h=>plusSet(h);
 

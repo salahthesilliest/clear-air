@@ -1,7 +1,7 @@
 // Nimbo offline support: keeps the app opening without internet.
 // The app page is fetched fresh when online and served from the saved copy when offline.
 // Sync calls (/api/...) are never cached.
-const CACHE = 'nimbo-v40';
+const CACHE = 'nimbo-v41';
 const SHELL = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/privacy.html'];
 
 self.addEventListener('install', e => {
