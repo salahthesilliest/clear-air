@@ -1,4 +1,5 @@
 import Foundation
+import AppIntents
 import WatchConnectivity
 import WatchKit
 
