@@ -1,3 +1,4 @@
+import ImageIO
 import SwiftUI
 import UIKit
 import WidgetKit
@@ -94,11 +95,12 @@ enum Looks {
         guard let url, let at = try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate] as? Date else { return nil }
         let key = "\(url.lastPathComponent) \(at.timeIntervalSince1970)" as NSString
         if let image = kept.object(forKey: key) { return image }
-        guard let full = UIImage(contentsOfFile: url.path) else { return nil }
         #if os(watchOS)
-        let image = full.preparingThumbnail(of: CGSize(width: 440, height: 440 * full.size.height / max(1, full.size.width))) ?? full
+        let small = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceShouldCacheImmediately: true, kCGImageSourceThumbnailMaxPixelSize: 460] as CFDictionary
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil), let made = CGImageSourceCreateThumbnailAtIndex(source, 0, small) else { return UIImage(contentsOfFile: url.path) }
+        let image = UIImage(cgImage: made)
         #else
-        let image = full
+        guard let image = UIImage(contentsOfFile: url.path) else { return nil }
         #endif
         kept.setObject(image, forKey: key)
         return image
