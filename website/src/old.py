@@ -136,4 +136,4 @@ import glob
 for f in glob.glob(W+'shotsd/*.webp'):
     n=os.path.basename(f)
     if not n.startswith('today'):shutil.copy(f,O+'img/d-'+n)
-shutil.copy('/tmp/ow/website/site/img/icon.png',O+'img/icon.png')
+pass
