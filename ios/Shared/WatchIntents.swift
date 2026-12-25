@@ -21,14 +21,15 @@ struct AskPuff: SetValueIntent {
     }
 }
 
-struct AskSession: AppIntent {
-    static let title: LocalizedStringResource = "Get ready to log a session"
-    static let openAppWhenRun = false
+/// A widget can't feel a held finger, so "Session" opens Nimbo right on the screen you hold
+struct HoldSession: AppIntent {
+    static let title: LocalizedStringResource = "Hold to log a session"
+    static let openAppWhenRun = true
     static let isDiscoverable = false
-    static var authenticationPolicy: IntentAuthenticationPolicy { .alwaysAllowed }
 
-    func perform() async throws -> some IntentResult {
-        Ask.touch(whole: true)
+    @MainActor func perform() async throws -> some IntentResult {
+        Store.go = "adds"
+        Store.open?("adds")
         return .result()
     }
 }

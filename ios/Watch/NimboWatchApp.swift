@@ -31,8 +31,11 @@ struct Hold {
     var done: Date?
     var title = ""
     var whole = false // a session, not one puff
+    var quick: Date?  // one tap: the water comes up by itself
+    static let rise = 0.5
 
     func level(_ now: Date) -> Double {
+        if let quick, done == nil { let x = min(1, max(0, now.timeIntervalSince(quick) / Hold.rise)); return 1 - pow(1 - x, 2.4) }
         if done != nil { return 1 }
         if let down { return min(1, from + (1 - from) * now.timeIntervalSince(down) / Hold.time) }
         if let up { return max(0, from - now.timeIntervalSince(up) / 0.4) }
@@ -49,6 +52,7 @@ final class WatchModel: ObservableObject {
     @Published var breath = Date.now // when this breathing began
     private var ticks: Task<Void, Never>?
     var kept: QuickLog? // the session whose details are being asked
+    private var many = 1 // puffs added by taps, one after the other
 
     init() {
         #if DEBUG
@@ -69,17 +73,21 @@ final class WatchModel: ObservableObject {
         #endif
         WatchLink.shared.changed = { [weak self] in self?.beat += 1 }
         Store.tell = { await WatchLink.settle() }
+        Store.open = { [weak self] in Store.go = ""; self?.open(URL(string: "nimbo://go/" + $0)!) }
         WatchLink.shared.start()
     }
 
     func refresh() {
         beat += 1
+        let go = Store.go
+        if !go.isEmpty { Store.go = ""; open(URL(string: "nimbo://go/" + go)!) }
         WatchLink.shared.send()
     }
 
     // MARK: Hold to add a puff
 
     func press() {
+        if hold?.quick != nil { return again() }
         guard hold?.done == nil, hold?.down == nil else { return }
         let now = Date.now
         var next = hold ?? Hold()
@@ -127,11 +135,48 @@ final class WatchModel: ObservableObject {
         }
     }
 
-    /// One quick tap inside the app
+    /// One tap: the puff is kept at once, then the screen fills with water and Nimbo cheers
     func add(_ puffs: Int) {
         Store.add(puffs)
-        WKInterfaceDevice.current().play(.success)
+        WKInterfaceDevice.current().play(.click)
         sent()
+        many = puffs
+        ticks?.cancel()
+        var next = Hold()
+        next.quick = .now
+        hold = next
+        page = .log
+        cheer(after: Hold.rise)
+    }
+
+    /// Another tap while Nimbo is still cheering adds another puff
+    private func again() {
+        Store.add(1)
+        many += 1
+        sent()
+        cheer(after: 0)
+    }
+
+    private func cheer(after wait: Double) {
+        ticks?.cancel()
+        ticks = Task {
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+            if Task.isCancelled { return }
+            hold?.title = Moment.current().puffs(many)
+            hold?.done = .now
+            WKInterfaceDevice.current().play(.success)
+            try? await Task.sleep(for: .seconds(1.7))
+            if !Task.isCancelled { hold = nil }
+        }
+    }
+
+    /// The finger rests on "Session": the water starts to rise right there
+    func session(down: Bool) {
+        guard down else { return release() }
+        guard hold == nil else { return }
+        kept = nil
+        hold = Hold(whole: true)
+        press()
     }
 
     /// The details of the session that was just logged
@@ -252,8 +297,11 @@ struct LogPage: View {
                         HStack(spacing: 6) {
                             Button { nimbo.add(1) } label: { key("+1", ink, .white.opacity(0.95)) }
                                 .frame(width: g.size.width * 0.34).accessibilityLabel(now.puffs(1))
-                            Button { nimbo.add(Store.snap?.usual ?? 5) } label: { key(now.say("sess", "Session"), .white, Color(0xC93A2B)) }
-                                .accessibilityLabel(now.say("qlog", "Log a session"))
+                            // hold it, like on the iPhone. A short tap opens the screen that says so
+                            key(now.say("sess", "Session"), .white, Color(0xC93A2B))
+                                .onLongPressGesture(minimumDuration: Hold.time, maximumDistance: 200) { nimbo.held() } onPressingChanged: { nimbo.session(down: $0) }
+                                .accessibilityElement().accessibilityLabel(now.say("qlog", "Log a session")).accessibilityAddTraits(.isButton)
+                                .accessibilityAction { nimbo.session(down: true); nimbo.held() }
                         }
                         .buttonStyle(.plain)
                     }
@@ -357,7 +405,7 @@ struct HoldPage: View {
         .contentShape(Rectangle())
         .onLongPressGesture(minimumDuration: Hold.time, maximumDistance: 200) { nimbo.held() } onPressingChanged: { $0 ? nimbo.press() : nimbo.release() }
         .overlay(alignment: .topLeading) {
-            if hold.done == nil, hold.down == nil {
+            if hold.done == nil, hold.down == nil, hold.quick == nil {
                 Button { nimbo.close() } label: {
                     Image(systemName: "xmark").font(.system(size: 14, weight: .heavy)).foregroundStyle(Color(0x0F2B33)).frame(width: 32, height: 32).background(.white.opacity(0.8), in: Circle())
                 }

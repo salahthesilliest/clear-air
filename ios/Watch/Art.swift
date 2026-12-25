@@ -51,7 +51,9 @@ struct HoldArt: View {
                 words(Color(0x0F2B33), w, h).opacity(done == nil ? 1 : 0)
                 Water(level: level, phase: t * 2.6 + 1.4, wave: 8).fill(Color(0x79C2F6).opacity(0.75))
                 let front = Water(level: level - 0.025 * (1 - level), phase: t * 3.4, wave: 7)
-                front.fill(LinearGradient(colors: [Color(0x3E9FEC), Color(0x1A5FAE)], startPoint: .top, endPoint: .bottom))
+                front.fill(LinearGradient(colors: [Color(0x45C4EE), Color(0x2F86DB), Color(0x3A57C9)], startPoint: .top, endPoint: .bottom))
+                Bubbles(t: t).fill(.white.opacity(0.28)).mask { front }
+                if let done { Puffs(t: done).fill(.white.opacity(0.9 * max(0, 1 - done / 0.75))) }
                 words(.white, w, h).opacity(done == nil ? 1 : 0).mask { front }
                 NimboPicture(mood: done != nil ? "cheer" : level > 0.02 ? "happy" : "wave")
                     .frame(width: w * 0.62, height: w * 0.62)
@@ -77,6 +79,34 @@ struct HoldArt: View {
         Text(hint).font(.system(size: 18, weight: .heavy, design: .rounded)).foregroundStyle(color)
             .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
             .frame(width: w - 28).position(x: w / 2, y: h * 0.83)
+    }
+}
+
+/// Bubbles that keep rising through the water
+struct Bubbles: Shape {
+    var t: Double
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            for i in 0..<16 {
+                let a = Double(i), k = (a * 0.618 + t * (0.16 + 0.05 * Double(i % 4))).truncatingRemainder(dividingBy: 1)
+                let size = 5 + Double(i * 37 % 13), x = Double(i * 71 % 100) / 100 * r.width + sin(t * 1.6 + a) * 5
+                p.addEllipse(in: CGRect(x: x, y: r.height * (1.05 - k * 1.15), width: size, height: size))
+            }
+        }
+    }
+}
+
+/// Little clouds that fly out when something was logged
+struct Puffs: Shape {
+    var t: Double
+    func path(in r: CGRect) -> Path {
+        let k = 1 - pow(1 - min(1, t / 0.75), 3)
+        return Path { p in
+            for i in 0..<12 {
+                let a = Double(i) / 12 * 2 * .pi + 0.2, d = r.width * (0.18 + (i % 2 == 0 ? 0.46 : 0.34) * k), s = (i % 2 == 0 ? 15.0 : 10.0) * (1 - 0.55 * k)
+                p.addEllipse(in: CGRect(x: r.midX + cos(a) * d - s / 2, y: r.height * 0.40 + sin(a) * d - s / 2, width: s, height: s))
+            }
+        }
     }
 }
 

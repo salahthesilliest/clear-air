@@ -274,7 +274,7 @@ struct FaceLogView: View {
                     Toggle(isOn: false, intent: AskPuff()) { Text(verbatim: "+1") }.toggleStyle(Key(size: only ? 32 : 25, color: blue)).frame(maxWidth: only ? .infinity : 66)
                         .accessibilityLabel(now.puffs(1))
                     if !only {
-                        Button(intent: AskSession()) { Text(verbatim: now.say("sess", "Session")) }.buttonStyle(Press(size: 18, color: .white))
+                        Button(intent: HoldSession()) { Text(verbatim: now.say("sess", "Session")) }.buttonStyle(Press(size: 18, color: .white))
                             .accessibilityLabel(now.say("qlog", "Log a session"))
                     }
                 }
