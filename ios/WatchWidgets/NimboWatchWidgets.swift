@@ -291,28 +291,32 @@ struct FaceLogView: View {
                     water(Color(0x1F72C8)).offset(x: away * 1.2)
                 }
                 .widgetAccentable()
-                if let ask = now.ask {
+                if level > 0 {
+                    // one and the same button for the question and for every puff after it, so no tap falls in between
                     Button(intent: ConfirmLog()) {
-                        words(now.puffs(ask.whole ? now.snap?.usual ?? 5 : 1), now.say("again", "Tap again to add"))
-                            .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain).transition(.opacity)
-                } else if let many = now.full {
-                    ZStack {
-                        // the whole widget is the button: every tap is one more
-                        Button(intent: ConfirmLog()) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "checkmark.circle.fill").font(.system(size: 25, weight: .bold)).foregroundStyle(.white)
-                                VStack(alignment: .leading, spacing: 0) {
-                                    Text(now.puffs(many)).font(.system(size: 20, weight: .bold, design: .rounded)).contentTransition(.numericText(value: Double(many)))
-                                    Text(verbatim: "\(now.status?.n ?? 0)/\(now.status?.limit ?? 0)").font(.system(size: 14, weight: .semibold)).opacity(0.85)
+                        ZStack {
+                            Color(0x1F72C8).opacity(0.001)
+                            if let ask = now.ask {
+                                words(now.puffs(ask.whole ? now.snap?.usual ?? 5 : 1), now.say("again", "Tap again to add"))
+                            } else {
+                                HStack(spacing: 8) {
+                                    Image(systemName: "checkmark.circle.fill").font(.system(size: 25, weight: .bold))
+                                    VStack(alignment: .leading, spacing: 0) {
+                                        Text(now.puffs(now.full ?? 1)).font(.system(size: 20, weight: .bold, design: .rounded))
+                                        Text(verbatim: "\(now.status?.n ?? 0)/\(now.status?.limit ?? 0)").font(.system(size: 14, weight: .semibold)).opacity(0.85)
+                                    }
+                                    .lineLimit(1).minimumScaleFactor(0.6)
+                                    Spacer(minLength: 46)
                                 }
-                                .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
-                                Spacer(minLength: 46)
+                                .foregroundStyle(.white).padding(.horizontal, 13)
                             }
-                            .padding(.horizontal, 13).frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
+                        .transaction { $0.animation = nil }
+                    }
+                    .buttonStyle(.plain)
+                    .environment(\.layoutDirection, arabic ? .rightToLeft : .leftToRight)
+                    if now.full != nil {
                         HStack {
                             Spacer(minLength: 0)
                             Button(intent: TakeBack()) {
@@ -322,9 +326,8 @@ struct FaceLogView: View {
                             .buttonStyle(.plain).accessibilityLabel(now.say("undo", "Undo"))
                         }
                         .padding(.horizontal, 13)
+                        .environment(\.layoutDirection, arabic ? .rightToLeft : .leftToRight)
                     }
-                    .transition(.opacity)
-                    .environment(\.layoutDirection, arabic ? .rightToLeft : .leftToRight)
                 }
             }
             .frame(width: w, height: g.size.height)
