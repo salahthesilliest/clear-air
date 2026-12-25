@@ -21,6 +21,7 @@ struct Snap: Codable {
     var mgp: Double?      // nicotine in one puff
     var puff: [String]?   // "1 puff", "2 puffs"… in the person's language
     var us: Int?          // how many puffs this person usually takes in one session
+    var wk: [Int]?        // puffs a day, the last seven days
     var cats: [[String]]? // what can be going on: Nimbo's own name, then the words to show
 
     /// What the session button adds
@@ -68,7 +69,13 @@ enum Store {
         box?.set(try? JSONEncoder().encode(value), forKey: key)
     }
 
-    static var snap: Snap? { read("snap") }
+    static var snap: Snap? {
+        #if targetEnvironment(simulator) && os(watchOS)
+        // no iPhone next to the simulator: sample numbers, so every widget has something to show
+        if box?.data(forKey: "snap") == nil { write("snap", Moment.sample.snap) }
+        #endif
+        return read("snap")
+    }
     /// Puffs tapped on a widget, waiting for Nimbo to open and pick them up
     static var logs: [QuickLog] {
         get { read("logs") ?? [] }

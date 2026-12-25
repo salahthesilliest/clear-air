@@ -470,6 +470,138 @@
           }
         }
       }
+    },
+    "Your sessions today.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes sessions du jour."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus sesiones de hoy."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلساتك اليوم."
+          }
+        }
+      }
+    },
+    "Nimbo and your next window.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimbo et ta prochaine fenêtre."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimbo y tu próxima ventana."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نيمبو وموعد نافذتك القادمة."
+          }
+        }
+      }
+    },
+    "Big +1": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grand +1"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+1 grande"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+1 كبير"
+          }
+        }
+      }
+    },
+    "For your Smart Stack. Touch once, it fills with blue, touch again to add a puff.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour ta pile intelligente. Touche une fois, ça se remplit de bleu, touche encore pour ajouter une taffe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para tu grupo inteligente. Toca una vez, se llena de azul, toca otra vez para sumar una calada."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "للمجموعة الذكية. المس مرة فيمتلئ بالأزرق، ثم المس مرة أخرى لإضافة نفخة."
+          }
+        }
+      }
+    },
+    "Puffs today": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taffes aujourd’hui"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caladas hoy"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نفخات اليوم"
+          }
+        }
+      }
+    },
+    "Today's puffs and your last seven days.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes taffes du jour et des sept derniers jours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus caladas de hoy y de los últimos siete días."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نفخات اليوم وآخر سبعة أيام."
+          }
+        }
+      }
     }
   }
 }

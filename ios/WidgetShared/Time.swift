@@ -28,7 +28,7 @@ struct Moment: TimelineEntry {
 
     static let sample: Moment = {
         let now = Date.now, ms = now.timeIntervalSince1970 * 1000
-        let s = Snap(last: ms - 50 * 6e4, next: ms + 72 * 6e4, gap: 122 * 6e4, n: 3, limit: 8, puffs: 5, day: ms + 6 * 36e5, quit: 0, sleep: [], txt: [:], lang: "en", pn: 21, sp: 4, mg: 2.1, mgp: 0.1)
+        let s = Snap(last: ms - 50 * 6e4, next: ms + 72 * 6e4, gap: 122 * 6e4, n: 3, limit: 8, puffs: 5, day: ms + 6 * 36e5, quit: 0, sleep: [], txt: [:], lang: "en", pn: 21, sp: 4, mg: 2.1, mgp: 0.1, wk: [38, 36, 31, 33, 27, 26, 21])
         return Moment(date: now, status: Status(s, logs: [], undone: [], latest: nil, now: now), snap: s)
     }()
 }

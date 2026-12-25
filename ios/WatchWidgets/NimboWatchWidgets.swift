@@ -11,6 +11,10 @@ struct NimboWatchWidgets: WidgetBundle {
         FacePuff()
         FaceSession()
         FaceHelp()
+        FaceToday()
+        FaceNimbo()
+        FaceOne()
+        FacePuffs()
     }
 }
 
@@ -54,10 +58,50 @@ struct FaceSession: Widget {
 
 struct FaceHelp: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "face-help", provider: Clock()) { FaceButton(now: $0, look: .help) }
+        StaticConfiguration(kind: "face-help", provider: Clock()) { FaceHelpView(now: $0) }
             .configurationDisplayName("Craving help")
             .description("Breathe with Nimbo.")
-            .supportedFamilies([.accessoryCircular, .accessoryCorner])
+            .supportedFamilies([.accessoryCircular, .accessoryCorner, .accessoryRectangular])
+    }
+}
+
+/// Sessions today, inside a ring
+struct FaceToday: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "face-today", provider: Clock()) { FaceTodayView(now: $0) }
+            .configurationDisplayName("Today")
+            .description("Your sessions today.")
+            .supportedFamilies([.accessoryCircular])
+    }
+}
+
+/// Nimbo itself: in the ring, or next to the time of the next window
+struct FaceNimbo: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "face-nimbo", provider: Clock()) { FaceNimboView(now: $0) }
+            .configurationDisplayName("Nimbo")
+            .description("Nimbo and your next window.")
+            .supportedFamilies([.accessoryCircular, .accessoryRectangular])
+    }
+}
+
+/// The long one with only +1
+struct FaceOne: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "face-one", provider: LogClock()) { FaceLogView(now: $0, only: true) }
+            .configurationDisplayName("Big +1")
+            .description("For your Smart Stack. Touch once, it fills with blue, touch again to add a puff.")
+            .supportedFamilies([.accessoryRectangular])
+    }
+}
+
+/// Puffs today and the line of the week
+struct FacePuffs: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "face-puffs", provider: Clock()) { FacePuffsView(now: $0) }
+            .configurationDisplayName("Puffs today")
+            .description("Today's puffs and your last seven days.")
+            .supportedFamilies([.accessoryRectangular])
     }
 }
 
@@ -217,6 +261,7 @@ private struct Front: Shape {
 /// On a watch face the system opens Nimbo for every touch, so there it goes to the screen you hold
 struct FaceLogView: View {
     var now: Moment
+    var only = false // just the +1
 
     private var level: Double { now.ask != nil || now.full ? 1 : 0 }
     private var arabic: Bool { now.lang == "ar" }
@@ -226,10 +271,12 @@ struct FaceLogView: View {
             let w = g.size.width, away = -(w + 45) * (1 - level) * (arabic ? -1 : 1)
             ZStack {
                 HStack(spacing: 7) {
-                    Toggle(isOn: false, intent: AskLog(whole: false)) { Text(verbatim: "+1") }.toggleStyle(Key(size: 25, color: blue)).frame(width: 66)
+                    Toggle(isOn: false, intent: AskLog(whole: false)) { Text(verbatim: "+1") }.toggleStyle(Key(size: only ? 32 : 25, color: blue)).frame(maxWidth: only ? .infinity : 66)
                         .accessibilityLabel(now.puffs(1))
-                    Toggle(isOn: false, intent: AskLog(whole: true)) { Text(verbatim: now.say("sess", "Session")) }.toggleStyle(Key(size: 18, color: .white))
-                        .accessibilityLabel(now.say("qlog", "Log a session"))
+                    if !only {
+                        Toggle(isOn: false, intent: AskLog(whole: true)) { Text(verbatim: now.say("sess", "Session")) }.toggleStyle(Key(size: 18, color: .white))
+                            .accessibilityLabel(now.say("qlog", "Log a session"))
+                    }
                 }
                 .environment(\.layoutDirection, arabic ? .rightToLeft : .leftToRight)
                 .opacity(1 - level)
@@ -317,5 +364,132 @@ struct FaceButton: View {
         .widgetURL(URL(string: "nimbo://go/" + (look == .puff ? "add1" : look == .session ? "adds" : "crave")))
         .environment(\.layoutDirection, .leftToRight)
         .containerBackground(.clear, for: .widget)
+    }
+}
+
+/// A thin ring with anything inside
+private struct Ring<Inside: View>: View {
+    var progress: Double
+    var color: Color
+    @ViewBuilder var inside: (Double) -> Inside
+    var body: some View {
+        GeometryReader { g in
+            let w = min(g.size.width, g.size.height), line = w * 0.08
+            ZStack {
+                Circle().stroke(.white.opacity(0.2), lineWidth: line).padding(line / 2)
+                Circle().trim(from: 0, to: min(1, progress))
+                    .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                    .rotationEffect(.degrees(-90)).padding(line / 2).widgetAccentable()
+                inside(w)
+            }
+            .frame(width: g.size.width, height: g.size.height)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .containerBackground(.clear, for: .widget)
+    }
+}
+
+struct FaceTodayView: View {
+    var now: Moment
+    var body: some View {
+        let n = now.status?.n ?? 0, limit = max(1, now.status?.limit ?? 1)
+        Ring(progress: Double(n) / Double(limit), color: n > limit ? Color(0xF7B92B) : Color(0x3DDC97)) { w in
+            Text(verbatim: "\(n)/\(limit)").font(.system(size: w * 0.32, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                .lineLimit(1).minimumScaleFactor(0.5).frame(width: w * 0.72)
+        }
+        .widgetURL(URL(string: "nimbo://go/today"))
+    }
+}
+
+struct FaceNimboView: View {
+    var now: Moment
+    @Environment(\.widgetFamily) private var family
+    private var open: Bool { now.status.map { $0.quit != nil || $0.isOpen(now.date) } ?? true }
+    var body: some View {
+        if family == .accessoryRectangular {
+            HStack(spacing: 8) {
+                NimboPicture(mood: open ? "wave" : "breathe").frame(width: 70)
+                VStack(alignment: .leading, spacing: 0) {
+                    if let st = now.status, !open {
+                        Text(verbatim: now.say("at", "Next window")).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.65))
+                        Text(st.next, style: .time).font(.system(size: 26, weight: .bold, design: .rounded))
+                    } else {
+                        Text(verbatim: now.say("open", "Your window is open")).font(.system(size: 18, weight: .bold, design: .rounded)).lineLimit(2)
+                    }
+                }
+                .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
+                Spacer(minLength: 0)
+            }
+            .modifier(Card(drawn: false))
+            .environment(\.layoutDirection, now.lang == "ar" ? .rightToLeft : .leftToRight)
+        } else {
+            Ring(progress: now.status?.progress(now.date) ?? 1, color: open ? Color(0x3DDC97) : blue) { w in
+                NimboPicture(mood: open ? "wave" : "breathe").frame(width: w * 0.74)
+            }
+        }
+    }
+}
+
+/// The week as one soft line
+private struct Week: Shape {
+    var days: [Int]
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        guard days.count > 1, let top = days.max(), let low = days.min() else { return p }
+        let at = days.enumerated().map { i, v in
+            CGPoint(x: r.minX + r.width * Double(i) / Double(days.count - 1), y: r.maxY - r.height * Double(v - low) / Double(max(1, top - low)))
+        }
+        p.move(to: at[0])
+        for i in 1..<at.count {
+            let mid = (at[i - 1].x + at[i].x) / 2
+            p.addCurve(to: at[i], control1: CGPoint(x: mid, y: at[i - 1].y), control2: CGPoint(x: mid, y: at[i].y))
+        }
+        return p
+    }
+}
+
+struct FacePuffsView: View {
+    var now: Moment
+    var body: some View {
+        let today = now.status?.puffs ?? 0
+        let week = Array((now.snap?.wk ?? []).dropLast()) + [today]
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: now.say("ptoday", "Puffs today")).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.65))
+                Text(verbatim: "\(today)").font(.system(size: 36, weight: .bold, design: .rounded)).foregroundStyle(.white)
+            }
+            .lineLimit(1).minimumScaleFactor(0.6)
+            Week(days: week).stroke(blue, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                .frame(height: 34).padding(.vertical, 4).widgetAccentable().environment(\.layoutDirection, .leftToRight)
+        }
+        .frame(maxHeight: .infinity)
+        .modifier(Card(drawn: false))
+        .widgetURL(URL(string: "nimbo://go/today"))
+        .environment(\.layoutDirection, now.lang == "ar" ? .rightToLeft : .leftToRight)
+    }
+}
+
+struct FaceHelpView: View {
+    var now: Moment
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.showsWidgetContainerBackground) private var shown
+    @Environment(\.widgetRenderingMode) private var mode
+    private var sky: LinearGradient { LinearGradient(colors: [Color(0x35D08F), Color(0x4F9BF5)], startPoint: .topLeading, endPoint: .bottomTrailing) }
+    var body: some View {
+        if family == .accessoryRectangular {
+            HStack(spacing: 4) {
+                NimboPicture(mood: "happy").frame(width: 68)
+                Text(verbatim: now.say("crave", "I\u{2019}m craving")).font(.system(size: 21, weight: .bold, design: .rounded))
+                    .foregroundStyle(mode == .fullColor ? Color(0x0B2A33) : .white).lineLimit(2).minimumScaleFactor(0.6)
+                Spacer(minLength: 0)
+            }
+            .frame(maxHeight: .infinity).padding(.horizontal, shown ? 0 : 8)
+            .background { if !shown, mode == .fullColor { RoundedRectangle(cornerRadius: 18, style: .continuous).fill(sky) } }
+            .containerBackground(for: .widget) { sky }
+            .widgetURL(URL(string: "nimbo://go/crave"))
+            .environment(\.layoutDirection, now.lang == "ar" ? .rightToLeft : .leftToRight)
+        } else {
+            FaceButton(now: now, look: .help)
+        }
     }
 }
