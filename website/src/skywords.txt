@@ -236,3 +236,13 @@ Logging, your timer and help with cravings are always free. Nimbo Plus adds the 
 It isn’t on sale yet. If you join before the launch, everything stays free for you until 2028.|Il n’est pas encore en vente. Si tu nous rejoins avant la sortie, tout reste gratuit pour toi jusqu’en 2028.|Todavía no está a la venta. Si te unes antes del lanzamiento, todo será gratis para ti hasta 2028.|لم يبدأ بيعه بعد. إن انضممت قبل الإطلاق، يبقى كل شيء مجانياً لك حتى 2028.
 When should I talk to a doctor?|Quand faut-il parler à un médecin ?|¿Cuándo debo hablar con un médico?|متى يجب أن أتحدث مع طبيب؟
 If you’re pregnant, take medicine, have a health condition, or feel very unwell when you stop. Nimbo is a habit tool, not medical care. A doctor or a pharmacist can also tell you about treatments that help.|Si tu es enceinte, si tu prends des médicaments, si tu as un problème de santé ou si tu te sens très mal en arrêtant. Nimbo aide avec les habitudes, ce n’est pas un soin médical. Un médecin ou un pharmacien peut aussi te parler des traitements qui aident.|Si estás embarazada, tomas medicación, tienes un problema de salud o te sientes muy mal al dejarlo. Nimbo ayuda con los hábitos, no es atención médica. Un médico o farmacéutico también puede hablarte de tratamientos que ayudan.|إن كنتِ حاملاً، أو تتناول دواء، أو لديك مشكلة صحية، أو تشعر بتعب شديد عند التوقف. نيمبو أداة للعادات وليس رعاية طبية. ويمكن للطبيب أو الصيدلي أن يخبرك عن علاجات تساعد.
+Coming soon|Bientôt|Muy pronto|قريباً
+I want to play with my kids without running out of breath.|Je veux jouer avec mes enfants sans être à bout de souffle.|Quiero jugar con mis hijos sin quedarme sin aire.|أريد أن ألعب مع أطفالي دون أن ينقطع نفسي.
+Call someone|Appeler quelqu’un|Llamar a alguien|اتصل بشخص
+Text a friend|Écrire à un ami|Escribir a un amigo|راسل صديقاً
+Play a game|Jouer|Jugar un rato|العب قليلاً
+Change place|Changer de lieu|Cambiar de lugar|غيّر المكان
+You made it!|Tu as tenu bon !|¡Lo lograste!|لقد نجحت!
+In the app, this calls someone you trust.|Dans l’app, ça appelle quelqu’un de confiance.|En la app, esto llama a alguien de confianza.|في التطبيق، يتصل هذا بشخص تثق به.
+In the app, this opens your friend’s chat.|Dans l’app, ça ouvre la discussion avec ton ami.|En la app, esto abre el chat con tu amigo.|في التطبيق، يفتح هذا محادثة صديقك.
+In the app, a short game keeps your hands busy.|Dans l’app, un petit jeu occupe tes mains.|En la app, un juego corto te mantiene las manos ocupadas.|في التطبيق، لعبة قصيرة تشغل يديك.
