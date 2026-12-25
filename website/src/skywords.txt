@@ -278,3 +278,4 @@ Your wait grows, week after week.|Ton attente s’allonge, semaine après semain
 1 hour|1 heure|1 hora|ساعة
 2 hours|2 heures|2 horas|ساعتان
 4 hours|4 heures|4 horas|4 ساعات
+Vapes a month|Vapes par mois|Vapers al mes|عدد الأجهزة في الشهر
