@@ -105,6 +105,7 @@ r('<span data-n="stormy"></span>Nimbo<a href=','<span data-n="stormy"></span>Nim
 s=s.replace('margin-right:auto;font:700 19px','margin-inline-end:auto;font:700 19px')
 r('<a href="https://getnimbo.pages.dev/privacy.html">Privacy</a>','<a href="https://getnimbo.pages.dev/privacy.html">Privacy</a><a href="{{SUP}}">Support</a><a href="{{DEL}}">Delete your account</a>',2)
 r("`a year, and ${n} of these in the bin`",'`{{BIN}}`',2);r('a year, and 72 of these in the bin','{{BIN72}}',2)
+OGT=['Meet Nimbo. Vape less, then not at all.','Voici Nimbo. Vapote moins, puis plus du tout.','Conoce a Nimbo. Vapea menos, y luego nada.','تعرّف على نيمبو. دخن أقل، ثم توقف.']
 BIN=['a year, and # of these in the bin','par an, et # de ces objets à la poubelle','al año, y # de estos en la basura','في السنة، و# منها في القمامة']
 CTR={'Coming soon to the':1}
 def tr(h,ix):
@@ -120,7 +121,7 @@ for ix,l in enumerate(L):
     h=s if l=='en' else tr(s,ix)
     alt=''.join(f'<link rel="alternate" hreflang="{x}" href="{U}{path(x)}">' for x in L)+f'<link rel="alternate" hreflang="x-default" href="{U}/">'
     T={t[0]:t for t in TR};d=T['Nimbo shows you when you vape, stretches the time between sessions, and stays with you through every craving.'][ix];tt=T['Vape less. Then not at all.'][ix]
-    h=h.replace('{{SHOP}}',new.shop(ix)).replace('{{HEAD}}',f'<link rel="canonical" href="{U}{path(l)}">{alt}<meta property="og:type" content="website"><meta property="og:url" content="{U}{path(l)}"><meta property="og:title" content="{tt}"><meta property="og:description" content="{d}"><meta property="og:image" content="{U}/img/share.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">')
+    h=h.replace('{{SHOP}}',new.shop(ix)).replace('{{HEAD}}',f'<link rel="canonical" href="{U}{path(l)}">{alt}<meta property="og:type" content="website"><meta property="og:url" content="{U}{path(l)}"><meta property="og:title" content="{OGT[ix]}"><meta property="og:description" content="{d}"><meta property="og:image" content="{U}/img/nimbo-share-{l}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="Nimbo"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">')
     h=h.replace('{{LANGM}}',''.join(f'<option value="{path(x)}"{" selected" if x==l else ""}>{"ع" if x=="ar" else x.upper()}</option>' for x in L))
     if l=='fr':h=h.replace('« ','«\u00a0').replace(' »','\u00a0»');h=re.sub(r'(?<=\w) ([?!])(?=[<\'"])','\u00a0\\1',h)
     h=h.replace('{{LANGS}}',''.join(f'<option value="{path(x)}"{" selected" if x==l else ""}>{NM[x]}</option>' for x in L)).replace('{{SUP}}',path(l,'support')).replace('{{DEL}}',path(l,'delete')).replace('{{LANG}}',l)
