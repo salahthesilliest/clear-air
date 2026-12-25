@@ -257,7 +257,7 @@ struct WatchRoot: View {
                             .containerBackground(for: .tabView) {
                                 TimelineView(.animation(minimumInterval: 1 / 15, paused: !calm)) { clock in BreathSky(t: max(0, clock.date.timeIntervalSince(nimbo.breath))) }
                             }
-                        TodayPage(nimbo: nimbo).containerBackground(Color(0x0F2B33).gradient, for: .tabView).tag(Page.today)
+                        TodayPage(nimbo: nimbo).containerBackground(LinearGradient(colors: [Color(0x2FBF8F), Color(0x1F8FA8), Color(0x2B62B8)], startPoint: .top, endPoint: .bottom), for: .tabView).tag(Page.today)
                     }
                     .tabViewStyle(.verticalPage)
                     if nimbo.hold != nil {
@@ -436,7 +436,7 @@ struct SessionPage: View {
                         pick: { t in if trig.contains(t) { trig.removeAll { $0 == t } } else { trig.append(t) }; WKInterfaceDevice.current().play(.click) },
                         save: { nimbo.session(puffs: Int(puffs.rounded()), mood: mood, trig: trig) })
         }
-        .containerBackground(Color(0x0F2B33).gradient, for: .navigation)
+        .containerBackground(LinearGradient(colors: [Color(0x3E9FEC), Color(0x2F6FD0), Color(0x3A4BB8)], startPoint: .top, endPoint: .bottom), for: .navigation)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button { nimbo.session(puffs: Int(puffs.rounded()), mood: mood, trig: trig) } label: { Image(systemName: "checkmark") }
@@ -467,7 +467,7 @@ struct TodayPage: View {
                 HStack(alignment: .bottom, spacing: 4) {
                     if st.quit == nil, !st.isOpen(now.date) {
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(now.say("at", "Next window")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(0x8FD0F8))
+                            Text(now.say("at", "Next window")).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
                             Text(st.next, style: .time).font(.system(size: 22, weight: .heavy, design: .rounded))
                         }
                         .lineLimit(1).minimumScaleFactor(0.55).frame(maxWidth: .infinity, alignment: .leading)
