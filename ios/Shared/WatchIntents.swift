@@ -33,7 +33,7 @@ struct AskSession: AppIntent {
     }
 }
 
-/// The second touch
+/// The second touch, and every touch after it: one more puff each time, with no waiting in between
 struct ConfirmLog: AppIntent {
     static let title: LocalizedStringResource = "Log it"
     static let openAppWhenRun = false
@@ -41,8 +41,7 @@ struct ConfirmLog: AppIntent {
     static var authenticationPolicy: IntentAuthenticationPolicy { .alwaysAllowed }
 
     func perform() async throws -> some IntentResult {
-        Ask.touch(whole: Store.ask?.whole ?? false)
-        await Store.tell?()
+        if let ask = Store.ask { Ask.touch(whole: ask.whole) } else { Ask.log(1) }
         return .result()
     }
 }
@@ -53,8 +52,11 @@ struct TakeBack: AppIntent {
     static let isDiscoverable = false
 
     func perform() async throws -> some IntentResult {
+        // of several puffs only the last one goes
+        let left = (Store.stream?.n ?? 0) - (Store.latest?.puffs ?? 0)
         Store.undo()
-        Store.refresh()
+        Store.stream = left > 0 ? Stream(t: Date.now.timeIntervalSince1970, n: left) : nil
+        Store.others = true
         await Store.tell?()
         return .result()
     }
@@ -65,10 +67,18 @@ extension Ask {
     static func touch(whole: Bool) {
         guard let ask = Store.ask, ask.whole == whole, Date.now.timeIntervalSince1970 - ask.t < Ask.stays + 3 else {
             Store.ask = Ask(t: Date.now.timeIntervalSince1970, whole: whole)
+            Store.stream = nil
             return
         }
         Store.ask = nil
-        if whole { Store.add(Store.snap?.usual ?? 5, full: true) } else { Store.add(1) }
-        Store.refresh()
+        log(whole ? Store.snap?.usual ?? 5 : 1, full: whole ? true : nil)
+    }
+
+    static func log(_ puffs: Int, full: Bool? = nil) {
+        let now = Date.now.timeIntervalSince1970
+        let before = Store.stream.flatMap { now - $0.t < Stream.stays + 3 ? $0.n : nil } ?? 0
+        Store.add(puffs, full: full)
+        Store.stream = Stream(t: now, n: before + puffs)
+        Store.others = true
     }
 }

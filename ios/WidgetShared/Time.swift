@@ -12,7 +12,7 @@ struct Moment: TimelineEntry {
     var status: Status?
     var snap: Snap?
     var ask: Ask? = nil // only in the long watch widget
-    var full = false    // just logged, the long watch widget is still blue
+    var full: Int? = nil // puffs just logged, the long watch widget is still blue
     var txt: [String: String] { snap?.txt ?? [:] }
     var lang: String { snap?.lang ?? "en" }
     func say(_ key: String, _ other: String) -> String { txt[key] ?? other }

@@ -8,7 +8,7 @@ private func mix(_ a: UInt32, _ b: UInt32, _ k: Double) -> Color {
 }
 private func soft(_ x: Double) -> Double { 0.5 - 0.5 * cos(.pi * min(1, max(0, x))) }
 
-// MARK: Hold to log
+// MARK: Splash
 
 /// Water with a moving surface, up to `level` (0 empty, 1 full)
 struct Water: Shape {
@@ -32,14 +32,12 @@ struct Water: Shape {
     }
 }
 
-struct HoldArt: View {
+struct SplashArt: View {
     var level: Double
     var t: Double
-    var hint: String
     var done: Double? // seconds since it was logged
     var title: String
     var line: String
-    var arabic = false
 
     var body: some View {
         GeometryReader { g in
@@ -48,13 +46,11 @@ struct HoldArt: View {
             let y = min(max(Water.surface(level, h, 7) - h * 0.10, h * 0.40), h * 0.52)
             ZStack {
                 LinearGradient(colors: [Color(0x9AD2F5), Color(0xE4F3FC)], startPoint: .top, endPoint: .bottom)
-                words(Color(0x0F2B33), w, h).opacity(done == nil ? 1 : 0)
                 Water(level: level, phase: t * 2.6 + 1.4, wave: 8).fill(Color(0x79C2F6).opacity(0.75))
                 let front = Water(level: level - 0.025 * (1 - level), phase: t * 3.4, wave: 7)
                 front.fill(LinearGradient(colors: [Color(0x45C4EE), Color(0x2F86DB), Color(0x3A57C9)], startPoint: .top, endPoint: .bottom))
                 Bubbles(t: t).fill(.white.opacity(0.28)).mask { front }
                 if let done { Puffs(t: done).fill(.white.opacity(0.9 * max(0, 1 - done / 0.75))) }
-                words(.white, w, h).opacity(done == nil ? 1 : 0).mask { front }
                 NimboPicture(mood: done != nil ? "cheer" : level > 0.02 ? "happy" : "wave")
                     .frame(width: w * 0.62, height: w * 0.62)
                     .scaleEffect(done == nil ? 1 + level * 0.06 : 0.92 + 0.12 * pop)
@@ -73,12 +69,6 @@ struct HoldArt: View {
             .frame(width: w, height: h)
         }
         .clipped()
-    }
-
-    private func words(_ color: Color, _ w: Double, _ h: Double) -> some View {
-        Text(hint).font(.system(size: 18, weight: .heavy, design: .rounded)).foregroundStyle(color)
-            .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
-            .frame(width: w - 28).position(x: w / 2, y: h * 0.83)
     }
 }
 

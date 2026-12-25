@@ -51,7 +51,23 @@ struct Ask: Codable {
     var whole: Bool
 }
 
+/// Puffs that follow each other on the widget: they are counted together
+struct Stream: Codable {
+    static let stays = 7.0
+    var t: Double
+    var n: Int
+}
+
 enum Store {
+    static var stream: Stream? {
+        get { read("stream") }
+        set { if let newValue { write("stream", newValue) } else { box?.removeObject(forKey: "stream") } }
+    }
+    /// The other widgets wait until the last tap, so nothing slows down the next one
+    static var others: Bool {
+        get { box?.bool(forKey: "others") ?? false }
+        set { box?.set(newValue, forKey: "others") }
+    }
     /// Set by the watch app: sends what a widget just logged to the iPhone
     nonisolated(unsafe) static var tell: (@Sendable () async -> Void)?
     static var ask: Ask? {
