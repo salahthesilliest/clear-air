@@ -1,4 +1,4 @@
-# Builds the Nimbo iPhone app with Xcode, checks it on a simulator, and makes the file to install on an iPhone.
+# Builds the Nimbo iPhone app with Xcode, checks it on a simulator, films its opening, and makes the file to install on an iPhone.
 name: iPhone app build
 on:
   workflow_dispatch:
