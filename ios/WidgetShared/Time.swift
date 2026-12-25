@@ -91,12 +91,26 @@ func title(_ size: CGFloat, _ lang: String) -> Font {
 /// Pictures are read and made small once, not for every frame of an animation
 enum Looks {
     private static let kept = NSCache<NSString, UIImage>()
+    /// A watch widget stays empty when its pictures are large
+    static let widget = Bundle.main.bundlePath.hasSuffix(".appex")
+    static let plain: UIImage? = {
+        guard let image = UIImage(named: "Nimbo") else { return nil }
+        #if os(watchOS)
+        let w = widget ? 200.0 : 460.0, size = CGSize(width: w, height: w * image.size.height / image.size.width)
+        UIGraphicsBeginImageContextWithOptions(size, false, 1)
+        defer { UIGraphicsEndImageContext() }
+        image.draw(in: CGRect(origin: .zero, size: size))
+        return UIGraphicsGetImageFromCurrentImageContext()
+        #else
+        return image
+        #endif
+    }()
     static func picture(_ url: URL?) -> UIImage? {
         guard let url, let at = try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate] as? Date else { return nil }
         let key = "\(url.lastPathComponent) \(at.timeIntervalSince1970)" as NSString
         if let image = kept.object(forKey: key) { return image }
         #if os(watchOS)
-        let small = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceShouldCacheImmediately: true, kCGImageSourceThumbnailMaxPixelSize: 460] as CFDictionary
+        let small = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceShouldCacheImmediately: true, kCGImageSourceThumbnailMaxPixelSize: widget ? 200 : 460] as CFDictionary
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil), let made = CGImageSourceCreateThumbnailAtIndex(source, 0, small) else { return UIImage(contentsOfFile: url.path) }
         let image = UIImage(cgImage: made)
         #else
@@ -120,8 +134,8 @@ struct NimboPicture: View {
         Group {
             if let image = Looks.picture(looks?.appendingPathComponent(mood + ".png")) {
                 Image(uiImage: image).resizable().widgetAccentedRenderingMode(.fullColor)
-            } else {
-                Image("Nimbo").resizable().widgetAccentedRenderingMode(.fullColor)
+            } else if let image = Looks.plain {
+                Image(uiImage: image).resizable().widgetAccentedRenderingMode(.fullColor)
             }
         }
         .scaledToFit()

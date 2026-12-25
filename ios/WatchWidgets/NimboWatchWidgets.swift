@@ -271,10 +271,10 @@ struct FaceLogView: View {
             let w = g.size.width, away = -(w + 45) * (1 - level) * (arabic ? -1 : 1)
             ZStack {
                 HStack(spacing: 7) {
-                    Toggle(isOn: false, intent: AskLog(whole: false)) { Text(verbatim: "+1") }.toggleStyle(Key(size: only ? 32 : 25, color: blue)).frame(maxWidth: only ? .infinity : 66)
+                    Toggle(isOn: false, intent: AskPuff()) { Text(verbatim: "+1") }.toggleStyle(Key(size: only ? 32 : 25, color: blue)).frame(maxWidth: only ? .infinity : 66)
                         .accessibilityLabel(now.puffs(1))
                     if !only {
-                        Toggle(isOn: false, intent: AskLog(whole: true)) { Text(verbatim: now.say("sess", "Session")) }.toggleStyle(Key(size: 18, color: .white))
+                        Button(intent: AskSession()) { Text(verbatim: now.say("sess", "Session")) }.buttonStyle(Press(size: 18, color: .white))
                             .accessibilityLabel(now.say("qlog", "Log a session"))
                     }
                 }
@@ -286,7 +286,7 @@ struct FaceLogView: View {
                 }
                 .widgetAccentable()
                 if let ask = now.ask {
-                    Button(intent: ConfirmLog(whole: ask.whole)) {
+                    Button(intent: ConfirmLog()) {
                         words(now.puffs(ask.whole ? now.snap?.usual ?? 5 : 1), now.say("again", "Tap again to add"))
                             .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
                     }
@@ -339,6 +339,17 @@ private struct Key: ToggleStyle {
             .foregroundStyle(configuration.isOn ? .white : color).lineLimit(1).minimumScaleFactor(0.6)
             .widgetAccentable().padding(.horizontal, 6).frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(configuration.isOn ? Color(0x1F72C8) : .white.opacity(0.13), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+}
+
+private struct Press: ButtonStyle {
+    var size: Double
+    var color: Color
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.font(.system(size: size, weight: .bold, design: .rounded))
+            .foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
+            .widgetAccentable().padding(.horizontal, 6).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(configuration.isPressed ? Color(0x1F72C8) : .white.opacity(0.13), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
 
@@ -480,7 +491,7 @@ struct FaceHelpView: View {
             HStack(spacing: 4) {
                 NimboPicture(mood: "happy").frame(width: 68)
                 Text(verbatim: now.say("crave", "I\u{2019}m craving")).font(.system(size: 21, weight: .bold, design: .rounded))
-                    .foregroundStyle(mode == .fullColor ? Color(0x0B2A33) : .white).lineLimit(2).minimumScaleFactor(0.6)
+                    .foregroundStyle(mode == .fullColor ? Color(0x0B2A33) : .white).lineLimit(1).minimumScaleFactor(0.6)
                 Spacer(minLength: 0)
             }
             .frame(maxHeight: .infinity).padding(.horizontal, shown ? 0 : 8)
