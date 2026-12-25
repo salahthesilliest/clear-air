@@ -97,6 +97,7 @@ r("/* levels */\n$('#ml')","$('#mbst').innerHTML=cloud('proud',240,false,false,{
 import sys;sys.path.insert(0,W);import new
 TR+=[t for t in new.words() if t[0] not in {x[0] for x in TR}];TR.sort(key=lambda t:-len(t[0]))
 s=new.apply(s,stores)
+import fun;s=fun.apply(s)
 # ---- languages, links
 SELM='<select class="lgs" aria-label="Language" onchange="location.href=this.value">{{LANGM}}</select>'
 SEL='<select class="lgs" aria-label="Language" onchange="location.href=this.value">{{LANGS}}</select>'
