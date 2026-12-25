@@ -14,7 +14,8 @@ final class WebModel: NSObject, ObservableObject {
     @Published var state = State.loading
     @Published var scheme: ColorScheme?
 
-    let home = URL(string: "https://getnimbo.pages.dev/")!
+    /// The newest Nimbo. This address can stay ahead of the front page, and later simply leads to it
+    let home = URL(string: "https://getnimbo.pages.dev/next")!
     private var signInWindow: ASWebAuthenticationSession?
     private var savedFile: URL?
     private var appleAnswer: CheckedContinuation<String?, Never>?
@@ -249,6 +250,12 @@ extension WebModel: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
         if action.shouldPerformDownload { return .download }
         guard let url = action.request.url, action.targetFrame?.isMainFrame ?? true else { return .allow }
+        // signing in, or starting again, comes back to the newest Nimbo and not to the front page
+        let from = action.sourceFrame.request.url
+        if url.host == home.host, url.path.isEmpty || url.path == "/", from?.host == home.host, let path = from?.path, path.hasPrefix("/signin") || path.hasPrefix(home.path) {
+            webView.load(URLRequest(url: url.query.flatMap { URL(string: home.absoluteString + "?" + $0) } ?? home))
+            return .cancel
+        }
         if url.host == home.host || ["about", "blob"].contains(url.scheme ?? "") { return .allow }
         if ["https", "http", "mailto", "tel", "sms"].contains(url.scheme ?? "") { await UIApplication.shared.open(url) }
         return .cancel
