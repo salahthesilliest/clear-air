@@ -31,8 +31,8 @@ export async function onRequest({ request, env }) {
     const app = Number(new URL(request.url).searchParams.get('v')) >= 4 ? conf.plus_app || 0 : 0;
     const g = await DB.prepare('SELECT code FROM gift WHERE uid = ?1 LIMIT 1').bind(uid).first();
     const on = app || conf.plus_live || 0, a = await DB.prepare('SELECT MIN(t) AS t FROM accounts WHERE uid = ?1').bind(uid).first();
-    // early: signed in before selling started, so Plus is free for a year. null = no account yet
-    return json({ live: on, gift: !!g, n: numOf(uid), early: a && a.t != null ? on > 0 && a.t < on : null });
+    // early: signed in before selling started, so Plus is free until 2028. The web date (plus_live) counts for the iPhone app too. null = no account yet
+    return json({ live: on, gift: !!g, n: numOf(uid), early: a && a.t != null ? on > 0 && a.t < Math.max(on, conf.plus_live || 0) : null });
   }
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   let b;
