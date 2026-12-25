@@ -246,3 +246,35 @@ You made it!|Tu as tenu bon !|¡Lo lograste!|لقد نجحت!
 In the app, this calls someone you trust.|Dans l’app, ça appelle quelqu’un de confiance.|En la app, esto llama a alguien de confianza.|في التطبيق، يتصل هذا بشخص تثق به.
 In the app, this opens your friend’s chat.|Dans l’app, ça ouvre la discussion avec ton ami.|En la app, esto abre el chat con tu amigo.|في التطبيق، يفتح هذا محادثة صديقك.
 In the app, a short game keeps your hands busy.|Dans l’app, un petit jeu occupe tes mains.|En la app, un juego corto te mantiene las manos ocupadas.|في التطبيق، لعبة قصيرة تشغل يديك.
+Undo|Annuler|Deshacer|تراجع
+Add a puff|Ajouter une bouffée|Añadir una calada|أضف سحبة
+Try it. Tap the watch.|Essaie. Touche la montre.|Pruébalo. Toca el reloj.|جرّب. المس الساعة.
+1 puff|1 bouffée|1 calada|سحبة واحدة
+Watch your nicotine go down|Regarde ta nicotine baisser|Mira cómo baja tu nicotina|شاهد النيكوتين ينخفض
+Nimbo works out how much you really take in each day, from your puffs and your liquid.|Nimbo calcule ce que tu prends vraiment chaque jour, d’après tes bouffées et ton liquide.|Nimbo calcula cuánta tomas de verdad cada día, según tus caladas y tu líquido.|يحسب نيمبو كم تأخذ فعلاً كل يوم، من سحباتك وسائلك.
+of nicotine a day|de nicotine par jour|de nicotina al día|نيكوتين في اليوم
+One vape doesn’t look like much.|Une vape, ça n’a l’air de rien.|Un vaper no parece gran cosa.|جهاز واحد لا يبدو كثيراً.
+That’s one year.|Ça, c’est un an.|Eso es un año.|هذه سنة واحدة.
+Be the first to know|Sois le premier au courant|Entérate antes que nadie|كن أول من يعرف
+Leave your email. We’ll write to you the day Nimbo lands on the App Store.|Laisse ton email. On t’écrit le jour où Nimbo arrive sur l’App Store.|Deja tu email. Te escribiremos el día que Nimbo llegue a App Store.|اترك بريدك الإلكتروني. سنكتب لك يوم وصول نيمبو إلى App Store.
+Your email|Ton email|Tu email|بريدك الإلكتروني
+Count me in|J’en suis|Me apunto|سجّلني
+Close|Fermer|Cerrar|إغلاق
+Only news about the launch. To leave the list, write to iamsalah@icloud.com. |Seulement des nouvelles du lancement. Pour quitter la liste, écris à iamsalah@icloud.com. |Solo noticias del lanzamiento. Para salir de la lista, escribe a iamsalah@icloud.com. |أخبار الإطلاق فقط. للخروج من القائمة، اكتب إلى iamsalah@icloud.com. 
+You’re on the list!|Tu es sur la liste !|¡Estás en la lista!|أنت في القائمة!
+One more thing. Start on the web now, and everything stays free for you until 2028.|Encore une chose. Commence sur le web maintenant, et tout reste gratuit pour toi jusqu’en 2028.|Una cosa más. Empieza ahora en la web y todo será gratis para ti hasta 2028.|شيء آخر. ابدأ على الويب الآن، ويبقى كل شيء مجانياً لك حتى 2028.
+Open Nimbo|Ouvrir Nimbo|Abrir Nimbo|افتح نيمبو
+That email doesn’t look right.|Cet email n’a pas l’air correct.|Ese email no parece correcto.|هذا البريد لا يبدو صحيحاً.
+Too many tries. Wait a little and try again.|Trop d’essais. Attends un peu et réessaie.|Demasiados intentos. Espera un poco y prueba otra vez.|محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.
+That didn’t go through. Check your internet and try again.|Ça n’a pas marché. Vérifie ta connexion et réessaie.|No se ha enviado. Revisa tu internet y prueba otra vez.|لم يتم الإرسال. تحقق من الإنترنت وحاول مجدداً.
+One second…|Une seconde…|Un segundo…|لحظة…
+See your body recover.|Regarde ton corps récupérer.|Mira cómo se recupera tu cuerpo.|شاهد جسمك يتعافى.
+Heart rate, oxygen, taste and the nicotine left in you, hour by hour since your last vape.|Cœur, oxygène, goût et nicotine restante, heure par heure depuis ta dernière vape.|Pulso, oxígeno, gusto y la nicotina que queda, hora a hora desde la última vez.|القلب والأكسجين والتذوق والنيكوتين المتبقي، ساعة بعد ساعة منذ آخر مرة.
+See your body recover|Ton corps récupère|Tu cuerpo se recupera|جسمك يتعافى
+Heart rate, oxygen, taste, nicotine left.|Cœur, oxygène, goût, nicotine restante.|Pulso, oxígeno, gusto y nicotina restante.|القلب والأكسجين والتذوق والنيكوتين المتبقي.
+20 minutes|20 minutes|20 minutos|20 دقيقة
+and your heart starts to calm down|et ton cœur commence à se calmer|y tu corazón empieza a calmarse|ويبدأ قلبك بالهدوء
+Your wait grows, week after week.|Ton attente s’allonge, semaine après semaine.|Tu espera crece, semana tras semana.|انتظارك يطول أسبوعاً بعد أسبوع.
+1 hour|1 heure|1 hora|ساعة
+2 hours|2 heures|2 horas|ساعتان
+4 hours|4 heures|4 horas|4 ساعات
