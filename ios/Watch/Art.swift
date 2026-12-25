@@ -22,11 +22,11 @@ struct Water: Shape {
         let y = Water.surface(level, r.height, wave)
         return Path { p in
             p.move(to: CGPoint(x: 0, y: r.height + 40))
-            for x in stride(from: 0.0, through: r.width + 4, by: 4) {
+            for x in stride(from: 0.0, through: r.width + 8, by: 8) {
                 let a = x / r.width * 2 * .pi
                 p.addLine(to: CGPoint(x: x, y: y + sin(a * 1.15 + phase) * wave * 0.7 + sin(a * 2.1 - phase * 1.4) * wave * 0.3))
             }
-            p.addLine(to: CGPoint(x: r.width + 4, y: r.height + 40))
+            p.addLine(to: CGPoint(x: r.width + 8, y: r.height + 40))
             p.closeSubpath()
         }
     }
@@ -116,8 +116,8 @@ struct Blob: Shape {
     func path(in r: CGRect) -> Path {
         let c = CGPoint(x: r.midX, y: r.midY), R = min(r.width, r.height) / 2
         return Path { p in
-            for i in 0...72 {
-                let a = Double(i) / 72 * 2 * .pi
+            for i in 0...44 {
+                let a = Double(i) / 44 * 2 * .pi
                 let k = 1 + 0.045 * sin(a * 3 + t * 0.9 + turn) + 0.03 * sin(a * 5 - t * 0.7 + turn * 2)
                 let q = CGPoint(x: c.x + cos(a) * R * k, y: c.y + sin(a) * R * k)
                 i == 0 ? p.move(to: q) : p.addLine(to: q)
@@ -144,10 +144,10 @@ struct BreathArt: View {
                         Blob(t: calm ? 0 : t, turn: k * 1.7)
                             .fill(mix(0xB9A8FF, 0xC9FFF4, b.size).opacity(0.13 + 0.05 * k))
                             .frame(width: d * (0.98 - 0.13 * k), height: d * (0.98 - 0.13 * k))
-                            .scaleEffect(0.60 + (0.42 - 0.05 * k) * s)
+                            .scaleEffect(0.86 + (0.40 - 0.05 * k) * s)
                             .rotationEffect(.degrees(t * (i % 2 == 0 ? 7 : -9)))
                     }
-                    NimboPicture(mood: "breathe").frame(width: d * 0.62, height: d * 0.62).scaleEffect(0.86 + 0.24 * s)
+                    NimboPicture(mood: "breathe").frame(width: d, height: d).scaleEffect(1.02 + 0.32 * s) // the picture has air around Nimbo
                 }
                 .position(x: w / 2, y: h * 0.43)
                 Text(b.going ? inWord : outWord)

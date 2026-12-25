@@ -183,19 +183,18 @@ struct LogClock: TimelineProvider {
     static let blue = 7.0
     func placeholder(in context: Context) -> Moment { .sample }
     func getSnapshot(in context: Context, completion: @escaping (Moment) -> Void) { Clock().getSnapshot(in: context, completion: completion) }
+    /// Only two pictures: every extra one has to be drawn before the widget can answer the finger
     func getTimeline(in context: Context, completion: @escaping (Timeline<Moment>) -> Void) {
-        var all = Clock().moments()
-        let now = all[0].date
-        if let ask = Store.ask, case let end = Date(timeIntervalSince1970: ask.t + Ask.stays), end > now {
-            all[0].ask = ask
-            var later = Moment.current(now); later.date = end
-            all.insert(later, at: 1)
-        } else if let log = Store.latest, case let end = Date(timeIntervalSince1970: log.t / 1000 + LogClock.blue), end > now {
-            all[0].full = true
-            var later = Moment.current(now); later.date = end
-            all.insert(later, at: 1)
+        var now = Moment.current(), later = now
+        later.date = .distantFuture
+        if let ask = Store.ask, case let end = Date(timeIntervalSince1970: ask.t + Ask.stays), end > now.date {
+            now.ask = ask
+            later.date = end
+        } else if let log = Store.latest, case let end = Date(timeIntervalSince1970: log.t / 1000 + LogClock.blue), end > now.date {
+            now.full = true
+            later.date = end
         }
-        completion(Timeline(entries: all.sorted { $0.date < $1.date }, policy: .after(.now.addingTimeInterval(6 * 3600))))
+        completion(Timeline(entries: later.date == .distantFuture ? [now] : [now, later], policy: .never))
     }
 }
 
@@ -227,16 +226,15 @@ struct FaceLogView: View {
             let w = g.size.width, away = -(w + 45) * (1 - level) * (arabic ? -1 : 1)
             ZStack {
                 HStack(spacing: 7) {
-                    Button(intent: AskLog(whole: false)) { key("+1", 25, blue) }.buttonStyle(.plain).frame(width: 66)
+                    Toggle(isOn: false, intent: AskLog(whole: false)) { Text(verbatim: "+1") }.toggleStyle(Key(size: 25, color: blue)).frame(width: 66)
                         .accessibilityLabel(now.puffs(1))
-                    Button(intent: AskLog(whole: true)) { key(now.say("sess", "Session"), 18, .white) }.buttonStyle(.plain)
+                    Toggle(isOn: false, intent: AskLog(whole: true)) { Text(verbatim: now.say("sess", "Session")) }.toggleStyle(Key(size: 18, color: .white))
                         .accessibilityLabel(now.say("qlog", "Log a session"))
                 }
                 .environment(\.layoutDirection, arabic ? .rightToLeft : .leftToRight)
                 .opacity(1 - level)
                 ZStack {
-                    water(Color(0x8CCBF6)).offset(x: away)
-                    water(blue).offset(x: away * 1.1)
+                    water(blue).offset(x: away)
                     water(Color(0x1F72C8)).offset(x: away * 1.2)
                 }
                 .widgetAccentable()
@@ -267,7 +265,7 @@ struct FaceLogView: View {
             }
             .frame(width: w, height: g.size.height)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .animation(.easeInOut(duration: 0.9), value: level)
+            .animation(.easeOut(duration: 0.55), value: level)
         }
         .environment(\.layoutDirection, .leftToRight)
         .containerBackground(for: .widget) { Color.black }
@@ -283,10 +281,17 @@ struct FaceLogView: View {
         }
         .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 12)
     }
-    private func key(_ t: String, _ size: Double, _ color: Color) -> some View {
-        Text(verbatim: t).font(.system(size: size, weight: .bold, design: .rounded)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
+}
+
+/// A key of the long widget. It turns blue under the finger
+private struct Key: ToggleStyle {
+    var size: Double
+    var color: Color
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.font(.system(size: size, weight: .bold, design: .rounded))
+            .foregroundStyle(configuration.isOn ? .white : color).lineLimit(1).minimumScaleFactor(0.6)
             .widgetAccentable().padding(.horizontal, 6).frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.white.opacity(0.13), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(configuration.isOn ? Color(0x1F72C8) : .white.opacity(0.13), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
 

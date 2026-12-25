@@ -210,7 +210,7 @@ struct WatchRoot: View {
                         LogPage(nimbo: nimbo).containerBackground(sky, for: .tabView).tag(Page.log)
                         CalmPage(nimbo: nimbo, on: calm).tag(Page.calm)
                             .containerBackground(for: .tabView) {
-                                TimelineView(.animation(paused: !calm)) { clock in BreathSky(t: max(0, clock.date.timeIntervalSince(nimbo.breath))) }
+                                TimelineView(.animation(minimumInterval: 1 / 15, paused: !calm)) { clock in BreathSky(t: max(0, clock.date.timeIntervalSince(nimbo.breath))) }
                             }
                         TodayPage(nimbo: nimbo).containerBackground(Color(0x0F2B33).gradient, for: .tabView).tag(Page.today)
                     }
@@ -315,7 +315,7 @@ struct CalmPage: View {
 
     var body: some View {
         let now = Moment.current()
-        TimelineView(.animation(paused: !on)) { clock in
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: !on)) { clock in
             BreathArt(t: max(0, clock.date.timeIntervalSince(nimbo.breath)), inWord: now.say("bin", "Breathe in"), outWord: now.say("bout", "Breathe out"), calm: still)
         }
         .onAppear { if on { run() } }
@@ -350,7 +350,7 @@ struct HoldPage: View {
 
     var body: some View {
         let now = Moment.current(), hold = nimbo.hold ?? Hold()
-        TimelineView(.animation) { clock in
+        TimelineView(.animation(minimumInterval: 1 / 30)) { clock in
             HoldArt(level: hold.level(clock.date), t: still ? 0 : clock.date.timeIntervalSince(hold.began), hint: hold.whole ? now.say("holds", "Hold to log a session") : now.say("hold", "Hold to add a puff"),
                     done: hold.done.map { clock.date.timeIntervalSince($0) }, title: hold.title, line: now.count)
         }

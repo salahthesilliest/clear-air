@@ -87,6 +87,24 @@ func title(_ size: CGFloat, _ lang: String) -> Font {
     lang == "ar" ? .system(size: size, weight: .heavy, design: .rounded) : .custom("Unbounded-Bold", fixedSize: size)
 }
 
+/// Pictures are read and made small once, not for every frame of an animation
+enum Looks {
+    private static let kept = NSCache<NSString, UIImage>()
+    static func picture(_ url: URL?) -> UIImage? {
+        guard let url, let at = try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate] as? Date else { return nil }
+        let key = "\(url.lastPathComponent) \(at.timeIntervalSince1970)" as NSString
+        if let image = kept.object(forKey: key) { return image }
+        guard let full = UIImage(contentsOfFile: url.path) else { return nil }
+        #if os(watchOS)
+        let image = full.preparingThumbnail(of: CGSize(width: 440, height: 440 * full.size.height / max(1, full.size.width))) ?? full
+        #else
+        let image = full
+        #endif
+        kept.setObject(image, forKey: key)
+        return image
+    }
+}
+
 /// Nimbo in what it wears today, or the plain cloud until the app has drawn it
 struct NimboPicture: View {
     var mood: String
@@ -98,7 +116,7 @@ struct NimboPicture: View {
     }
     var body: some View {
         Group {
-            if let url = looks?.appendingPathComponent(mood + ".png"), let image = UIImage(contentsOfFile: url.path) {
+            if let image = Looks.picture(looks?.appendingPathComponent(mood + ".png")) {
                 Image(uiImage: image).resizable().widgetAccentedRenderingMode(.fullColor)
             } else {
                 Image("Nimbo").resizable().widgetAccentedRenderingMode(.fullColor)
