@@ -3,7 +3,7 @@ name: iPhone app build
 on:
   workflow_dispatch:
   push:
-    branches: [main, watch, watch15, watch2]
+    branches: [main, watch, watch15, watch2, next-screens]
     paths: ['ios/**', '.github/workflows/ios.yml']
 concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
 permissions: { contents: write }
@@ -30,8 +30,8 @@ jobs:
           xcodebuild -project Nimbo.xcodeproj -scheme Nimbo -destination "id=$UDID" -derivedDataPath build/s CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES build | grep -E "error|BUILD" || true
           xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b > /dev/null
           xcrun simctl install "$UDID" build/s/Build/Products/*-iphonesimulator/Nimbo.app
-          xcrun simctl launch "$UDID" com.salahbougrine.nimbo; sleep 12
-          mkdir -p build/out/shots; xcrun simctl io "$UDID" screenshot build/out/shots/1.png
+          mkdir -p build/out/shots
+          for L in light dark; do xcrun simctl ui "$UDID" appearance $L; xcrun simctl terminate "$UDID" com.salahbougrine.nimbo || true; xcrun simctl io "$UDID" recordVideo --codec h264 --force build/out/shots/opening-$L.mp4 & R=$!; sleep 2; xcrun simctl launch "$UDID" com.salahbougrine.nimbo; sleep 9; kill -INT $R; wait $R || true; done; sleep 3; xcrun simctl io "$UDID" screenshot build/out/shots/1.png
           xcrun simctl spawn "$UDID" launchctl list | grep -i nimbo || echo "app is not running"
       - name: Draw the widgets
         continue-on-error: true

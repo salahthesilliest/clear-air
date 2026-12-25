@@ -59,16 +59,21 @@ final class SceneDelegate: NSObject, UIWindowSceneDelegate {
 
 struct RootView: View {
     @ObservedObject var web: WebModel
+    @State private var seen = false // the opening has been on screen long enough
 
     var body: some View {
+        let ready = web.state == .ready && seen
         ZStack {
             Color("Launch").ignoresSafeArea()
             WebView(model: web).ignoresSafeArea()
-                .opacity(web.state == .ready ? 1 : 0)
-            if web.state != .ready {
+                .opacity(ready ? 1 : 0)
+            if !ready, web.state != .offline {
+                Opening().transition(.opacity)
+            }
+            if web.state == .offline {
                 VStack(spacing: 18) {
                     Image("Cloud")
-                    if web.state == .offline {
+                    Group {
                         Text("No connection").font(.title2.bold())
                         Text("Nimbo needs the internet the first time you open it.")
                             .multilineTextAlignment(.center)
@@ -80,7 +85,9 @@ struct RootView: View {
                 .padding(32)
             }
         }
-        .animation(.easeOut(duration: 0.25), value: web.state)
+        .animation(.easeOut(duration: 0.35), value: web.state)
+        .animation(.easeOut(duration: 0.35), value: seen)
+        .task { try? await Task.sleep(for: .seconds(Opening.time)); seen = true }
         .preferredColorScheme(web.scheme)
     }
 }

@@ -113,6 +113,8 @@ final class WebModel: NSObject, ObservableObject {
             }, "undo": Store.undone, "go": go] as [String: Any]
         case "widget":
             updateWidgets(body)
+        case "awake": // the screen stays on while someone breathes
+            UIApplication.shared.isIdleTimerDisabled = body["on"] as? Bool == true
         case "theme":
             scheme = ["dark": .dark, "light": .light][body["v"] as? String ?? ""]
         case "permission":
@@ -259,7 +261,10 @@ extension WebModel: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         if (error as NSError).code != NSURLErrorCancelled { state = .offline }
     }
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { load() }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        UIApplication.shared.isIdleTimerDisabled = false
+        load()
+    }
 
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         if let url = action.request.url { UIApplication.shared.open(url) }

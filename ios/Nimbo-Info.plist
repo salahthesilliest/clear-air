@@ -56,9 +56,9 @@
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
-		<string>Launch</string>
+		<string>Opening</string>
 		<key>UIImageName</key>
-		<string>Cloud</string>
+		<string>Opening</string>
 	</dict>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>

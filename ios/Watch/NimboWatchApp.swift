@@ -311,6 +311,7 @@ struct CalmPage: View {
     @ObservedObject var nimbo: WatchModel
     var on: Bool
     @State private var taps: Task<Void, Never>?
+    @State private var stay = Stay()
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
@@ -319,12 +320,18 @@ struct CalmPage: View {
             BreathArt(t: max(0, clock.date.timeIntervalSince(nimbo.breath)), inWord: now.say("bin", "Breathe in"), outWord: now.say("bout", "Breathe out"), calm: still)
         }
         .onAppear { if on { run() } }
-        .onDisappear { taps?.cancel() }
-        .onChange(of: on) { _, now in now ? run() : taps?.cancel() }
+        .onDisappear { stop() }
+        .onChange(of: on) { _, now in now ? run() : stop() }
+    }
+
+    private func stop() {
+        taps?.cancel()
+        stay.end()
     }
 
     private func run() {
         taps?.cancel()
+        stay.begin()
         let from = Date.now
         nimbo.breath = from
         taps = Task { @MainActor in
@@ -339,6 +346,22 @@ struct CalmPage: View {
                 turn += 1
             }
         }
+    }
+}
+
+/// Keeps Nimbo on the watch, with its taps, when the wrist goes down in the middle of a breath
+@MainActor
+final class Stay {
+    private var session: WKExtendedRuntimeSession?
+    func begin() {
+        guard session == nil || session?.state == .invalid else { return }
+        let s = WKExtendedRuntimeSession()
+        s.start()
+        session = s
+    }
+    func end() {
+        if session?.state != .invalid { session?.invalidate() }
+        session = nil
     }
 }
 

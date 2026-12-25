@@ -2,7 +2,7 @@
 (() => {
   const post = (k, v) => webkit.messageHandlers.nimbo.postMessage({ k, ...v }).catch(() => null);
 
-  window.NIMBO_APP = 6; // this app has widgets, some with log buttons, an Apple Watch app, real vibrations, a menu on its icon, Nimbo Plus and Sign in with Apple
+  window.NIMBO_APP = 7; // this app keeps the screen on while breathing, and has widgets, some with log buttons, an Apple Watch app, real vibrations, a menu on its icon, Nimbo Plus and Sign in with Apple
   try { Object.defineProperty(navigator, 'standalone', { value: true, configurable: true }); } catch (e) {}
   navigator.vibrate = p => { post('haptic', { e: [[0, 0.5, 0.5]] }); return true; };
 
@@ -25,7 +25,7 @@
     if (look !== theme) { theme = look; post('theme', { v: look }); }
     if (r.on && perm === 'granted') {
       const c = NB.calc(), add = (id, t, title, body) => t > now + 5e3 && L.push({ id, t, title: NB.LX(title), body: NB.LX(body) });
-      if (r.win !== false && c.last) add('window', c.next, 'Your window is open', `You waited ${span(c.next - c.last.t)}. Wait longer and earn more.`);
+      if (r.win !== false && c.last) add('window', c.next, 'You reached your wait', 'Want to try 10 more minutes?');
       const d = new Date(), key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
       for (let i = 0; i < 3; i++) {
         if (r.mis !== false && !(i === 0 && (S.mis || {})[key])) add('mission' + i, at(i, 14), 'Today’s mission', 'One small thing a day adds up.');
