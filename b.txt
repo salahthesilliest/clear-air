@@ -1,0 +1,2 @@
+** BUILD FAILED **
+/Users/runner/work/clear-air/clear-air/ios/WidgetShared/Time.swift:99:26: error: 'preparingThumbnail(of:)' is unavailable in watchOS
