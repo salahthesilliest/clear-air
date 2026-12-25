@@ -251,7 +251,7 @@ struct SessionForm: View {
                 Text(name).font(.system(size: 13, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
             }
             .padding(.vertical, 5).padding(.horizontal, 3).frame(width: 60)
-            .background(on ? Color(0x3E9FEC) : .white.opacity(0.11), in: RoundedRectangle(cornerRadius: 18))
+            .background(.white.opacity(on ? 0.45 : 0.16), in: RoundedRectangle(cornerRadius: 18))
             .scaleEffect(on ? 1.07 : 1).opacity(mood == nil || on ? 1 : 0.6)
             .animation(.bouncy(duration: 0.3), value: mood)
         }

@@ -73,14 +73,11 @@ final class WatchModel: ObservableObject {
         #endif
         WatchLink.shared.changed = { [weak self] in self?.beat += 1 }
         Store.tell = { await WatchLink.settle() }
-        Store.open = { [weak self] in Store.go = ""; self?.open(URL(string: "nimbo://go/" + $0)!) }
         WatchLink.shared.start()
     }
 
     func refresh() {
         beat += 1
-        let go = Store.go
-        if !go.isEmpty { Store.go = ""; open(URL(string: "nimbo://go/" + go)!) }
         WatchLink.shared.send()
     }
 

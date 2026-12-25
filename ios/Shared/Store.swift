@@ -54,8 +54,6 @@ struct Ask: Codable {
 enum Store {
     /// Set by the watch app: sends what a widget just logged to the iPhone
     nonisolated(unsafe) static var tell: (@Sendable () async -> Void)?
-    /// Set by the watch app: goes to one of its screens
-    nonisolated(unsafe) static var open: (@MainActor (String) -> Void)?
     static var ask: Ask? {
         get { read("ask") }
         set { if let newValue { write("ask", newValue) } else { box?.removeObject(forKey: "ask") } }
