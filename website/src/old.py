@@ -61,7 +61,7 @@ r("['Tap the Share button','The square with an arrow pointing up.']","['Tap the 
 PIC=r"""<script>
 const STP=(()=>{const g=(d,c='')=>`<svg viewBox="0 0 24 24" class="${c}"><path d="${d}"/></svg>`,url='<b class="ur">getnimbo.pages.dev</b>',sh='M12 15V3.500M8 7l4-3.500L16 7M8 10.500H6.500A1.500 1.500 0 0 0 5 12v7a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 19v-7a1.500 1.500 0 0 0-1.500-1.500H16',pl='M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM12 8.500v7M8.500 12h7',row=w=>`<b class="mr">${w}${g(pl)}</b>`;
 return[[url,g('M14.500 6l-6 6 6 6','dm')+g('M9.500 6l6 6-6 6','dm')+g(sh,'hi')+g('M5 5h5.500l1.500 1.500L13.500 5H19v13h-5.500L12 19.500 10.500 18H5z','dm')+g('M8 8h11v11H8zM5 15V5h10','dm'),row('Add to Home Screen')],[url,url+g('M12 5.500v.01M12 12v.01M12 18.500v.01','hi dt'),row('Add to Home screen')]].map(a=>a.map(x=>`<div class="pc" aria-hidden="true">${x}</div>`))})();
-fetch('/api/live').then(r=>r.json()).then(j=>{if(!j.live)return;if(j.url)document.querySelectorAll('[data-aps]').forEach(a=>a.href=j.url);document.documentElement.classList.add('live')}).catch(()=>{});
+fetch('/api/live').then(r=>r.json()).then(j=>j.live||j.seen===200?j:fetch('https://itunes.apple.com/lookup?id=6851439852').then(r=>r.json()).then(a=>({live:a.resultCount>0}))).then(j=>{if(!j.live)return;if(j.url)document.querySelectorAll('[data-aps]').forEach(a=>a.href=j.url);document.documentElement.classList.add('live')}).catch(()=>{});
 </script>"""
 r('</head>',PIC+'\n</head>')
 s=s.replace("OS[i].map(s=>`<li><b>${s[0]}</b>","OS[i].map((s,k)=>`<li>${STP[i][k]}<b>${s[0]}</b>");assert s.count('STP[i][k]')==2
@@ -93,6 +93,10 @@ footer nav{display:contents}@media(min-width:861px){.sum{font-size:clamp(34px,5.
 r('</head>',CSS+'\n</head>')
 r('<div class="g3" data-z><b>72</b>','<div class="wd g6" data-z><h3>Better with a friend</h3><p>Check in every day, text each other, and call when it’s hard. They never see when you vape.</p><div class="crp"><img loading="lazy" src="/img/d-buddy-{{LANG}}.webp" width="804" height="1748" alt="Two friends and their bridge"></div></div>\n <div class="wd g7" data-z><h3>Dress Nimbo up</h3><p>You earn points by waiting, never by vaping. Use them for outfits, pets and places.</p><div class="fit" id="mfit" aria-hidden="true"></div></div>\n <div class="wd g8" data-z><h3>Your day, without opening the app</h3><p>Widgets for your Home Screen and Lock Screen come with the iPhone app.</p>'+WID+'</div>\n <div class="g3" data-z><b>72</b>')
 r("/* levels */\n$('#ml')","$('#mbst').innerHTML=cloud('proud',240,false,false,{skin:'classic',eyes:'shades',hand:'matcha'});$('#mfit').innerHTML=[['wave',{skin:'classic',hat:'studio'}],['proud',{skin:'peach',eyes:'shades',hand:'matcha'}],['cheer',{skin:'mint',hat:'bucket'}]].map(([m,f])=>`<span>${cloud(m,130,false,false,f)}</span>`).join('');\n/* levels */\n$('#ml')")
+# ---- newer blocks (new.py)
+import sys;sys.path.insert(0,W);import new
+TR+=[t for t in new.words() if t[0] not in {x[0] for x in TR}];TR.sort(key=lambda t:-len(t[0]))
+s=new.apply(s,stores)
 # ---- languages, links
 SELM='<select class="lgs" aria-label="Language" onchange="location.href=this.value">{{LANGM}}</select>'
 SEL='<select class="lgs" aria-label="Language" onchange="location.href=this.value">{{LANGS}}</select>'
@@ -116,9 +120,9 @@ for ix,l in enumerate(L):
     h=s if l=='en' else tr(s,ix)
     alt=''.join(f'<link rel="alternate" hreflang="{x}" href="{U}{path(x)}">' for x in L)+f'<link rel="alternate" hreflang="x-default" href="{U}/">'
     T={t[0]:t for t in TR};d=T['Nimbo shows you when you vape, stretches the time between sessions, and stays with you through every craving.'][ix];tt=T['Vape less. Then not at all.'][ix]
-    h=h.replace('{{HEAD}}',f'<link rel="canonical" href="{U}{path(l)}">{alt}<meta property="og:type" content="website"><meta property="og:url" content="{U}{path(l)}"><meta property="og:title" content="{tt}"><meta property="og:description" content="{d}"><meta property="og:image" content="{U}/img/share.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">')
+    h=h.replace('{{SHOP}}',new.shop(ix)).replace('{{HEAD}}',f'<link rel="canonical" href="{U}{path(l)}">{alt}<meta property="og:type" content="website"><meta property="og:url" content="{U}{path(l)}"><meta property="og:title" content="{tt}"><meta property="og:description" content="{d}"><meta property="og:image" content="{U}/img/share.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">')
     h=h.replace('{{LANGM}}',''.join(f'<option value="{path(x)}"{" selected" if x==l else ""}>{"ع" if x=="ar" else x.upper()}</option>' for x in L))
-    if l=='fr':h=h.replace('« ','«\u00a0').replace(' »','\u00a0»');h=re.sub(r'(?<=\w) ([?!])(?=[<\'"])','\u00a0\\1',h)
+    if l=='fr':h=h.replace('Nimbo : ','Nimbo\u00a0: ').replace('9 083','9\u00a0083').replace('« ','«\u00a0').replace(' »','\u00a0»');h=re.sub(r'(?<=\w) ([?!])(?=[<\'"])','\u00a0\\1',h)
     h=h.replace('{{LANGS}}',''.join(f'<option value="{path(x)}"{" selected" if x==l else ""}>{NM[x]}</option>' for x in L)).replace('{{SUP}}',path(l,'support')).replace('{{DEL}}',path(l,'delete')).replace('{{LANG}}',l)
     h=h.replace('{{BIN}}',BIN[ix].replace('#','${n}')).replace('{{BIN72}}',BIN[ix].replace('#','72')).replace('<html lang="en">',f'<html lang="{l}"'+(' dir="rtl">' if l=='ar' else '>'))
     if l=='ar':h=h.replace("`${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}`:m+'m'","`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`:'0:'+String(m).padStart(2,'0')").replace('>1h 35<','>1:35<')
