@@ -62,7 +62,7 @@ struct LiveRight: View {
                     if !s.reached {
                         Text(timerInterval: Date.now...max(.now, s.next), countsDown: true, showsHours: true)
                             .font(.system(size: 14, weight: .semibold)).monospacedDigit().multilineTextAlignment(.trailing)
-                            .minimumScaleFactor(0.7).frame(width: 48)
+                            .lineLimit(1).minimumScaleFactor(0.6).frame(width: s.next.timeIntervalSinceNow > 3599 ? 56 : 44)
                     }
                     LiveRing(s: s)
                 }
@@ -195,6 +195,7 @@ struct LiveWait: View {
             }
         }
         .frame(height: 34)
+        .environment(\.locale, Locale(identifier: s.lang == "ar" ? "ar@numbers=latn" : s.lang)) // the language of Nimbo, not of the iPhone
         .environment(\.layoutDirection, .leftToRight)
     }
 }
