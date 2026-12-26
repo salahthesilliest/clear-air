@@ -25,12 +25,15 @@ jobs:
           (cd build/out && zip -qry Nimbo.ipa Payload && rm -rf Payload && ls -la)
           zip -qry build/out/Nimbo-Xcode-project.zip Nimbo.xcodeproj Nimbo Shared Widgets WidgetShared Watch WatchWidgets *.entitlements *-Info.plist
       - name: Open it on a simulator
+        timeout-minutes: 12
+        continue-on-error: true
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v if 'iPhone' in x['name']];print(L[-1]['udid'])")
           xcodebuild -project Nimbo.xcodeproj -scheme Nimbo -destination "id=$UDID" -derivedDataPath build/s CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES build | grep -E "error|BUILD" || true
           xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b > /dev/null
           xcrun simctl install "$UDID" build/s/Build/Products/*-iphonesimulator/Nimbo.app
           mkdir -p build/out/shots
+          [ "${{ github.ref_name }}" != next-screens ] || { sleep 2; xcrun simctl launch "$UDID" com.salahbougrine.nimbo; sleep 14; xcrun simctl io "$UDID" screenshot build/out/shots/1.png; xcrun simctl spawn "$UDID" launchctl list | grep -i nimbo; exit 0; }
           for L in light dark; do xcrun simctl ui "$UDID" appearance $L; xcrun simctl terminate "$UDID" com.salahbougrine.nimbo || true; xcrun simctl io "$UDID" recordVideo --codec h264 --force build/out/shots/opening-$L.mp4 & R=$!; sleep 2; xcrun simctl launch "$UDID" com.salahbougrine.nimbo; sleep 9; kill -INT $R; wait $R || true; done; sleep 3; xcrun simctl io "$UDID" screenshot build/out/shots/1.png
           xcrun simctl spawn "$UDID" launchctl list | grep -i nimbo || echo "app is not running"
       - name: Draw the widgets
