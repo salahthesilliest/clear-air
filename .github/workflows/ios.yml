@@ -44,7 +44,6 @@ jobs:
           cp WidgetShared/Unbounded-Bold.ttf WidgetShared/Assets.xcassets/Nimbo.imageset/nimbo.png build/draw/
           SIMCTL_CHILD_OUT="$PWD/build/out/shots" SIMCTL_CHILD_RES="$PWD/build/draw" xcrun simctl spawn "$UDID" "$PWD/build/draw/draw"; ls build/out/shots
       - name: Open the Apple Watch app on a simulator
-        if: github.ref_name != 'next-screens'
         continue-on-error: true
         run: |
           xcrun simctl list runtimes; mkdir -p build/out/shots

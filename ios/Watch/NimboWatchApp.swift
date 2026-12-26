@@ -290,11 +290,11 @@ struct LogPage: View {
                     Text(now.say("free", "Vape-free")).font(.system(size: 14, weight: .semibold))
                     Text(quit, style: .relative).font(.system(size: 19, weight: .heavy, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
                 } else if st.isOpen(now.date) {
-                    Text(now.say("open", "Your window is open")).font(.system(size: 17, weight: .heavy, design: .rounded)).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                    Text(now.say("open", "You reached your wait")).font(.system(size: 17, weight: .heavy, design: .rounded)).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
                     Text(now.count).font(.system(size: 14, weight: .semibold))
                 } else {
-                    Text(st.n >= st.limit ? now.say("max", "That’s your limit for today") : now.say("wait", "Next window in")).font(.system(size: 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                    Text(timerInterval: now.date...max(now.date, st.next), countsDown: true)
+                    Text(st.n >= st.limit ? now.say("max", "That’s your limit for today") : now.say("until", "Wait until")).font(.system(size: 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(verbatim: clock(st.next, now.lang, now: now.date))
                         .font(title(23, now.lang)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).multilineTextAlignment(.center)
                         .environment(\.layoutDirection, .leftToRight)
                 }
@@ -442,8 +442,8 @@ struct TodayPage: View {
                 HStack(alignment: .bottom, spacing: 4) {
                     if st.quit == nil, !st.isOpen(now.date) {
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(now.say("at", "Next window")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(0x8FD0F8))
-                            Text(st.next, style: .time).font(.system(size: 22, weight: .heavy, design: .rounded))
+                            Text(now.say("until", "Wait until")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(0x8FD0F8))
+                            Text(verbatim: clock(st.next, now.lang, now: now.date)).font(.system(size: 22, weight: .heavy, design: .rounded))
                         }
                         .lineLimit(1).minimumScaleFactor(0.55).frame(maxWidth: .infinity, alignment: .leading)
                     } else {

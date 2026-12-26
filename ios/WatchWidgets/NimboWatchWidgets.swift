@@ -18,8 +18,8 @@ struct NimboWatchWidgets: WidgetBundle {
 struct FaceWindow: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "face-next", provider: Clock()) { FaceWindowView(now: $0) }
-            .configurationDisplayName("Next window")
-            .description("How long until your next window. A tap opens Nimbo.")
+            .configurationDisplayName("Your wait")
+            .description("Until when to wait. A tap opens Nimbo.")
             .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryCorner, .accessoryInline])
     }
 }
@@ -117,10 +117,10 @@ struct FaceWindowView: View {
     private var progress: Double { now.status?.progress(now.date) ?? 1 }
 
     @ViewBuilder private var bar: some View {
-        if now.status != nil, !open { ProgressView(value: progress).tint(blue) } else { Text(now.say("open", "Your window is open")) }
+        if now.status != nil, !open { ProgressView(value: progress).tint(blue) } else { Text(now.say("open", "You reached your wait")) }
     }
     @ViewBuilder private var inline: some View {
-        if let st = now.status, !open { Text("\(Image(systemName: "cloud.fill")) \(st.next, style: .time)") } else { Text(verbatim: "Nimbo") }
+        if let st = now.status, !open { Text("\(Image(systemName: "cloud.fill")) \(clock(st.next, now.lang, now: now.date))") } else { Text(verbatim: "Nimbo") }
     }
 
     /// The time left inside a thin ring, or a tick when the window is open
@@ -145,24 +145,23 @@ struct FaceWindowView: View {
             .frame(width: g.size.width, height: g.size.height)
         }
     }
-    /// 1:12, the timeline brings a fresh one every few minutes
+    /// 17:55
     private func left(_ st: Status) -> String {
-        let m = max(1, Int((st.next.timeIntervalSince(now.date) / 60).rounded(.up)))
-        return "\(m / 60):" + String(format: "%02d", m % 60)
+        return clock(st.next, now.lang, now: now.date)
     }
 
     @ViewBuilder private var wide: some View {
         if let st = now.status {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 6) {
-                    small(st.quit != nil ? now.say("free", "Vape-free") : open ? " " : now.say("wait", "Next window in"))
+                    small(st.quit != nil ? now.say("free", "Vape-free") : open ? " " : now.say("until", "Wait until"))
                     Spacer(minLength: 0)
                     if st.quit == nil { small("\(st.n)/\(st.limit)") }
                 }
                 Group {
                     if let quit = st.quit { Text(quit, style: .relative) }
-                    else if open { Text(now.say("open", "Your window is open")) }
-                    else { Text(timerInterval: now.date...max(now.date, st.next), countsDown: true).monospacedDigit() }
+                    else if open { Text(now.say("open", "You reached your wait")) }
+                    else { Text(verbatim: clock(st.next, now.lang, now: now.date)) }
                 }
                 .font(.system(size: open ? 20 : 27, weight: .bold, design: .rounded)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.55)
                 .frame(maxWidth: .infinity, alignment: .leading)
