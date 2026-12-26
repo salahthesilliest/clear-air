@@ -1,0 +1,1 @@
+Nimbo Plus: ["com.salahbougrine.nimbo.plus.month", "com.salahbougrine.nimbo.plus.year"]

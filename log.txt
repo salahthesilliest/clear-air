@@ -1,0 +1,333 @@
+bProcessProxy::updateRemoteWorkerProcessAssertion: workerType=service
+2026-12-26 06:37:08.019 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] Service worker throttleable state is set to 0
+2026-12-26 06:37:08.021 Df Nimbo[6029:5b1e] [com.apple.WebKit:Loading] 0x1100b40c0 - [PID=6050] WebProcessProxy::establishRemoteWorkerContext: Finished (workerType=service)
+2026-12-26 06:37:08.022 Df Nimbo[6029:5bba] [com.apple.WebKit:Worker] WebContent[6050] RemoteWorkerFrameLoaderClient::RemoteWorkerFrameLoaderClient webPageProxyID 16, pageID 17
+2026-12-26 06:37:08.022 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [pageID=17, frameID=8589934593, isMainFrame=1] DocumentLoader::attachToFrame
+2026-12-26 06:37:08.022 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=17 frameID=8589934593 isMainFrame=1] FrameLoader::setDocumentLoader: Setting document loader to 4597915648 (was 0)
+2026-12-26 06:37:08.032 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] Created service worker 27 in process PID 6050
+2026-12-26 06:37:08.042 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bcc1f0 - ServiceWorkerRegistration::ServiceWorkerRegistration: ID 22, installing=0, waiting=0, active=0
+2026-12-26 06:37:08.044 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x1112b5300 - ServiceWorker::serviceWorkerID=27, state=0
+2026-12-26 06:37:08.049 Df Nimbo[6029:5b1e] [com.apple.WebKit:Inspector] WebProcessProxy::createServiceWorkerDebuggable
+2026-12-26 06:37:08.078 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [pageID=8, frameID=4294967297, resourceID=164] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-26 06:37:08.078 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=8, frameID=4294967297, resourceID=164 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-26 06:37:08.078 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=164] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-26 06:37:08.078 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=164] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-26 06:37:08.078 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=164] WebResourceLoader::WebResourceLoader
+2026-12-26 06:37:08.087 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bf0100 - ServiceWorker::serviceWorkerID=27, state=0
+2026-12-26 06:37:08.089 Df com.apple.WebKit.Networking[6054:5bb3] [com.apple.network:connection] [C12 D832029A-DC30-4289-ACDF-810674DFBD81 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: e1610526, url hash: 8bcd00a5, expected workload: 0, definite, attribution: developer, allow private access tokens for third party, context: NWURLSession (sensitive), proc: E46F0947-3D2D-34B0-8276-83E7E27AB851, delegated upid: 0, attribution context: d549b636] start
+2026-12-26 06:37:08.103 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bcc1f0 - ServiceWorkerRegistration::updateStateFromServer: Setting registration 22 installing worker to 27
+2026-12-26 06:37:08.104 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bf0100 - ServiceWorker::updateState: Updating service worker 27 state from 0 to 1. registrationID=22
+2026-12-26 06:37:08.106 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x1112b5300 - ServiceWorker::updateState: Updating service worker 27 state from 0 to 1. registrationID=22
+2026-12-26 06:37:08.106 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x11117c420 - ServiceWorkerContainer::jobResolvedWithRegistration: Registration job 36 succeeded
+2026-12-26 06:37:08.106 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bf81f0 - ServiceWorkerRegistration::ServiceWorkerRegistration: ID 22, installing=27, waiting=0, active=0
+2026-12-26 06:37:08.106 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x11117c420 - ServiceWorkerContainer::jobResolvedWithRegistration: Resolving promise for job 36. registrationID=22
+2026-12-26 06:37:08.128 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bf81f0 - ServiceWorkerRegistration::fireUpdateFoundEvent: Firing updatefound event for registration 22
+2026-12-26 06:37:08.129 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bcc1f0 - ServiceWorkerRegistration::fireUpdateFoundEvent: Firing updatefound event for registration 22
+2026-12-26 06:37:08.129 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] ServiceWorkerThread::queueTaskToFireInstallEvent firing event for worker 27
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=172] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=172 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=172] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=172] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=172] WebResourceLoader::WebResourceLoader
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=173] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=173 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=173] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=173] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=173] WebResourceLoader::WebResourceLoader
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=174] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=174 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=174] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=174] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=174] WebResourceLoader::WebResourceLoader
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=175] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=175 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-26 06:37:08.158 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=175] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-26 06:37:08.159 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=175] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-26 06:37:08.159 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=175] WebResourceLoader::WebResourceLoader
+2026-12-26 06:37:08.159 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=176] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-26 06:37:08.159 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=176 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-26 06:37:08.159 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=176] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-26 06:37:08.159 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=176] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-26 06:37:08.159 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=176] WebResourceLoader::WebResourceLoader
+2026-12-26 06:37:08.163 Df com.apple.WebKit.Networking[6054:6095] [com.apple.network:connection] [C13 CC6DB849-10BA-49BB-844A-3C865B6DB486 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 8cb9a073, expected workload: 0, definite, attribution: developer, context: NWURLSession (sensitive), proc: E46F0947-3D2D-34B0-8276-83E7E27AB851, delegated upid: 0, attribution context: d549b636] start
+2026-12-26 06:37:08.169 Df com.apple.WebKit.Networking[6054:6095] [com.apple.network:connection] [C14 68497FF7-F6CA-452D-AC24-0C0A80E10A38 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 7d9f828e, expected workload: 0, definite, attribution: developer, context: NWURLSession (sensitive), proc: E46F0947-3D2D-34B0-8276-83E7E27AB851, delegated upid: 0, attribution context: d549b636] start
+2026-12-26 06:37:08.171 Df com.apple.WebKit.Networking[6054:6095] [com.apple.network:connection] [C15 19B842A3-1C0F-49E9-96A8-31B890F7FBA4 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 9da31be3, expected workload: 0, definite, attribution: developer, context: NWURLSession (sensitive), proc: E46F0947-3D2D-34B0-8276-83E7E27AB851, delegated upid: 0, attribution context: d549b636] start
+2026-12-26 06:37:08.174 Df com.apple.WebKit.Networking[6054:6095] [com.apple.network:connection] [C16 8E3F0E6A-95AD-45CA-A810-CAD117415695 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 341f5203, expected workload: 0, definite, attribution: developer, context: NWURLSession (sensitive), proc: E46F0947-3D2D-34B0-8276-83E7E27AB851, delegated upid: 0, attribution context: d549b636] start
+2026-12-26 06:37:08.175 Df com.apple.WebKit.Networking[6054:6095] [com.apple.network:connection] [C17 8C489060-E383-4293-A1F8-205591A4493B Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 4b28442a, expected workload: 0, definite, attribution: developer, context: NWURLSession (sensitive), proc: E46F0947-3D2D-34B0-8276-83E7E27AB851, delegated upid: 0, attribution context: d549b636] start
+2026-12-26 06:37:08.178 Df com.apple.WebKit.Networking[6054:6095] [com.apple.network:connection] [C10 9F9EF60D-0793-4B1E-9898-AF23C254320B Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: e1610526, url hash: 32f323f2, expected workload: 0, definite, attribution: developer] cancel
+2026-12-26 06:37:08.178 Df com.apple.WebKit.Networking[6054:6095] [com.apple.network:connection] [C10 9F9EF60D-0793-4B1E-9898-AF23C254320B Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: e1610526, url hash: 32f323f2, expected workload: 0, definite, attribution: developer] cancelled
+	[C10 7CBE5BCE-8D31-4747-8BE1-346F3FDCB4A7 192.168.64.8:49807<->IPv4#923434d1:443]
+	Connected Path: satisfied (Path is satisfied), interface: en0
+	Privacy Stance: Not Eligible
+	Duration: 0.426s, QUIC @0.000s took 0.000s
+	bytes in/out: 483287/2585, packets in/out: 52/10, rtt: 0.017s, retransmitted bytes: 0, out-of-order bytes: 0
+	ecn packets sent/acked/marked/lost: 10/9/0/0
+2026-12-26 06:37:08.180 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=37] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-26 06:37:08.181 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [pageID=8, frameID=4294967297, resourceID=177] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-26 06:37:08.182 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=8, frameID=4294967297, resourceID=177 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-26 06:37:08.182 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=177] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-26 06:37:08.182 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=177] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-26 06:37:08.182 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=177] WebResourceLoader::WebResourceLoader
+2026-12-26 06:37:08.184 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=37] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-26 06:37:08.184 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=37] WebResourceLoader::didFinishResourceLoad: (length=11)
+2026-12-26 06:37:08.184 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=8, frameID=4294967297, resourceID=37 SubResourceLoader::didFinishLoading
+2026-12-26 06:37:08.212 Df com.apple.WebKit.Networking[6054:6095] [com.apple.network:connection] [C18 0AD8A849-4BAB-48D3-A163-246D226A7C5F IPv4#923434d1:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 8cb9a073, expected workload: 0, tls, definite, attribution: developer, context: NWURLSession (sensitive), proc: E46F0947-3D2D-34B0-8276-83E7E27AB851, delegated upid: 0, attribution context: d549b636] start
+2026-12-26 06:37:08.221 Df com.apple.WebKit.Networking[6054:6095] [com.apple.network:connection] [C19 7FCA192A-8E1A-4681-9BFF-ECA880BBBD0A Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: e1610526, url hash: 32f323f2, expected workload: 0, definite, attribution: developer, allow private access tokens for third party, context: NWURLSession (sensitive), proc: E46F0947-3D2D-34B0-8276-83E7E27AB851, delegated upid: 0, attribution context: d549b636] start
+2026-12-26 06:37:08.301 Df runningboardd[4076:4efb] [com.apple.runningboard:ttl] Invalidating assertion 4076-6054-784 (target:[xpcservice<com.apple.WebKit.Networking([app<com.salahbougrine.nimbo((null))>:6029])>{vt hash: 114736818}[uuid:614D391B-A85C-4841-A704-30C0159A9CDE]{definition:com.apple.WebKit.Networking[extension][client]}:6054]) from originator [xpcservice<com.apple.WebKit.Networking([app<com.salahbougrine.nimbo((null))>:6029])>{vt hash: 114736818}[uuid:614D391B-A85C-4841-A704-30C0159A9CDE]{definition:com.apple.WebKit.Networking[extension][client]}:6054]
+2026-12-26 06:37:08.347 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=176] WebResourceLoader::willSendRequest
+2026-12-26 06:37:08.347 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050] 0x111555300 - CachedRawResource::redirectReceived:
+2026-12-26 06:37:08.347 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050] 0x111555300 - CachedResource::redirectReceived:
+2026-12-26 06:37:08.347 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=176 SubResourceLoader::willSendRequestInternal: resource done notifying clients
+2026-12-26 06:37:08.347 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050] 0x112fc6000 - [pageID=17, frameID=8589934593, frameLoader=0x111199440, resourceID=176] ResourceLoader::willSendRequestInternal: Processing cross-origin redirect
+2026-12-26 06:37:08.347 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=176] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-26 06:37:08.347 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=176 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-26 06:37:08.347 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=176] WebResourceLoader::willSendRequest: returning ContinueWillSendRequest
+2026-12-26 06:37:08.349 Df com.apple.WebKit.Networking[6054:5bbb] [com.apple.network:connection] [C15 19B842A3-1C0F-49E9-96A8-31B890F7FBA4 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 9da31be3, expected workload: 0, definite, attribution: developer] cancel
+2026-12-26 06:37:08.349 Df com.apple.WebKit.Networking[6054:5bbb] [com.apple.network:connection] [C15 19B842A3-1C0F-49E9-96A8-31B890F7FBA4 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 9da31be3, expected workload: 0, definite, attribution: developer] cancelled
+	[C15 8DACBD24-CE26-483A-8392-30607948A86D 192.168.64.8:60516<->IPv4#923434d1:443]
+	Connected Path: satisfied (Path is satisfied), interface: en0
+	Privacy Stance: Not Eligible
+	Duration: 0.177s, QUIC @0.001s took 0.099s
+	bytes in/out: 123094/6549, packets in/out: 114/12, rtt: 0.012s, retransmitted bytes: 0, out-of-order bytes: 1691
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 06:37:08.350 Df com.apple.WebKit.Networking[6054:5bbb] [com.apple.network:connection] [C14 68497FF7-F6CA-452D-AC24-0C0A80E10A38 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 7d9f828e, expected workload: 0, definite, attribution: developer] cancel
+2026-12-26 06:37:08.351 Df com.apple.WebKit.Networking[6054:5bbb] [com.apple.network:connection] [C14 68497FF7-F6CA-452D-AC24-0C0A80E10A38 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 7d9f828e, expected workload: 0, definite, attribution: developer] cancelled
+	[C14 8DACBD24-CE26-483A-8392-30607948A86D 192.168.64.8:60516<->IPv4#923434d1:443]
+	Connected Path: satisfied (Path is satisfied), interface: en0
+	Privacy Stance: Not Eligible
+	Duration: 0.181s, QUIC @0.000s took 0.102s
+	bytes in/out: 168694/6684, packets in/out: 152/15, rtt: 0.012s, retransmitted bytes: 0, out-of-order bytes: 1691
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 06:37:08.355 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=174] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-26 06:37:08.356 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=173] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-26 06:37:08.356 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=175] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-26 06:37:08.356 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=174] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-26 06:37:08.356 Df com.apple.WebKit.Networking[6054:5bbb] [com.apple.network:connection] [C20 5C1F664E-576A-448B-91FC-77A2D1B7900D Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 5fc27729, expected workload: 0, definite, attribution: developer, context: NWURLSession (sensitive), proc: E46F0947-3D2D-34B0-8276-83E7E27AB851, delegated upid: 0, attribution context: d549b636] start
+2026-12-26 06:37:08.356 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=174] WebResourceLoader::didFinishResourceLoad: (length=40659)
+2026-12-26 06:37:08.356 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=174 SubResourceLoader::didFinishLoading
+2026-12-26 06:37:08.359 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=173] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-26 06:37:08.359 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=173] WebResourceLoader::didFinishResourceLoad: (length=833)
+2026-12-26 06:37:08.359 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=173 SubResourceLoader::didFinishLoading
+2026-12-26 06:37:08.359 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=175] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-26 06:37:08.366 Df com.apple.WebKit.Networking[6054:5bbb] [com.apple.network:connection] [C17 8C489060-E383-4293-A1F8-205591A4493B Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 4b28442a, expected workload: 0, definite, attribution: developer] cancel
+2026-12-26 06:37:08.366 Df com.apple.WebKit.Networking[6054:5bbb] [com.apple.network:connection] [C17 8C489060-E383-4293-A1F8-205591A4493B Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 4b28442a, expected workload: 0, definite, attribution: developer] cancelled
+	[C17 8DACBD24-CE26-483A-8392-30607948A86D 192.168.64.8:60516<->IPv4#923434d1:443]
+	Connected Path: satisfied (Path is satisfied), interface: en0
+	Privacy Stance: Not Eligible
+	Duration: 0.191s, QUIC @0.000s took 0.099s
+	bytes in/out: 0/0, packets in/out: 0/0, rtt: 0.000s, retransmitted bytes: 0, out-of-order bytes: 0
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 06:37:08.369 Df com.apple.WebKit.Networking[6054:5bbb] [com.apple.network:connection] [C16 8E3F0E6A-95AD-45CA-A810-CAD117415695 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 341f5203, expected workload: 0, definite, attribution: developer] cancel
+2026-12-26 06:37:08.369 Df com.apple.WebKit.Networking[6054:5bbb] [com.apple.network:connection] [C16 8E3F0E6A-95AD-45CA-A810-CAD117415695 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 341f5203, expected workload: 0, definite, attribution: developer] cancelled
+	[C16 8DACBD24-CE26-483A-8392-30607948A86D 192.168.64.8:60516<->IPv4#923434d1:443]
+	Connected Path: satisfied (Path is satisfied), interface: en0
+	Privacy Stance: Not Eligible
+	Duration: 0.195s, QUIC @0.000s took 0.098s
+	bytes in/out: 363912/7018, packets in/out: 316/17, rtt: 0.012s, retransmitted bytes: 0, out-of-order bytes: 2875
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 06:37:08.371 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=175] WebResourceLoader::didFinishResourceLoad: (length=304454)
+2026-12-26 06:37:08.372 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=175 SubResourceLoader::didFinishLoading
+2026-12-26 06:37:08.404 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=172] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-26 06:37:08.412 Df com.apple.WebKit.Networking[6054:6095] [com.apple.network:connection] [C13 CC6DB849-10BA-49BB-844A-3C865B6DB486 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 8cb9a073, expected workload: 0, definite, attribution: developer] cancel
+2026-12-26 06:37:08.412 Df com.apple.WebKit.Networking[6054:6095] [com.apple.network:connection] [C13 CC6DB849-10BA-49BB-844A-3C865B6DB486 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 8cb9a073, expected workload: 0, definite, attribution: developer] cancelled
+	[C13.1.1.1 E141BA36-63D4-4737-9584-407AC9AEA140 <NULL><->IPv4#923434d1:443]
+	Connected Path: satisfied (Path is satisfied), interface: en0
+	Privacy Stance: Not Eligible
+	Duration: 0.249s, DNS @0.003s took 0.011s, QUIC @0.100s took 0.050s
+	bytes in/out: 696480/7066, packets in/out: 595/18, rtt: 0.012s, retransmitted bytes: 0, out-of-order bytes: 2875
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 06:37:08.414 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=172] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-26 06:37:08.414 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=172] WebResourceLoader::didFinishResourceLoad: (length=1005090)
+2026-12-26 06:37:08.414 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=172 SubResourceLoader::didFinishLoading
+2026-12-26 06:37:08.453 Df com.apple.WebKit.Networking[6054:6095] [com.apple.network:connection] [C20 5C1F664E-576A-448B-91FC-77A2D1B7900D Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 5fc27729, expected workload: 0, definite, attribution: developer] cancel
+2026-12-26 06:37:08.454 Df com.apple.WebKit.Networking[6054:6095] [com.apple.network:connection] [C20 5C1F664E-576A-448B-91FC-77A2D1B7900D Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 5fc27729, expected workload: 0, definite, attribution: developer] cancelled
+	[C20 8DACBD24-CE26-483A-8392-30607948A86D 192.168.64.8:60516<->IPv4#923434d1:443]
+	Connected Path: satisfied (Path is satisfied), interface: en0
+	Privacy Stance: Not Eligible
+	Duration: 0.097s, QUIC @0.004s took 0.002s
+	bytes in/out: 699911/7114, packets in/out: 599/19, rtt: 0.012s, retransmitted bytes: 0, out-of-order bytes: 2875
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 06:37:08.455 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=176] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-26 06:37:08.456 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=176] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-26 06:37:08.456 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=176] WebResourceLoader::didFinishResourceLoad: (length=6763)
+2026-12-26 06:37:08.456 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=176 SubResourceLoader::didFinishLoading
+2026-12-26 06:37:08.493 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] ServiceWorkerGlobalScope::skipWaiting for worker 27
+2026-12-26 06:37:08.495 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] ServiceWorkerThread::queueTaskToFireInstallEvent finishing for worker 27
+2026-12-26 06:37:08.497 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bf81f0 - ServiceWorkerRegistration::updateStateFromServer: Setting registration 22 waiting worker to 27
+2026-12-26 06:37:08.497 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bf81f0 - ServiceWorkerRegistration::updateStateFromServer: Setting registration 22 installing worker to 0
+2026-12-26 06:37:08.497 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bf0100 - ServiceWorker::updateState: Updating service worker 27 state from 1 to 2. registrationID=22
+2026-12-26 06:37:08.497 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bf81f0 - ServiceWorkerRegistration::updateStateFromServer: Setting registration 22 active worker to 27
+2026-12-26 06:37:08.497 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bf81f0 - ServiceWorkerRegistration::updateStateFromServer: Setting registration 22 waiting worker to 0
+2026-12-26 06:37:08.497 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bf0100 - ServiceWorker::updateState: Updating service worker 27 state from 2 to 3. registrationID=22
+2026-12-26 06:37:08.505 Df runningboardd[4076:3c2a] [com.apple.runningboard:ttl] Acquiring assertion targeting [xpcservice<com.apple.WebKit.Networking([app<com.salahbougrine.nimbo((null))>:6029])>{vt hash: 114736818}[uuid:614D391B-A85C-4841-A704-30C0159A9CDE]{definition:com.apple.WebKit.Networking[extension][client]}:6054] from originator [xpcservice<com.apple.WebKit.Networking([app<com.salahbougrine.nimbo((null))>:6029])>{vt hash: 114736818}[uuid:614D391B-A85C-4841-A704-30C0159A9CDE]{definition:com.apple.WebKit.Networking[extension][client]}:6054] with description <RBSAssertionDescriptor| "Network Process is holding locked files" ID:4076-6054-787 target:6054 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"FinishTaskCanSleep" sourceEnvironment:"(null)">
+	]>
+2026-12-26 06:37:08.505 Df runningboardd[4076:3c2a] [com.apple.runningboard:ttl] Assertion 4076-6054-787 (target:[xpcservice<com.apple.WebKit.Networking([app<com.salahbougrine.nimbo((null))>:6029])>{vt hash: 114736818}[uuid:614D391B-A85C-4841-A704-30C0159A9CDE]{definition:com.apple.WebKit.Networking[extension][client]}:6054]) will be created as inactive as start-time-defining assertions exist
+2026-12-26 06:37:08.510 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bcc1f0 - ServiceWorkerRegistration::updateStateFromServer: Setting registration 22 waiting worker to 27
+2026-12-26 06:37:08.513 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bcc1f0 - ServiceWorkerRegistration::updateStateFromServer: Setting registration 22 installing worker to 0
+2026-12-26 06:37:08.513 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x1112b5300 - ServiceWorker::updateState: Updating service worker 27 state from 1 to 2. registrationID=22
+2026-12-26 06:37:08.513 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bcc1f0 - ServiceWorkerRegistration::updateStateFromServer: Setting registration 22 active worker to 27
+2026-12-26 06:37:08.513 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bcc1f0 - ServiceWorkerRegistration::updateStateFromServer: Setting registration 22 waiting worker to 0
+2026-12-26 06:37:08.513 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x1112b5300 - ServiceWorker::updateState: Updating service worker 27 state from 2 to 3. registrationID=22
+2026-12-26 06:37:08.513 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] ServiceWorkerThread::queueTaskToFireActivateEvent firing event for worker 27
+2026-12-26 06:37:08.535 Df com.apple.WebKit.Networking[6054:6094] [com.apple.network:connection] [C19 7FCA192A-8E1A-4681-9BFF-ECA880BBBD0A Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: e1610526, url hash: 32f323f2, expected workload: 0, definite, attribution: developer] cancel
+2026-12-26 06:37:08.535 Df com.apple.WebKit.Networking[6054:6094] [com.apple.network:connection] [C19 7FCA192A-8E1A-4681-9BFF-ECA880BBBD0A Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: e1610526, url hash: 32f323f2, expected workload: 0, definite, attribution: developer] cancelled
+	[C19 7CBE5BCE-8D31-4747-8BE1-346F3FDCB4A7 192.168.64.8:49807<->IPv4#923434d1:443]
+	Connected Path: satisfied (Path is satisfied), interface: en0
+	Privacy Stance: Not Eligible
+	Duration: 0.314s, QUIC @0.000s took 0.000s
+	bytes in/out: 483661/2645, packets in/out: 53/11, rtt: 0.016s, retransmitted bytes: 0, out-of-order bytes: 0
+	ecn packets sent/acked/marked/lost: 11/10/0/0
+2026-12-26 06:37:08.547 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=177] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-26 06:37:08.547 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=177] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-26 06:37:08.547 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=177] WebResourceLoader::didFinishResourceLoad: (length=16)
+2026-12-26 06:37:08.547 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=8, frameID=4294967297, resourceID=177 SubResourceLoader::didFinishLoading
+2026-12-26 06:37:08.662 Df com.apple.WebKit.Networking[6054:60c6] [com.apple.network:connection] [C12 D832029A-DC30-4289-ACDF-810674DFBD81 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: e1610526, url hash: 8bcd00a5, expected workload: 0, definite, attribution: developer] cancel
+2026-12-26 06:37:08.663 Df com.apple.WebKit.Networking[6054:60c6] [com.apple.network:connection] [C12 D832029A-DC30-4289-ACDF-810674DFBD81 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: e1610526, url hash: 8bcd00a5, expected workload: 0, definite, attribution: developer] cancelled
+	[C12 7CBE5BCE-8D31-4747-8BE1-346F3FDCB4A7 192.168.64.8:49807<->IPv4#923434d1:443]
+	Connected Path: satisfied (Path is satisfied), interface: en0
+	Privacy Stance: Not Eligible
+	Duration: 0.573s, QUIC @0.000s took 0.000s
+	bytes in/out: 484054/2645, packets in/out: 54/11, rtt: 0.016s, retransmitted bytes: 0, out-of-order bytes: 0
+	ecn packets sent/acked/marked/lost: 11/10/0/0
+2026-12-26 06:37:08.692 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=164] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-26 06:37:08.709 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=164] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-26 06:37:08.710 A  Nimbo[6029:5b3e] (StoreKit) StoreKit/Products_SK2
+2026-12-26 06:37:08.715 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=164] WebResourceLoader::didFinishResourceLoad: (length=66)
+2026-12-26 06:37:08.718 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=8, frameID=4294967297, resourceID=164 SubResourceLoader::didFinishLoading
+2026-12-26 06:37:08.775 Df Nimbo[6029:5b3e] [com.apple.xpc:connection] [0x10416aa80] activating connection: mach=true listener=false peer=false name=com.apple.storekitd
+2026-12-26 06:37:08.830 Df Nimbo[6029:5b37] [com.apple.activitykit:outputClient] Fetched descriptors for content states: []
+2026-12-26 06:37:08.898 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] ServiceWorkerThread::queueTaskToFireActivateEvent finishing for worker 27
+2026-12-26 06:37:08.913 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x111bf0100 - ServiceWorker::updateState: Updating service worker 27 state from 3 to 4. registrationID=22
+2026-12-26 06:37:08.914 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050] 0x1112b5300 - ServiceWorker::updateState: Updating service worker 27 state from 3 to 4. registrationID=22
+2026-12-26 06:37:08.927 Df liveactivitiesd[4139:5337] [com.apple.activitykit:authorization] No record for com.salahbougrine.nimbo found
+2026-12-26 06:37:08.948 Df liveactivitiesd[4139:5949] [com.apple.activitykit:authorization] No record for com.salahbougrine.nimbo found
+2026-12-26 06:37:08.954 Df storekitd[5885:59b7] [com.apple.storekit:Default] [Default] Running task with context: ([Client] com.salahbougrine.nimbo (Nimbo) Sandbox)
+2026-12-26 06:37:08.959 Df storekitd[5885:59b3] [com.apple.storekit:Default] Requesting Media API product batch ["com.salahbougrine.nimbo.plus.life", "com.salahbougrine.nimbo.plus.month", "com.salahbougrine.nimbo.plus.year"]
+2026-12-26 06:37:08.994 Df runningboardd[4076:58d1] [com.apple.runningboard:ttl] Invalidating assertion 4076-6054-785 (target:[xpcservice<com.apple.WebKit.Networking([app<com.salahbougrine.nimbo((null))>:6029])>{vt hash: 114736818}[uuid:614D391B-A85C-4841-A704-30C0159A9CDE]{definition:com.apple.WebKit.Networking[extension][client]}:6054]) from originator [xpcservice<com.apple.WebKit.Networking([app<com.salahbougrine.nimbo((null))>:6029])>{vt hash: 114736818}[uuid:614D391B-A85C-4841-A704-30C0159A9CDE]{definition:com.apple.WebKit.Networking[extension][client]}:6054]
+2026-12-26 06:37:09.023 Df WidgetRenderer_Default[4801:5bad] [com.apple.chrono:widgetRendererClient] Received extension: <CHSWidgetExtension: 0x1022557a0> {
+    identity = com.salahbougrine.nimbo::com.salahbougrine.nimbo.widgets;
+    localizedDisplayName = Nimbo;
+    localizedBundleDisplayName = Nimbo;
+    entitlements = <CHSEntitlementCollection: 0x102223140; usesEventService: NO; canOpenSystemURLs: NO; canKeepAlive: NO; invalidatesOnStorefrontChange: NO>;
+    widgets = {
+        <CHSWidgetDescriptor: 0x106c4a1c0> {
+            extensionIdentity = com.salahbougrine.nimbo::com.salahbougrine.nimbo.widgets;
+            kind = home;
+            displayName = "Your wait";
+            intentType = 0x0;
+            enabled = YES;
+            enablement = 0;
+            version = 2;
+            preferredBackgroundStyle = 0;
+            supportsVibrantContent = NO;
+            supportsAccentedContent = YES;
+            backgroundRemovable = YES;
+            sdkVersion = 26.5;
+            platform = 3;
+            hasDefaultIntent = NO;
+            supportedFamilies = "(systemSmall, systemMedium)";
+            localeToken = aSH<…>
+2026-12-26 06:37:09.342 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [pageID=8, frameID=4294967297, resourceID=187] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-26 06:37:09.342 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=8, frameID=4294967297, resourceID=187 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-26 06:37:09.342 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=187] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-26 06:37:09.342 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=187] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-26 06:37:09.342 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=187] WebResourceLoader::WebResourceLoader
+2026-12-26 06:37:09.345 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050]: ServiceWorkerThreadProxy::removeFetch 31
+2026-12-26 06:37:09.348 Df com.apple.WebKit.Networking[6054:6095] [com.apple.network:connection] [C21 2AFD04A5-29F0-48EA-AE51-E21D7F748C7D Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: e1610526, url hash: 1db09855, expected workload: 0, definite, attribution: developer, allow private access tokens for third party, context: NWURLSession (sensitive), proc: E46F0947-3D2D-34B0-8276-83E7E27AB851, delegated upid: 0, attribution context: d549b636] start
+2026-12-26 06:37:09.642 Df com.apple.WebKit.Networking[6054:5bb3] [com.apple.network:connection] [C21 2AFD04A5-29F0-48EA-AE51-E21D7F748C7D Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: e1610526, url hash: 1db09855, expected workload: 0, definite, attribution: developer] cancel
+2026-12-26 06:37:09.642 Df com.apple.WebKit.Networking[6054:5bb3] [com.apple.network:connection] [C21 2AFD04A5-29F0-48EA-AE51-E21D7F748C7D Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: e1610526, url hash: 1db09855, expected workload: 0, definite, attribution: developer] cancelled
+	[C21 7CBE5BCE-8D31-4747-8BE1-346F3FDCB4A7 192.168.64.8:49807<->IPv4#923434d1:443]
+	Connected Path: satisfied (Path is satisfied), interface: en0
+	Privacy Stance: Not Eligible
+	Duration: 0.294s, QUIC @0.000s took 0.001s
+	bytes in/out: 484433/2707, packets in/out: 55/12, rtt: 0.017s, retransmitted bytes: 0, out-of-order bytes: 0
+	ecn packets sent/acked/marked/lost: 12/11/0/0
+2026-12-26 06:37:09.644 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=187] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-26 06:37:09.644 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=187] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-26 06:37:09.644 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=187] WebResourceLoader::didFinishResourceLoad: (length=26)
+2026-12-26 06:37:09.644 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=8, frameID=4294967297, resourceID=187 SubResourceLoader::didFinishLoading
+2026-12-26 06:37:10.347 Df Nimbo[6029:5b1e] [com.apple.xpc:connection] [0x10416b480] activating connection: mach=true listener=false peer=false name=com.apple.ScreenTimeAgent
+2026-12-26 06:37:10.350 Df runningboardd[4076:4efb] [com.apple.runningboard:ttl] Invalidating assertion 4076-6054-787 (target:[xpcservice<com.apple.WebKit.Networking([app<com.salahbougrine.nimbo((null))>:6029])>{vt hash: 114736818}[uuid:614D391B-A85C-4841-A704-30C0159A9CDE]{definition:com.apple.WebKit.Networking[extension][client]}:6054]) from originator [xpcservice<com.apple.WebKit.Networking([app<com.salahbougrine.nimbo((null))>:6029])>{vt hash: 114736818}[uuid:614D391B-A85C-4841-A704-30C0159A9CDE]{definition:com.apple.WebKit.Networking[extension][client]}:6054]
+2026-12-26 06:37:10.400 Df Nimbo[6029:5b1e] [com.apple.WebKit:ScreenTime] Screen Time has updated to use the system shield for any blocked URL.
+2026-12-26 06:37:10.455 Df Nimbo[6029:5b1e] [com.apple.WebKit:Loading] 0x1042ace18 - [pageProxyID=7, webPageID=8, PID=6050] WebPageProxy::didGeneratePageLoadTiming: url=<private> firstVisualLayout=11.359 firstMeaningfulPaint=14.610 domContentLoaded=11.895 loadEvent=11.956 subresourcesFinished=13.900
+2026-12-26 06:37:10.632 Df storekitd[5885:59b3] [com.apple.network:connection] [C5 23D1E09C-D61F-44F1-9703-F9EACD5BC0E0 Hostname#87a60958:443 quic-connection, bundle id: com.salahbougrine.nimbo, url: https://sf-api-token-service.itunes.apple.com/apiToken, definite, attribution: developer, context: com.apple.CFNetwork.NSURLSession.{28150E96-4476-4F52-A780-022EB9914F29}{AMP}{Y}{2}{0x0} (private), proc: E936B19A-895D-38D0-9ACD-2EC3F3EC7E53, delegated upid: 0] start
+2026-12-26 06:37:10.704 Df Nimbo[6029:5b1e] [com.apple.WebKit:ProcessSuspension] 0x1100f0150 NavigationState is releasing background process assertion because a page load completed
+2026-12-26 06:37:10.705 Df Nimbo[6029:5b1e] [com.apple.WebKit:Process] Dropping network activity on WebProcess with PID 6050
+2026-12-26 06:37:10.705 Df Nimbo[6029:5b1e] [com.apple.WebKit:ProcessSuspension] 0x1100d0240 - [PID=6050, throttler=0x1100b4150] ProcessThrottler::Activity::invalidate: Ending background activity / 'Page Load'
+2026-12-26 06:37:11.076 Df storekitd[5885:59b3] [com.apple.network:connection] [C6 2745911F-009A-4F23-A0C6-53A59B16B0C5 Hostname#7aad85e7:443 quic-connection, bundle id: com.salahbougrine.nimbo, url: https://amp-api.sandbox.apple.com/v1/catalog/us/in-app-purchasables, definite, attribution: developer, context: com.apple.CFNetwork.NSURLSession.{28150E96-4476-4F52-A780-022EB9914F29}{AMP}{Y}{2}{0x0} (private), proc: E936B19A-895D-38D0-9ACD-2EC3F3EC7E53, delegated upid: 0] start
+2026-12-26 06:37:11.173 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [pageID=8, frameID=4294967297, resourceID=267] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-26 06:37:11.173 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=8, frameID=4294967297, resourceID=267 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-26 06:37:11.173 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=267] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-26 06:37:11.174 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=267] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-26 06:37:11.174 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=267] WebResourceLoader::WebResourceLoader
+2026-12-26 06:37:11.184 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=271] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-26 06:37:11.185 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=271 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-26 06:37:11.185 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=271] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-26 06:37:11.185 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=271] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-26 06:37:11.185 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=271] WebResourceLoader::WebResourceLoader
+2026-12-26 06:37:11.189 Df com.apple.WebKit.Networking[6054:5bbb] [com.apple.network:connection] [C22 66D1791C-971B-44A2-B3D2-D445BE4C67C9 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 64857927, expected workload: 0, definite, attribution: developer, allow private access tokens for third party, context: NWURLSession (sensitive), proc: E46F0947-3D2D-34B0-8276-83E7E27AB851, delegated upid: 0, attribution context: d549b636] start
+2026-12-26 06:37:11.240 Df runningboardd[4076:5b49] [com.apple.runningboard:ttl] Acquiring assertion targeting [xpcservice<com.apple.WebKit.Networking([app<com.salahbougrine.nimbo((null))>:6029])>{vt hash: 114736818}[uuid:614D391B-A85C-4841-A704-30C0159A9CDE]{definition:com.apple.WebKit.Networking[extension][client]}:6054] from originator [xpcservice<com.apple.WebKit.Networking([app<com.salahbougrine.nimbo((null))>:6029])>{vt hash: 114736818}[uuid:614D391B-A85C-4841-A704-30C0159A9CDE]{definition:com.apple.WebKit.Networking[extension][client]}:6054] with description <RBSAssertionDescriptor| "Network Process is holding locked files" ID:4076-6054-789 target:6054 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"FinishTaskCanSleep" sourceEnvironment:"(null)">
+	]>
+2026-12-26 06:37:11.240 Df runningboardd[4076:5b49] [com.apple.runningboard:ttl] Assertion 4076-6054-789 (target:[xpcservice<com.apple.WebKit.Networking([app<com.salahbougrine.nimbo((null))>:6029])>{vt hash: 114736818}[uuid:614D391B-A85C-4841-A704-30C0159A9CDE]{definition:com.apple.WebKit.Networking[extension][client]}:6054]) will be created as inactive as start-time-defining assertions exist
+2026-12-26 06:37:11.263 Df com.apple.WebKit.Networking[6054:5bb3] [com.apple.network:connection] [C22 66D1791C-971B-44A2-B3D2-D445BE4C67C9 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 64857927, expected workload: 0, definite, attribution: developer] cancel
+2026-12-26 06:37:11.263 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=271] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-26 06:37:11.263 Df com.apple.WebKit.Networking[6054:5bb3] [com.apple.network:connection] [C22 66D1791C-971B-44A2-B3D2-D445BE4C67C9 Hostname#83bbeb7b:443 quic, bundle id: com.salahbougrine.nimbo, main document url hash: 8cb9a073, url hash: 64857927, expected workload: 0, definite, attribution: developer] cancelled
+	[C22 8DACBD24-CE26-483A-8392-30607948A86D 192.168.64.8:60516<->IPv4#923434d1:443]
+	Connected Path: satisfied (Path is satisfied), interface: en0
+	Privacy Stance: Not Eligible
+	Duration: 0.074s, QUIC @0.004s took 0.000s
+	bytes in/out: 700464/7476, packets in/out: 601/21, rtt: 0.012s, retransmitted bytes: 0, out-of-order bytes: 2875
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 06:37:11.264 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=271] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-26 06:37:11.264 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=17, frameID=8589934593, resourceID=271] WebResourceLoader::didFinishResourceLoad: (length=20)
+2026-12-26 06:37:11.264 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=17, frameID=8589934593, resourceID=271 SubResourceLoader::didFinishLoading
+2026-12-26 06:37:11.272 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=267] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-26 06:37:11.274 Df Nimbo[6029:5bba] [com.apple.WebKit:ServiceWorker] WebContent[6050]: ServiceWorkerThreadProxy::removeFetch 33
+2026-12-26 06:37:11.274 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=267] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-26 06:37:11.275 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=267] WebResourceLoader::didFinishResourceLoad: (length=20)
+2026-12-26 06:37:11.275 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=8, frameID=4294967297, resourceID=267 SubResourceLoader::didFinishLoading
+2026-12-26 06:37:11.639 Df storekitd[5885:5c40] [com.apple.network:connection] [C5 23D1E09C-D61F-44F1-9703-F9EACD5BC0E0 Hostname#87a60958:443 quic-connection, bundle id: com.salahbougrine.nimbo, url: https://sf-api-token-service.itunes.apple.com/apiToken, definite, attribution: developer] cancel
+2026-12-26 06:37:11.639 Df storekitd[5885:5c40] [com.apple.network:connection] [C5 23D1E09C-D61F-44F1-9703-F9EACD5BC0E0 Hostname#87a60958:443 quic-connection, bundle id: com.salahbougrine.nimbo, url: https://sf-api-token-service.itunes.apple.com/apiToken, definite, attribution: developer] cancelled
+	[C5.1.1.1 4E524921-3828-4C60-A946-08247D476AD1 192.168.64.8:49928<->IPv4#26e9d2aa:443]
+	Connected Path: satisfied (Path is satisfied), interface: en0
+	Privacy Stance: Not Eligible
+	Duration: 1.007s, DNS @0.052s took 0.035s, TCP @0.096s took 0.074s, TLS 1.3 took 0.124s
+	bytes in/out: 8675/2724, packets in/out: 5/6, rtt: 0.055s, retransmitted bytes: 0, out-of-order bytes: 0
+	ecn packets sent/acked/marked/lost: 6/5/0/0
+2026-12-26 06:37:11.640 Df storekitd[5885:5c40] [com.apple.network:connection] [C6 2745911F-009A-4F23-A0C6-53A59B16B0C5 Hostname#7aad85e7:443 quic-connection, bundle id: com.salahbougrine.nimbo, url: https://amp-api.sandbox.apple.com/v1/catalog/us/in-app-purchasables, definite, attribution: developer] cancel
+2026-12-26 06:37:11.641 Df storekitd[5885:5c40] [com.apple.network:connection] [C6 2745911F-009A-4F23-A0C6-53A59B16B0C5 Hostname#7aad85e7:443 quic-connection, bundle id: com.salahbougrine.nimbo, url: https://amp-api.sandbox.apple.com/v1/catalog/us/in-app-purchasables, definite, attribution: developer] cancelled
+	[C6.1.1.1 B5A2EC22-F60A-4466-8A79-E4C07A0366BE 192.168.64.8:49931<->IPv4#d2605eb1:443]
+	Connected Path: satisfied (Path is satisfied), interface: en0
+	Privacy Stance: Not Eligible
+	Duration: 0.564s, DNS @0.002s took 0.026s, TCP @0.029s took 0.045s, TLS 1.3 took 0.381s
+	bytes in/out: 6126/2517, packets in/out: 4/6, rtt: 0.046s, retransmitted bytes: 0, out-of-order bytes: 0
+	ecn packets sent/acked/marked/lost: 6/5/0/0
+2026-12-26 06:37:11.644 A  Nimbo[6029:5b37] (StoreKit) StoreKit/ProductRequest/Parse
+2026-12-26 06:37:11.644 Df Nimbo[6029:5b37] [com.apple.storekit:Default] Received product response
+2026-12-26 06:37:11.646 Df Nimbo[6029:5b3e] [com.apple.storekit:Default] Parsing 2 products in response
+2026-12-26 06:37:11.655 Df Nimbo[6029:5b37] [com.apple.xpc:connection] [0x10416aa80] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-26 06:37:11.655 Df Nimbo[6029:5b37] [com.apple.storekit:Default] AAFService connection invalidated
+2026-12-26 06:37:11.665 A  Nimbo[6029:5b33] (StoreKit) StoreKit/TransactionQuery
+2026-12-26 06:37:11.667 Df Nimbo[6029:5b33] [com.apple.xpc:connection] [0x106f5e580] activating connection: mach=true listener=false peer=false name=com.apple.storekitd
+2026-12-26 06:37:11.683 Df storekitd[5885:60db] [com.apple.storekit:Default] [Default] Running task with context: ([Client] com.salahbougrine.nimbo (Nimbo) Sandbox)
+2026-12-26 06:37:11.701 Df Nimbo[6029:5b37] [com.apple.storekit:Default] [Default] Finished iterating transaction batches
+2026-12-26 06:37:11.702 Df Nimbo[6029:5b3e] [com.apple.xpc:connection] [0x106f5e580] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-26 06:37:11.702 Df Nimbo[6029:5b37] [com.apple.storekit:Default] AAFService connection invalidated
+2026-12-26 06:37:11.722 Df Nimbo[6029:5b37] [com.apple.xpc:connection] [0x106f5e580] activating connection: mach=true listener=false peer=false name=com.apple.storekitd
+2026-12-26 06:37:12.219 Df Nimbo[6029:5b1e] [com.apple.UserNotifications:Connections] [com.salahbougrine.nimbo] Removing all pending notification requests
+2026-12-26 06:37:12.226 Df SpringBoard[4072:4944] [com.apple.UserNotifications:Connections] [com.salahbougrine.nimbo] Removing all pending notification requests
+2026-12-26 06:37:12.382 Df runningboardd[4076:5ca0] [com.apple.runningboard:ttl] Invalidating assertion 4076-6054-789 (target:[xpcservice<com.apple.WebKit.Networking([app<com.salahbougrine.nimbo((null))>:6029])>{vt hash: 114736818}[uuid:614D391B-A85C-4841-A704-30C0159A9CDE]{definition:com.apple.WebKit.Networking[extension][client]}:6054]) from originator [xpcservice<com.apple.WebKit.Networking([app<com.salahbougrine.nimbo((null))>:6029])>{vt hash: 114736818}[uuid:614D391B-A85C-4841-A704-30C0159A9CDE]{definition:com.apple.WebKit.Networking[extension][client]}:6054]
+2026-12-26 06:37:16.687 Df Nimbo[6029:5b1e] [com.apple.UserNotifications:Connections] [com.salahbougrine.nimbo] Removing all pending notification requests
+2026-12-26 06:37:16.689 Df SpringBoard[4072:4944] [com.apple.UserNotifications:Connections] [com.salahbougrine.nimbo] Removing all pending notification requests
+2026-12-26 06:37:17.702 Df Nimbo[6029:5bba] [com.apple.WebKit:PerformanceLogging] WebContent[6050]: PerformanceMonitor::measurePostLoadMemoryUsage: Process was using 53828480 bytes of memory after the page load.
+2026-12-26 06:37:19.193 Df Nimbo[6029:5b1e] [com.apple.UserNotifications:Connections] [com.salahbougrine.nimbo] Removing all pending notification requests
+2026-12-26 06:37:19.194 Df SpringBoard[4072:58e5] [com.apple.UserNotifications:Connections] [com.salahbougrine.nimbo] Removing all pending notification requests
+2026-12-26 06:37:22.704 Df Nimbo[6029:5bba] [com.apple.WebKit:PerformanceLogging] WebContent[6050]: PerformanceMonitor::measurePostLoadCPUUsage: Process was using 15.8% CPU after the page load.
+2026-12-26 06:38:06.822 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [pageID=8, frameID=4294967297, resourceID=6012] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-26 06:38:06.824 Df Nimbo[6029:5bba] [com.apple.WebKit:ResourceLoading] WebContent[6050]: [pageID=8, frameID=4294967297, resourceID=6012 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-26 06:38:06.826 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=6012] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-26 06:38:06.830 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=6012] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-26 06:38:06.830 Df Nimbo[6029:5bba] [com.apple.WebKit:Network] WebContent[6050]: [webPageID=8, frameID=4294967297, resourceID=6012] WebResourceLoader::WebResourceLoader
+2026-12-26 06:38:06.876 Child process terminated with signal 15: Terminated
