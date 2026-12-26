@@ -73,6 +73,7 @@ wf={k:"data:image/webp;base64,"+base64.b64encode(open(f"/home/claude/v4/{k}.webp
 mod="const WFB="+json.dumps(wf)+";\n"+open('mod.js').read().replace('"@@CONTENT@@";',open('d.js').read())+"\n"+open('bar.js').read()+"\ndrawTabs();\n"
 r("/* ================= iPhone Duo =================",mod+"/* ================= iPhone Duo =================")
 r('<span class="mu">${w.n} of ${w.L} today</span><span style="position:absolute;right:12px;bottom:12px;','<span class="mu">${w.n} of ${w.L} today</span><span style="position:absolute;inset-inline-start:7px;bottom:7px">${cloud("happy",66,false)}</span><span style="position:absolute;inset-inline-end:12px;bottom:12px;')
+exec(open('fix12.py').read())
 try:
     LT=json.load(open('tr.json'))
     i=s.index('const LD={"fr":{')
