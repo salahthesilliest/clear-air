@@ -25,7 +25,7 @@ jobs:
           (cd build/out && zip -qry Nimbo.ipa Payload && rm -rf Payload && ls -la)
           zip -qry build/out/Nimbo-Xcode-project.zip Nimbo.xcodeproj Nimbo Shared Widgets WidgetShared Watch WatchWidgets *.entitlements *-Info.plist
       - name: Open it on a simulator
-        timeout-minutes: 12
+        timeout-minutes: 9
         continue-on-error: true
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v if 'iPhone' in x['name']];print(L[-1]['udid'])")
@@ -47,6 +47,7 @@ jobs:
           cp WidgetShared/Unbounded-Bold.ttf WidgetShared/Assets.xcassets/Nimbo.imageset/nimbo.png build/draw/
           SIMCTL_CHILD_OUT="$PWD/build/out/shots" SIMCTL_CHILD_RES="$PWD/build/draw" xcrun simctl spawn "$UDID" "$PWD/build/draw/draw"; ls build/out/shots
       - name: Open the Apple Watch app on a simulator
+        if: github.ref_name != 'next-screens'
         continue-on-error: true
         run: |
           xcrun simctl list runtimes; mkdir -p build/out/shots
