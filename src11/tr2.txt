@@ -1,0 +1,295 @@
+306|Nimbo montre une seule heure : attends jusque-là. Tes attentes s’allongent un peu à chaque étape.|Nimbo muestra una sola hora: espera hasta entonces. Tus esperas se alargan un poco en cada paso.|نيمبو يعرض وقتاً واحداً: انتظر حتى ذلك الوقت. يطول انتظارك قليلاً مع كل خطوة.
+307|Nimbo te dit jusqu’à quand attendre. L’anneau se remplit pendant ce temps.|Nimbo te dice hasta cuándo esperar. El anillo se llena mientras tanto.|نيمبو يخبرك إلى متى تنتظر. تمتلئ الدائرة أثناء ذلك.
+308|Aucune vape tardive cette semaine|Ningún vapeo tardío esta semana|لا تدخين متأخر هذا الأسبوع
+309|Pas encore de nuits dans Apple Santé|Aún no hay noches en Salud de Apple|لا توجد ليالٍ في تطبيق صحتي بعد
+310|Personne pour l’instant|Nadie por ahora|لا أحد حالياً
+311|Pas lundi. Ta prochaine attente est un nouveau départ.|No el lunes. Tu próxima espera es un nuevo comienzo.|ليس يوم الاثنين. انتظارك القادم بداية جديدة.
+312|Pas deux heures. Juste # minutes plus tard qu’hier. En une semaine, ton matin change.|No dos horas. Solo # minutos más tarde que ayer. En una semana, tu mañana será distinta.|ليس ساعتين. فقط # دقيقة أكثر من الأمس. خلال أسبوع، سيصبح صباحك مختلفاً.
+313|Ne pas vapoter devient normal|No vapear se vuelve normal|يصبح عدم التدخين أمراً عادياً
+314|Rien n’arrive pendant que tu dors.|No llega nada mientras duermes.|لا يصلك شيء أثناء نومك.
+315|Rien de noté depuis # heures|Nada apuntado en # horas|لا تسجيل منذ {ساعة/ساعتين/# ساعات/# ساعة}
+316|Rien de noté depuis #.|Nada apuntado desde las #.|لا تسجيل منذ #.
+317|Rien, j’attends|Nada, solo espero|لا شيء، أنتظر فقط
+318|Notifications, Activité en direct, sommeil et langue.|Notificaciones, Actividad en directo, sueño e idioma.|الإشعارات والنشاط المباشر والنوم واللغة.
+319|Sur l’App Store|En el App Store|على App Store
+320|À droite, afficher|A la derecha, mostrar|على اليمين، اعرض
+321|Sur ton cadran|En tu esfera|على وجه الساعة
+322|Une mauvaise journée n’efface pas les bonnes. Elles sont toujours dans ton journal.|Un mal día no borra los buenos. Siguen ahí, en tu registro.|يوم صعب واحد لا يمحو أيامك الجيدة. ما زالت في سجلك.
+323|Un jour, tu remarqueras que tu n’y as pas pensé de la journée.|Un día notarás que no has pensado en ello en todo el día.|ذات يوم ستلاحظ أنك لم تفكر فيه طوال اليوم.
+324|Une dans la dernière heure peut rendre l’endormissement plus difficile.|Uno en la última hora puede hacer más difícil dormirse.|التدخين في آخر ساعة قد يصعّب عليك النوم.
+325|Un seul suffit|Uno es suficiente|واحد يكفي
+326|Un moment, un plan. Puis le suivant.|Un momento, un plan. Luego el siguiente.|لحظة واحدة، خطة واحدة. ثم التالية.
+327|Une heure calme avant de dormir|Una hora tranquila antes de dormir|ساعة هادئة قبل النوم
+328|Une session|Una sesión|جلسة واحدة
+329|Un geste et il le sait.|Un toque y lo sabe.|لمسة واحدة ويعرف صديقك.
+330|Une seule heure à regarder|Una sola hora que mirar|وقت واحد تنظر إليه
+331|Seulement autour de tes heures habituelles|Solo cerca de tus horas habituales|فقط قرب أوقاتك المعتادة
+332|Seulement si tu as vapoté. Un geste suffit.|Solo si has vapeado. Basta un toque.|فقط إذا دخنت. لمسة واحدة تكفي.
+333|Seulement quand tu dors et te réveilles. Ça reste sur ce téléphone.|Solo cuándo duermes y despiertas. Se queda en este teléfono.|فقط وقت نومك واستيقاظك. يبقى ذلك على هذا الهاتف.
+334|Ouvre ton message|Abre tu mensaje|افتح رسالتك
+335|Ouvre la respiration|Abre la respiración|يفتح تمرين التنفس
+336|Souffle # s|Suelta # s|زفير # ث
+337|Il existe des patchs et des gommes. Un pharmacien ou un médecin peut te dire ce qui te convient.|Existen parches y chicles. Un farmacéutico o un médico puede decirte qué te conviene.|توجد لصقات وعلكة. يمكن للصيدلي أو الطبيب أن يخبرك بما يناسبك.
+338|Des fumeurs ont ressenti moins d’envie après des respirations lentes et profondes.|Personas que fuman sintieron menos ganas tras respirar lento y profundo.|شعر مدخنون برغبة أقل بعد تنفس بطيء وعميق.
+339|Des fumeurs ont ressenti moins d’envie et de tension après avoir respiré lentement.|Personas que fuman sintieron menos ganas y menos tensión tras respirar despacio.|شعر مدخنون برغبة وتوتر أقل بعد التنفس ببطء.
+340|Téléphone|Teléfono|هاتف
+341|Choisis # chansons pour les moments difficiles|Elige # canciones para momentos difíciles|اختر # أغانٍ للحظات الصعبة
+342|Choisis un jour calme. Dis-le à un ami.|Elige un día tranquilo. Díselo a un amigo.|اختر يوماً هادئاً. أخبر صديقاً.
+343|Choisir un moment et le prévoir|Elegir un momento y planearlo|أختار لحظة وأستعد لها
+344|Choisis une pièce chez toi qui reste sans vape|Elige una habitación de casa donde no se vapea|اختر غرفة في بيتك لا تدخن فيها
+345|Choisis ton moment|Elige tu momento|اختر لحظتك
+346|Prévois quelque chose de sympa pour demain matin|Planea algo agradable para mañana por la mañana|خطط لشيء جميل صباح الغد
+347|Joue ou bouge pendant # minutes aujourd’hui|Juega o muévete # minutos hoy|العب أو تحرك # دقيقة اليوم
+348|Points et cadeaux|Puntos y premios|نقاط وهدايا
+349|Progrès|Progreso|التقدم
+350|Tes bouffées en haut de ton iPhone|Tus caladas arriba en tu iPhone|سحباتك في أعلى الآيفون
+351|Mets un peu d’argent de côté aujourd’hui, même une petite somme.|Aparta algo de dinero hoy, aunque sea poco.|ضع بعض المال جانباً اليوم، حتى لو كان قليلاً.
+352|Pose-le là où est ta vape d’habitude.|Ponlo donde suele estar tu vaper.|ضعه في المكان المعتاد للفيب.
+353|Mets de côté l’argent de la vape d’aujourd’hui|Aparta el dinero de vapear de hoy|ضع مال الفيب لهذا اليوم جانباً
+354|Pose ta vape hors de portée. Reste sans elle une demi-minute.|Pon tu vaper donde no lo alcances. Quédate sin él medio minuto.|ضع الفيب حيث لا تصل إليه. ابقَ بدونه نصف دقيقة.
+355|Noter|Valóranos|قيّمنا
+356|Tiens ton attente # fois|Completa tu espera # veces|أكمل وقت الانتظار # مرة
+357|Lis # pages au lit au lieu de vapoter|Lee # páginas en la cama en vez de vapear|اقرأ # صفحات في السرير بدل التدخين
+358|Lire|Leer|اقرأ
+359|Lis-la une fois par semaine, même quand c’est facile.|Léela una vez a la semana, aunque sea fácil.|اقرأه مرة في الأسبوع، حتى عندما يكون الأمر سهلاً.
+360|Lis une leçon dans Nimbo|Lee una lección en Nimbo|اقرأ درساً في نيمبو
+361|Lis tes raisons une fois, à voix haute|Lee tus razones una vez, en voz alta|اقرأ أسبابك مرة واحدة بصوت مسموع
+362|De vraies personnes|Personas reales|أشخاص حقيقيون
+363|La même réponse courte, avec un sourire|La misma respuesta corta, con una sonrisa|نفس الجواب القصير مع ابتسامة
+364|Enregistre son numéro dans Nimbo.|Guarda su número en Nimbo.|احفظ رقمه في نيمبو.
+365|Enregistré comme estimation. Tes badges et ta plus longue attente ne changent pas.|Se guarda como estimación. Tus insignias y tu espera más larga no cambian.|يُحفظ كتقدير. جوائزك وأطول انتظار لا تتغير.
+366|Dis bonjour au nouveau Nimbo|Saluda al nuevo Nimbo|رحّب بنيمبو الجديد
+367|Dis-le une fois, puis change de sujet. La plupart passent à autre chose.|Dilo una vez y cambia de tema. Casi todos lo dejan ahí.|قلها مرة واحدة ثم غيّر الموضوع. معظم الناس لن يلحوا.
+368|Dis-le à voix haute maintenant|Dilo ahora en voz alta|قلها بصوت مسموع الآن
+369|Dis ce qui ne va pas en une phrase. # Ça devient un peu plus petit.|Di qué pasa en una frase. # Se hace un poco más pequeño.|قل ما يزعجك في جملة واحدة. # يصبح الأمر أصغر قليلاً.
+370|Dis ta phrase deux fois. Elle sort plus facilement quand on l’a déjà dite.|Di tu frase dos veces. Sale más fácil si ya la has dicho.|قل جملتك مرتين. تصبح أسهل عندما تكون قد قلتها من قبل.
+371|Vois où tu en es, et comment l’avoir.|Mira cuánto te falta y cómo conseguirla.|اعرف كم بقي لك وكيف تحصل عليها.
+372|Vois-le, puis profites-en|Míralo y luego disfrútalo|شاهده ثم استمتع به
+373|Vois jusqu’à quand attendre|Mira hasta cuándo esperar|اعرف إلى متى تنتظر
+374|Vois ce qu’une vape tardive fait à ta nuit|Mira qué le hace a tu noche vapear tarde|شاهد ماذا يفعل التدخين المتأخر بنومك
+375|Vois ta journée, ta semaine, ton mois ou ton année.|Mira tu día, semana, mes o año.|شاهد يومك وأسبوعك وشهرك وسنتك.
+376|Envoie quelques mots gentils à ton ami|Envía unas palabras amables a tu amigo|أرسل كلمات لطيفة إلى صديقك
+377|Prépare-le ce soir|Prepáralo esta noche|حضّر ذلك الليلة
+378|Les épaules|Los hombros|الكتفان
+379|L’afficher|Mostrarla|إظهاره
+380|Montre-nous où|Muéstranos dónde|أرنا أين
+381|Passer la visite|Saltar el recorrido|تخطَّ الجولة
+382|Sommeil|Sueño|النوم
+383|Le sommeil et la nico|El sueño y la nico|النوم والنيكوتين
+384|Sleep, #|Sleep, #|Sleep, #
+385|Respirations lentes et profondes|Respiraciones lentas y profundas|تنفس بطيء وعميق
+386|Doucement, un grand verre. Ça occupe tes mains et ta bouche.|Despacio, un vaso entero. Ocupa tus manos y tu boca.|ببطء، كوب كامل. هذا يشغل يديك وفمك.
+387|Les petites sommes se cachent bien|Las cantidades pequeñas se esconden bien|المبالغ الصغيرة لا تُلاحظ
+388|Petites marches|Pasos pequeños|خطوات صغيرة
+389|Donc une au coucher est encore là quand tu essaies de dormir.|Así que uno al acostarte sigue ahí cuando intentas dormir.|لذلك ما تدخنه قبل النوم يبقى في جسمك وأنت تحاول أن تنام.
+390|Pour ne pas en perdre une|Para que no pierdas ninguna|حتى لا تخسرها
+391|Ton plan peut donc changer|Así que tu plan puede cambiar|لذلك يمكن أن تتغير خطتك
+392|Il manque des sessions|Faltan sesiones|بعض الجلسات ناقصة
+393|On t’en propose encore. Qu’est-ce qui aide ?|Te lo ofrecen otra vez. ¿Qué ayuda?|عرض عليك أحدهم مرة أخرى. ما الذي يساعد؟
+394|Quelque chose que je veux depuis longtemps|Algo que quiero hace tiempo|شيء أريده منذ مدة طويلة
+395|Quelque chose est faux ici|Algo aquí no es correcto|هناك شيء غير صحيح
+396|Quelque chose ne marche pas|Algo no funciona|هناك شيء لا يعمل
+397|Parfois, ce n’est pas une envie|A veces no son ganas|أحياناً ليست رغبة حقيقية
+398|Repars maintenant|Empieza otra vez ahora|ابدأ من جديد الآن
+399|Commence ici|Empieza aquí|ابدأ هنا
+400|Rester plus longtemps, ou descendre moins|Quedarme más tiempo, o dar un paso más pequeño|أبقى مدة أطول، أو أنزل بخطوة أصغر
+401|Reste dans tes sessions du jour.|No pases de tus sesiones del día.|لا تتجاوز جلساتك في اليوم.
+402|Rester stable, c’est bien aussi|Mantenerse también está bien|الثبات جيد أيضاً
+403|Arrête une heure avant de dormir, tu dormiras peut-être mieux.|Para una hora antes de dormir y quizá duermas mejor.|توقف قبل النوم بساعة وقد تنام أفضل.
+404|Tout arrêter d’un coup|Dejarlo todo de golpe|أوقف كل شيء مرة واحدة
+405|Séries et records|Rachas y récords|الأيام المتتالية والأرقام القياسية
+406|Le stress est réel|El estrés es real|التوتر حقيقي
+407|Étude de #|Estudio de #|دراسة من عام #
+408|Prends # bouffées de moins que d’habitude à chaque fois|Da # caladas menos de lo normal cada vez|خذ سحبتين أقل من المعتاد في كل مرة
+409|Prendre juste une bouffée|Dar solo una calada|آخذ سحبة واحدة فقط
+410|Prends une pause aujourd’hui sans la vape|Haz hoy un descanso sin vapear|خذ استراحة واحدة اليوم بدون الفيب
+411|Prends les escaliers une fois aujourd’hui|Sube por las escaleras una vez hoy|استعمل الدرج مرة واحدة اليوم
+412|Touche ici. On respire ou on joue ensemble jusqu’à ce que ça passe.|Toca aquí. Respiramos o jugamos juntos hasta que pase.|اضغط هنا. نتنفس أو نلعب معاً حتى تمر الرغبة.
+413|Touche combien. C’est tout.|Toca cuántas. Eso es todo.|اختر العدد. هذا كل شيء.
+414|Touche et dis à Nimbo comment c’est vraiment.|Tócalo y dile a Nimbo cómo es de verdad.|اضغط وأخبر نيمبو بالحقيقة.
+415|Touche les jours manqués|Toca los días que faltan|اضغط على الأيام الناقصة
+416|Touche pour les activer|Toca para activarlas|اضغط لتشغيلها
+417|Touche # la prochaine fois.|Toca # la próxima vez.|اضغط على # في المرة القادمة.
+418|Dis-nous quoi changer, ou vote pour la suite.|Dinos qué cambiar, o vota qué hacemos después.|أخبرنا بما نغيّره، أو صوّت لما نبنيه بعد ذلك.
+419|Dis-nous quoi changer. On lit tout, et chaque mot le rend meilleur.|Dinos qué cambiar. Lo leemos todo, y cada nota lo mejora.|أخبرنا بما نغيّره. نقرأ كل شيء، وكل رسالة تجعله أفضل.
+420|En parler à quelqu’un|Contárselo a alguien|أن تخبر أحداً بذلك
+421|Message|Mensaje|رسالة
+422|Cette pensée transforme un mauvais jour en mauvaise semaine.|Ese pensamiento convierte un mal día en una mala semana.|هذه الفكرة تحوّل يوماً صعباً إلى أسبوع صعب.
+423|C’était avant tes débuts|Eso fue antes de que empezaras|كان ذلك قبل أن تبدأ
+424|C’est ton plan qui marche|Tu plan está funcionando|خطتك تنجح
+425|L’app|La app|التطبيق
+426|La mauvaise journée elle-même|El mal día en sí|اليوم الصعب نفسه
+427|Le jour où tu ne l’as pas dépensé|El día que no lo gastaste|في اليوم الذي لم تنفقه فيه
+428|La fausse alerte|La falsa alarma|الإنذار الكاذب
+429|Les premières minutes après manger|Los primeros minutos después de comer|الدقائق الأولى بعد الأكل
+430|La première du jour|El primero del día|أول مرة في اليوم
+431|La première attente du jour est celle qui compte le plus.|La primera espera del día es la que más cuenta.|أول انتظار في اليوم هو الأهم.
+432|Souffler longtemps te calme|Soltar el aire despacio te calma|الزفير الطويل يهدئك
+433|Le lendemain matin|A la mañana siguiente|في صباح اليوم التالي
+434|Celui qui entraîne les autres|El que tira de los demás|السبب الذي يجر البقية
+435|Le temps entre deux sessions. Nimbo te dit jusqu’à quand. Plus c’est long, mieux c’est.|El tiempo entre dos sesiones. Nimbo te dice hasta cuándo. Cuanto más largo, mejor.|الوقت بين جلستين. نيمبو يخبرك إلى متى. كلما طال كان أفضل.
+436|La visite, et le sens des mots|El recorrido y qué significan las palabras|الجولة ومعاني الكلمات
+437|On dirait que la vape aide. Une partie de ce qu’elle calme, c’est le manque de nico, pas ton problème.|Parece que vapear ayuda. Parte de lo que calma es la falta de nico, no tu problema.|يبدو أن الفيب يساعد. لكن جزءاً مما يهدئه هو نقص النيكوتين، وليس مشكلتك.
+438|La semaine d’avant|La semana anterior|الأسبوع السابق
+439|Alors change ce moment : une autre chaise, une autre boisson, un autre chemin.|Entonces cambia ese momento: otra silla, otra bebida, otro camino.|إذن غيّر تلك اللحظة: كرسي آخر، مشروب آخر، طريق آخر.
+440|Alors prépare une chose pour ce moment, comme respirer ou marcher un peu.|Entonces ten algo listo para eso, como respirar o un paseo corto.|إذن جهّز شيئاً لهذا الشعور، مثل التنفس أو مشي قصير.
+441|Alors dis-le à un ami. C’est plus facile quand quelqu’un le sait.|Entonces díselo a un amigo. Es más fácil cuando alguien lo sabe.|إذن أخبر صديقاً. الأمر أسهل عندما يعرف أحد.
+442|Alors attendre un peu plus à chaque fois t’aidera le plus.|Entonces lo que más te ayuda es esperar un poco más cada vez.|إذن أكثر ما يساعدك هو أن تنتظر أطول قليلاً في كل مرة.
+443|Elles marchent dans l’app iPhone|Funcionan en la app de iPhone|تعمل في تطبيق الآيفون
+444|Y penser très fort|Pensar mucho en ello|أفكر فيه بقوة
+445|Pense à une vape que tu prends presque chaque jour. Dis à voix haute ce que tu feras à la place demain.|Piensa en un vapeo que repites casi cada día. Di en voz alta qué harás mañana en su lugar.|فكر في مرة تدخن فيها كل يوم تقريباً. قل بصوت مسموع ماذا ستفعل بدلاً منها غداً.
+446|Pense à ta vape pendant # secondes. Remarque où tu le sens. Tu n’as rien à faire.|Piensa en tu vaper # segundos. Nota dónde lo sientes. No tienes que hacer nada.|فكر في الفيب لمدة # ثانية. لاحظ أين تشعر بذلك. لست مضطراً لفعل أي شيء.
+447|Penser #|Pensar #|أن تفكر: #
+448|Ce jour est déjà noté|Este día ya está apuntado|هذا اليوم مسجل بالفعل
+449|Ranger une petite chose|Ordenar una cosa pequeña|أرتب شيئاً صغيراً
+450|Heure|Hora|الوقت
+451|Temps restant|Tiempo restante|الوقت المتبقي
+452|La journée n’est pas finie|El día aún no ha terminado|لم ينته اليوم بعد
+453|Bouffées du jour|Caladas de hoy|سحبات اليوم
+454|Ce soir|Esta noche|الليلة
+455|Ce soir, essaie la dernière avant #|Esta noche, intenta el último antes de las #|الليلة، حاول أن تكون آخر مرة قبل #
+456|Trop de stress|Demasiado estrés|توتر كثير
+457|Essaie maintenant|Pruébalo ahora|جرّب الآن
+458|Essaie de prendre la dernière une heure avant de dormir. Laisse la vape dans une autre pièce.|Intenta que el último sea una hora antes de dormir. Deja el vaper en otra habitación.|حاول أن تكون آخر مرة قبل النوم بساعة. اترك الفيب في غرفة أخرى.
+459|Essaie de la décaler de # minutes|Intenta retrasarlo # minutos|حاول أن تؤخرها # دقيقة
+461|Deux gestes, avec annulation|Dos toques, y se puede deshacer|لمستان، مع إمكانية التراجع
+462|Deux façons d’en prendre moins|Dos formas de tomar menos|طريقتان للتقليل
+463|Mettre à jour mon plan|Actualizar mi plan|حدّث خطتي
+464|Utiliser Apple Santé|Usar Salud de Apple|استعمل تطبيق صحتي
+465|Coucher habituel|Hora habitual de dormir|وقت النوم المعتاد
+466|Réveil habituel|Hora habitual de despertar|وقت الاستيقاظ المعتاد
+467|Vapoter un peu pour passer le temps|Vapear un poco para pasar el rato|أدخن قليلاً لأمضي الوقت
+468|Vapote sans ton téléphone aujourd’hui. Observe, c’est tout|Vapea hoy sin el móvil. Solo obsérvalo|دخن بدون هاتفك اليوم. فقط لاحظ ذلك
+469|Jours sans vape|Días sin vapear|أيام بدون فيب
+470|Version #|Versión #|الإصدار #
+471|Vote pour la suite. On lit tout.|Vota lo que viene. Lo leemos todo.|صوّت لما هو قادم. نقرأ كل شيء.
+472|Vote, ou ajoute la tienne|Vota, o añade la tuya|صوّت أو أضف فكرتك
+473|Attends # minutes de plus que prévu, une fois|Espera # minutos más de lo necesario, una vez|انتظر # دقيقة أكثر من المطلوب، مرة واحدة
+474|Attends un peu plus|Espera un poco más|انتظر وقتاً أطول قليلاً
+475|Attends encore plus longtemps et tu gagnes|Espera aún más y ganas|انتظر وقتاً أطول واربح
+476|Attends jusqu’à|Espera hasta|انتظر حتى
+477|Attendre de te sentir prêt|Esperar a sentirme listo|أنتظر حتى أشعر أنني مستعد
+478|Attentes terminées|Esperas completadas|مرات الانتظار المكتملة
+479|Réveil|Hora de despertar|وقت الاستيقاظ
+480|Regarde-le récupérer, heure par heure.|Mira cómo se recupera, hora a hora.|شاهده يتعافى ساعة بعد ساعة.
+481|Regarde un épisode entier sans la vape|Mira un episodio entero sin vapear|شاهد حلقة كاملة بدون الفيب
+482|Méfie-toi du #|Cuidado con #|احذر من فكرة #
+483|L’eau d’abord, la vape après. Petite victoire.|Primero agua, luego vapear. Pequeña victoria.|الماء أولاً، والفيب لاحقاً. نجاح صغير.
+484|De l’eau, une douche, le petit-déjeuner|Agua, una ducha, el desayuno|ماء، استحمام، فطور
+485|On lit tout. Chaque message nous fait plaisir.|Lo leemos todo. Cada nota nos alegra el día.|نقرأ كل شيء. كل رسالة تسعدنا.
+486|Bravo|Bien hecho|أحسنت
+487|Bravo pour hier|Bien hecho ayer|أحسنت بالأمس
+488|Bravo. Cette attente compte.|Bien hecho. Esa espera cuenta.|أحسنت. هذا الانتظار محسوب.
+489|Ce que Nimbo voit|Lo que ve Nimbo|ما يراه نيمبو
+490|Qu’est-ce que tu peux faire avant ?|¿Qué puedes hacer antes?|ماذا يمكنك أن تفعل قبلها؟
+491|Ce qui a changé|Qué ha cambiado|ما الذي تغيّر
+492|Comment pourrait finir ton repas ?|¿Cómo podría terminar tu comida?|كيف يمكن أن تنهي وجبتك؟
+493|Qu’est-ce que tu as oublié ?|¿Qué te faltó?|ما الذي نسيته؟
+494|Que fait vraiment la prochaine vape ?|¿Qué hace de verdad el próximo vapeo?|ماذا يفعل الفيب حقاً في المرة القادمة؟
+495|Qu’est-ce qui aide le plus ?|¿Qué ayuda más?|ما الذي يساعد أكثر؟
+496|Ce qui te donne envie|Lo que te da ganas|ما الذي يثير رغبتك
+497|Ce qui te donne envie. Touche pour changer le nom ou l’icône.|Lo que te da ganas. Toca una para cambiar su nombre o icono.|ما الذي يثير رغبتك. اضغط على واحد لتغيير اسمه أو أيقونته.
+498|Qu’est-ce qui te ressemble ?|¿Qué dirías tú?|أي جملة تشبهك؟
+499|Quoi dire, quoi tenir|Qué decir, qué sujetar|ماذا تقول وماذا تمسك
+500|Qu’est-ce qu’il y avait derrière ?|¿Qué había detrás?|ما السبب؟
+501|Que vont faire tes mains ?|¿Qué harán tus manos?|ماذا ستفعل يداك؟
+502|Qu’est-ce que tu achèterais avec ?|¿Qué comprarías con eso?|ماذا ستشتري به؟
+503|Ce que tu reçois|Lo que recibes|ما يصلك
+504|Nouveautés|Novedades|الجديد
+505|Quel est le meilleur premier pas ?|¿Cuál es el mejor primer paso?|ما أفضل خطوة أولى؟
+506|Quel est le vrai danger après une mauvaise journée ?|¿Cuál es el peligro real tras un mal día?|ما الخطر الحقيقي بعد يوم صعب؟
+507|Qu’est-ce qui ne va pas ?|¿Qué está mal?|ما الخطأ؟
+508|Quand j’en ai besoin|Cuando lo necesite|عندما أحتاج إليه
+509|Quand est-ce le plus dur ?|¿Cuándo es más difícil?|متى يكون الأمر أصعب؟
+510|Quand c’est dur|Cuando es difícil|عندما يصعب الأمر
+511|Quand mettre l’argent de côté ?|¿Cuándo apartar el dinero?|متى تضع المال جانباً؟
+512|Quand le stress monte, respire d’abord # minute|Cuando llegue el estrés, respira primero # minuto|عندما تتوتر، تنفس دقيقة واحدة أولاً
+513|Quand ils ont une envie|Cuando tienen ganas|عندما تأتيهم الرغبة
+514|Quand ils t’écrivent|Cuando te escriben|عندما يكتبون لك
+515|Quand tu réduis, le sommeil peut être moins bon quelques jours, avec des rêves bizarres. Ça passe.|Al reducir, puedes dormir peor unos días, con sueños raros. Se pasa.|عندما تقلل، قد يسوء نومك بضعة أيام مع أحلام غريبة. هذا يمر.
+516|Quand tu la maintiens|Cuando la mantienes pulsada|عند الضغط المطوّل
+517|Quand tu vapotes|Cuando vapeas|عندما تدخن
+518|Quand tu veux vapoter, attends d’abord # minutes|Cuando quieras vapear, espera antes # minutos|عندما تريد أن تدخن، انتظر # دقائق أولاً
+519|Quand c’est fini|Cuando lo hayas dejado|عندما تتوقف
+520|Quand ?|¿Cuándo?|متى؟
+521|Quelles heures ?|¿Qué horas?|أي ساعات؟
+522|Lequel t’appelle le plus ?|¿Cuál te llama más?|أيها يناديك أكثر؟
+523|Laquelle vas-tu utiliser en premier ?|¿Cuál usarás primero?|أيها ستستعمل أولاً؟
+524|À qui peux-tu le dire si c’est dur ?|¿A quién puedes decírselo si se pone difícil?|من يمكنك أن تخبره إذا صعب الأمر؟
+525|Des jours entiers|Días enteros|أيام كاملة
+526|Pourquoi une envie ressemble à un besoin|Por qué las ganas parecen una necesidad|لماذا تبدو الرغبة كأنها حاجة
+527|Pourquoi respirer lentement ?|¿Por qué respirar despacio?|لماذا نتنفس ببطء؟
+528|Pourquoi souffler lentement te calme|Por qué soltar el aire despacio te calma|لماذا يهدئك الزفير البطيء
+529|Pourquoi les nuits s’améliorent|Por qué mejoran las noches|لماذا يتحسن النوم
+530|Pourquoi tu le fais|Por qué lo haces|لماذا تفعل هذا
+531|Avec tes amis aujourd’hui, vapote une fois de moins|Hoy con tus amigos, vapea una vez menos|مع أصدقائك اليوم، دخن مرة أقل
+532|Avec tes amis, garde la vape dans ta poche la première heure|Con tus amigos, deja el vaper en el bolsillo la primera hora|مع أصدقائك، أبقِ الفيب في جيبك في الساعة الأولى
+533|Avec une avant de dormir|Con uno antes de dormir|مع تدخين قبل النوم
+534|Sans vape tardive|Sin vapeo tardío|بدون تدخين متأخر
+535|Écris-le comme objectif d’épargne dans Nimbo.|Escríbelo como tu meta de ahorro en Nimbo.|اكتبه كهدف ادخار في نيمبو.
+536|Hier est passé. Aujourd’hui est à toi.|Ayer ya pasó. Hoy es tuyo.|الأمس انتهى. اليوم لك.
+537|Hier était dur. Aujourd’hui repart de zéro.|Ayer fue difícil. Hoy empieza de cero.|كان الأمس صعباً. اليوم يبدأ من الصفر.
+538|Tu as déjà fait des heures|Ya llevas horas|لقد أمضيت ساعات بالفعل
+539|Vous l’avez demandé, on l’a fait.|Lo pediste, lo hicimos.|طلبتم، ونفذنا.
+540|Tu peux ajouter quelqu’un dans Moi, Entre amis.|Puedes añadir a alguien en Yo, Entre amigos.|يمكنك إضافة شخص من حسابي، ثم الأصدقاء.
+541|Tu peux te faire aider|Puedes pedir ayuda|يمكنك الحصول على مساعدة
+542|Tu pourras noter Nimbo dès qu’il sera sur l’App Store|Podrás valorar Nimbo en cuanto esté en el App Store|يمكنك تقييم نيمبو عندما يصبح على App Store
+543|Tu peux le lire plus tard dans Moi, Comment marche Nimbo.|Puedes leerlo después en Yo, Cómo funciona Nimbo.|يمكنك قراءته لاحقاً في حسابي، ثم كيف يعمل نيمبو.
+544|Tu peux rester avec eux|Puedes quedarte con ellos|يمكنك البقاء معهم
+545|Tu choisis la suite|Tú eliges lo que viene|أنت تختار القادم
+546|Tu les as tous|Las tienes todas|حصلت عليها كلها
+547|Tu les as tous.|Las tienes todas.|حصلت عليها كلها.
+548|Pas besoin de régler les quatre. Quand le plus fort faiblit, les autres suivent souvent.|No tienes que arreglar las cuatro. Cuando la mayor se debilita, las demás suelen seguir.|لا حاجة لحل الأربعة. عندما يضعف الأقوى، غالباً ما تتبعه البقية.
+549|Pas besoin de partir. Il te faut juste quoi dire, et quoi tenir.|No tienes que irte. Solo necesitas algo que decir y algo que sujetar.|لا داعي لأن تغادر. تحتاج فقط إلى شيء تقوله وشيء تمسكه.
+550|Tu as # votes. On construit ce qui gagne.|Tienes # votos. Hacemos lo que gana.|لديك # أصوات. نبني ما يفوز.
+551|Tu reviens chaque jour. C’est comme ça que ça marche.|Sigues aquí. Así es como funciona.|أنت مستمر. هكذا ينجح الأمر.
+552|Tu es au sommet|Llegaste arriba del todo|وصلت إلى القمة
+553|Tu as dormi sans elle. Ta première vape du jour met fin à ta plus longue attente.|Dormiste sin él. El primer vapeo del día termina tu espera más larga.|نمت بدونه. أول مرة تدخن في اليوم تنهي أطول انتظار لك.
+554|Tu es resté dans ta limite. Refais-le aujourd’hui.|No pasaste tu límite. Repítelo hoy.|بقيت ضمن حدك. كررها اليوم.
+555|Tu vapotes un peu plus ces derniers temps|Últimamente vapeas un poco más|تدخن أكثر قليلاً هذه الأيام
+556|Tu vapotes deux fois moins souvent|Vapeas la mitad de veces|تدخن نصف ما كنت تدخنه
+557|Tu vapotes moins souvent|Vapeas con menos frecuencia|تدخن مرات أقل
+558|Tu vapotes beaucoup plus après avoir baissé. Que faire ?|Vapeas mucho más tras bajar un nivel. ¿Y ahora?|تدخن أكثر بكثير بعد خفض القوة. ماذا الآن؟
+559|Ta cloche|Tu campana|جرس التنبيهات
+560|Ton corps|Tu cuerpo|جسمك
+561|Ton corps passe une nuit plus calme.|Tu cuerpo pasa una noche más tranquila.|جسمك يحصل على ليلة أهدأ.
+562|Ton corps récupère|Tu cuerpo se recupera|جسمك يتعافى
+563|Ton corps, tes habitudes, tes émotions et les gens autour de toi.|Tu cuerpo, tus hábitos, tus emociones y la gente que te rodea.|جسمك وعاداتك ومشاعرك والناس من حولك.
+564|Tes premières nuits peuvent être bizarres|Tus primeras noches pueden ser raras|قد تكون لياليك الأولى غريبة
+565|Ta première vient plus tôt|El primero llega antes|المرة الأولى تأتي أبكر
+566|Ta première vient plus tard|El primero llega más tarde|المرة الأولى تأتي متأخرة أكثر
+567|Ta première est à la même heure|El primero es a la misma hora|المرة الأولى في نفس الوقت
+568|Tes mains sont libres, il ne se passe rien, et la vape est juste là.|Tienes las manos libres, no pasa nada y el vaper está ahí al lado.|يداك فارغتان، لا شيء يحدث، والفيب بجانبك.
+569|Ton heure difficile|Tu hora difícil|ساعتك الصعبة
+570|Ton heure difficile arrive|Se acerca tu hora difícil|ساعتك الصعبة تقترب
+571|Ton cœur|Tu corazón|قلبك
+572|Ton cœur ralentit un peu à chaque fois.|Tu corazón va un poco más lento cada vez.|يبطئ قلبك قليلاً في كل مرة.
+573|Tes # derniers jours|Tus últimos # días|آخر # أيام
+574|Ta dernière vape chaque soir|Tu último vapeo cada noche|آخر مرة دخنت فيها كل ليلة
+575|Tes niveaux|Tus niveles|مستوياتك
+576|Ton journal reste en sécurité avec ton compte|Tu registro sigue a salvo con tu cuenta|سجلك يبقى محفوظاً مع حسابك
+577|Ton journal reste en sécurité. Reconnecte-toi pour le revoir ici.|Tu registro sigue a salvo. Vuelve a entrar para verlo aquí.|سجلك محفوظ. سجل الدخول مرة أخرى لتراه هنا.
+578|Ta plus longue attente. Continue.|Tu espera más larga. Sigue así.|أطول انتظار لك حتى الآن. استمر.
+579|Tes poumons ont eu la nuit de repos. Offre-leur un matin tranquille.|Tus pulmones descansaron esta noche. Dales una mañana tranquila.|ارتاحت رئتاك هذه الليلة. امنحهما صباحاً هادئاً.
+580|Ton argent retrouvé|Tu dinero de vuelta|مالك يعود إليك
+581|Ton prochain badge est proche|Tu próxima insignia está cerca|جائزتك التالية قريبة
+582|Ta nuit le sent|Tu noche lo nota|ليلتك تتأثر
+583|Tes nuits se ressemblent|Tus noches son parecidas|لياليك متشابهة تقريباً
+584|Ta personne pour les moments durs|Tu persona para los momentos difíciles|الشخص الذي تتصل به في اللحظات الصعبة
+585|Ton plan te va déjà bien.|Tu plan ya se ajusta a ti.|خطتك تناسبك بالفعل.
+586|Ton plan te va à nouveau|Tu plan vuelve a ajustarse a ti|خطتك تناسبك من جديد
+587|Ton plan est à jour. Nimbo regarde à nouveau dans # semaines.|Tu plan está al día. Nimbo vuelve a mirar en # semanas.|خطتك محدثة. نيمبو يراجع مرة أخرى بعد أسبوعين.
+589|D’habitude, c’est #|Lo normal en ti: #|المعتاد لديك: #
+590|Ta nuit habituelle|Tu noche habitual|ليلتك المعتادة
+591|Ton attente s’est finie à|Tu espera terminó a las|انتهى انتظارك في
+592|Ton attente, une note rapide et de l’aide en cas d’envie.|Tu espera, un registro rápido y ayuda con las ganas.|وقت انتظارك وتسجيل سريع ومساعدة عند الرغبة.
+593|Tu le retrouveras dans la cloche|Lo encontrarás en la campana|ستجده في جرس التنبيهات
+594|C’est parti|Todo listo|أنت جاهز
+595|Tu peux le faire|Tú puedes|أنت قادر على ذلك
+602|iPhone et Apple Watch|iPhone y Apple Watch|الآيفون و Apple Watch
+603|vape tardive|vapeo tardío|تدخين متأخر
+604|bouffées ajoutées|caladas añadidas|سحبات أضيفت
+605|bouffées aujourd’hui|caladas hoy|سحبات اليوم
+606|session ajoutée|sesión añadida|جلسة أضيفت
+607|sessions ajoutées|sesiones añadidas|جلسات أضيفت
+608|plus lent|más lento|أبطأ

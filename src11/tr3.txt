@@ -1,0 +1,23 @@
+Tap the small one and Nimbo opens on #. Hold it, and the plus adds puffs right there.|Touche la petite et Nimbo s’ouvre sur #. Maintiens-la, et le plus ajoute des bouffées sur place.|Toca la pequeña y Nimbo se abre en #. Mantenla pulsada y el más añade caladas ahí mismo.|اضغط على الصغير فيفتح نيمبو على #. اضغط عليه مطولاً، وزر الزائد يضيف السحبات مباشرة.
+How many puffs?|Combien de bouffées ?|¿Cuántas caladas?|كم سحبة؟
+it’s ruined, so why not|c’est fichu, alors pourquoi pas|ya está arruinado, qué más da|فسد كل شيء، فلماذا لا أكمل
+I’m late and I’m worried.|Je suis en retard et ça m’inquiète.|Llego tarde y me preocupa.|أنا متأخر وقلق.
+just one|juste une|solo uno|مرة واحدة فقط
+Not now, I’m good|Pas maintenant, ça va|Ahora no, estoy bien|ليس الآن، أنا بخير
+I’m cutting down|Je réduis|Estoy reduciendo|أنا أقلل
+Later, maybe|Plus tard, peut-être|Luego, quizá|ربما لاحقاً
+Changed your mind?|Tu as changé d’avis ?|¿Has cambiado de idea?|غيّرت رأيك؟
+Tap the plus. Changed your mind? Undo.|Touche le plus. Tu as changé d’avis ? Annule.|Toca el más. ¿Has cambiado de idea? Deshaz.|اضغط على الزائد. غيّرت رأيك؟ تراجع.
+You said|Tu as dit|Dijiste|قلت
+Breathe|Respirer|Respirar|التنفس
+All of it|Tout|Todo|كله
+Ask me again|Redemande-moi|Pregúntame otra vez|اسألني مرة أخرى
+Vote|Voter|Votar|تصويت
+Done|Fait|Hecho|تم
+Plan|Plan|Plan|الخطة
+People|Proches|Personas|الناس
+Shown when a craving hits|Affichées quand une envie arrive|Se muestran cuando llegan las ganas|تظهر عندما تأتي الرغبة
+Cut down with a friend|Réduis avec un ami|Reduce con un amigo|قلّل مع صديق
+Your next treat|Ta prochaine récompense|Tu próximo capricho|مكافأتك القادمة
+One small thing|Une petite chose|Una cosa pequeña|شيء صغير واحد
+Done today|Fait aujourd’hui|Hecho hoy|تم اليوم

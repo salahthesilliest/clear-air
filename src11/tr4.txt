@@ -1,0 +1,6 @@
+Bug|Bug|Error|مشكلة
+Log out|Se déconnecter|Cerrar sesión|تسجيل الخروج
+You log|Tu notes|Tú apuntas|أنت تسجل
+Nimbo sees a pattern|Nimbo voit une habitude|Nimbo ve un patrón|نيمبو يلاحظ عادة
+Your plan follows|Ton plan suit|Tu plan se adapta|خطتك تتبعها
+Version 1.1|Version 1.1|Versión 1.1|الإصدار 1.1
