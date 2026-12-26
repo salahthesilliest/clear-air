@@ -1,0 +1,28 @@
+# Opens the iPhone app on a simulator and writes down what happens.
+name: Does it open
+on:
+  push: { branches: [next-screens], paths: ['.github/workflows/open.yml'] }
+permissions: { contents: write }
+jobs:
+  open:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and open
+        run: |
+          mkdir -p "$RUNNER_TEMP/r"; O="$RUNNER_TEMP/r"
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v if 'iPhone' in x['name']];print(L[-1]['udid'])")
+          date > $O/t.txt
+          xcodebuild -project Nimbo.xcodeproj -scheme Nimbo -destination "id=$UDID" -derivedDataPath build/s CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES build > build.log 2>&1 || true; grep -E "error|BUILD" build.log | tee $O/build.txt; date >> $O/t.txt
+          xcrun simctl boot "$UDID" || true; (xcrun simctl bootstatus "$UDID" -b > /dev/null & B=$!; for i in $(seq 1 60); do kill -0 $B 2>/dev/null || break; sleep 5; done; kill $B 2>/dev/null || true); date >> $O/t.txt
+          xcrun simctl install "$UDID" build/s/Build/Products/*-iphonesimulator/Nimbo.app; echo "installed $?" >> $O/t.txt; date >> $O/t.txt
+          (xcrun simctl launch --console-pty "$UDID" com.salahbougrine.nimbo > $O/console.txt 2>&1 &)
+          for s in 3 8 20 45; do sleep $s; (xcrun simctl io "$UDID" screenshot $O/at$s.png > /dev/null 2>&1 & S=$!; sleep 8; kill $S 2>/dev/null || true); date >> $O/t.txt; done
+          P=$(pgrep -f "Nimbo.app/Nimbo" | head -1); echo "pid $P" >> $O/t.txt; [ -z "$P" ] || sample $P 3 -file $O/sample.txt > /dev/null 2>&1 || true
+          cp ~/Library/Logs/DiagnosticReports/*imbo* $O/ 2>/dev/null || true
+          (xcrun simctl spawn "$UDID" log show --last 4m --style compact --predicate 'process == "Nimbo" OR eventMessage CONTAINS "com.salahbougrine.nimbo"' > $O/log.txt 2>&1 & L=$!; sleep 60; kill $L 2>/dev/null || true); tail -c 60000 $O/log.txt > $O/log2.txt; mv $O/log2.txt $O/log.txt
+      - if: always()
+        run: |
+          cd "$RUNNER_TEMP/r" && git init -q -b open-check && git add -A && git -c user.name=nimbo-build -c user.email=noreply@github.com commit -qm "check" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" open-check
