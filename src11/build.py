@@ -63,7 +63,7 @@ i=s.index("  if(st==='none')return openSheet(");j=s.index("\n",i);s=s[:i]+"  if(
 r("'<button class=\"btn ghost\" id=\"tr\">Show me around the screen</button>'","rows([{i:'shield',k:'b',t:'Where this comes from',s:'The studies and services behind it',go:'src'}]),'<button class=\"btn ghost\" id=\"tr\">Show me around the screen</button>'")
 # ---- what the new iPhone app needs ----
 r("txt:{wait:LX('Next window in'),","added:[...Array(60)].map((_,i)=>LX(`${plural(i+1,'puff')} added`)),txt:{until:LX('Wait until'),left:LX('58m left').replace(/58\\s?\\p{L}*/u,'%1$@'),ptd:LX('puffs today'),wait:LX('Next window in'),")
-r("txt:W.txt,puff:W.puff,lang:LG}}","txt:W.txt,puff:W.puff,added:W.added,v6:[6,5,4,3,2,1].map(i=>dayPuffs(dayAgo(i))),yd:S.logs.filter(l=>l.t>=dayFrom(dayAgo(1))&&l.t<dayTo(dayAgo(1))).map(l=>[Math.round(l.t+(dayFrom(now)-dayFrom(dayAgo(1)))),+l.puffs||0]),lang:LG}}")
+r("txt:W.txt,puff:W.puff,lang:LG}}","txt:W.txt,puff:W.puff,added:W.added,wk:[6,5,4,3,2,1,0].map(i=>dayPuffs(dayAgo(i))),v6:[6,5,4,3,2,1].map(i=>dayPuffs(dayAgo(i))),yd:S.logs.filter(l=>l.t>=dayFrom(dayAgo(1))&&l.t<dayTo(dayAgo(1))).map(l=>[Math.round(l.t+(dayFrom(now)-dayFrom(dayAgo(1)))),+l.puffs||0]),lang:LG}}")
 r("if(p.go&&!busy()){if(p.go==='log')","if(p.go&&/:/.test(p.go))budGo(p.go);else if(p.go&&!busy()){if(p.go==='log')")
 r("p.go==='buddies'||p.go==='icons')","p.go==='buddies'||p.go==='icons'||['missions','report','window','calendar','sleep'].includes(p.go))")
 # the module goes in before the first screen is drawn

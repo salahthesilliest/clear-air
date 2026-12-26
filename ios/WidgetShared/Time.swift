@@ -1,3 +1,4 @@
+import ImageIO
 import SwiftUI
 import UIKit
 import WidgetKit
@@ -11,7 +12,7 @@ struct Moment: TimelineEntry {
     var status: Status?
     var snap: Snap?
     var ask: Ask? = nil // only in the long watch widget
-    var full = false    // just logged, the long watch widget is still blue
+    var full: Int? = nil // puffs just logged, the long watch widget is still blue
     var txt: [String: String] { snap?.txt ?? [:] }
     var lang: String { snap?.lang ?? "en" }
     func say(_ key: String, _ other: String) -> String { txt[key] ?? other }
@@ -27,7 +28,7 @@ struct Moment: TimelineEntry {
 
     static let sample: Moment = {
         let now = Date.now, ms = now.timeIntervalSince1970 * 1000
-        let s = Snap(last: ms - 50 * 6e4, next: ms + 72 * 6e4, gap: 122 * 6e4, n: 3, limit: 8, puffs: 5, day: ms + 6 * 36e5, quit: 0, sleep: [], txt: [:], lang: "en", pn: 21, sp: 4, mg: 2.1, mgp: 0.1)
+        let s = Snap(last: ms - 50 * 6e4, next: ms + 72 * 6e4, gap: 122 * 6e4, n: 3, limit: 8, puffs: 5, day: ms + 6 * 36e5, quit: 0, sleep: [], txt: [:], lang: "en", pn: 21, sp: 4, mg: 2.1, mgp: 0.1, wk: [38, 36, 31, 33, 27, 26, 21])
         return Moment(date: now, status: Status(s, logs: [], undone: [], latest: nil, now: now), snap: s)
     }()
 }
@@ -87,6 +88,39 @@ func title(_ size: CGFloat, _ lang: String) -> Font {
     lang == "ar" ? .system(size: size, weight: .heavy, design: .rounded) : .custom("Unbounded-Bold", fixedSize: size)
 }
 
+/// Pictures are read and made small once, not for every frame of an animation
+enum Looks {
+    private static let kept = NSCache<NSString, UIImage>()
+    /// A watch widget stays empty when its pictures are large
+    static let widget = Bundle.main.bundlePath.hasSuffix(".appex")
+    static let plain: UIImage? = {
+        guard let image = UIImage(named: "Nimbo") else { return nil }
+        #if os(watchOS)
+        let w = widget ? 200.0 : 460.0, size = CGSize(width: w, height: w * image.size.height / image.size.width)
+        UIGraphicsBeginImageContextWithOptions(size, false, 1)
+        defer { UIGraphicsEndImageContext() }
+        image.draw(in: CGRect(origin: .zero, size: size))
+        return UIGraphicsGetImageFromCurrentImageContext()
+        #else
+        return image
+        #endif
+    }()
+    static func picture(_ url: URL?) -> UIImage? {
+        guard let url, let at = try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate] as? Date else { return nil }
+        let key = "\(url.lastPathComponent) \(at.timeIntervalSince1970)" as NSString
+        if let image = kept.object(forKey: key) { return image }
+        #if os(watchOS)
+        let small = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceShouldCacheImmediately: true, kCGImageSourceThumbnailMaxPixelSize: widget ? 200 : 460] as CFDictionary
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil), let made = CGImageSourceCreateThumbnailAtIndex(source, 0, small) else { return UIImage(contentsOfFile: url.path) }
+        let image = UIImage(cgImage: made)
+        #else
+        guard let image = UIImage(contentsOfFile: url.path) else { return nil }
+        #endif
+        kept.setObject(image, forKey: key)
+        return image
+    }
+}
+
 /// Nimbo in what it wears today, or the plain cloud until the app has drawn it
 struct NimboPicture: View {
     var mood: String
@@ -98,10 +132,10 @@ struct NimboPicture: View {
     }
     var body: some View {
         Group {
-            if let url = looks?.appendingPathComponent(mood + ".png"), let image = UIImage(contentsOfFile: url.path) {
+            if let image = Looks.picture(looks?.appendingPathComponent(mood + ".png")) {
                 Image(uiImage: image).resizable().widgetAccentedRenderingMode(.fullColor)
-            } else {
-                Image("Nimbo").resizable().widgetAccentedRenderingMode(.fullColor)
+            } else if let image = Looks.plain {
+                Image(uiImage: image).resizable().widgetAccentedRenderingMode(.fullColor)
             }
         }
         .scaledToFit()

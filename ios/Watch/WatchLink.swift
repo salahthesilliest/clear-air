@@ -1,5 +1,4 @@
 import Foundation
-import AppIntents
 import WatchConnectivity
 import WatchKit
 
@@ -83,7 +82,3 @@ final class WatchLink: NSObject, WCSessionDelegate {
         DispatchQueue.main.async { Store.refresh(); self.changed?() }
     }
 }
-
-/// Lets the system run these inside Nimbo instead of in the widget, so the iPhone hears about it at once
-extension ConfirmLog: ForegroundContinuableIntent {}
-extension TakeBack: ForegroundContinuableIntent {}

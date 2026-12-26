@@ -47,13 +47,13 @@ jobs:
         continue-on-error: true
         run: |
           xcrun simctl list runtimes; mkdir -p build/out/shots
-          for K in "11 (46mm)" "SE"; do
+          for K in "11 (46mm)"; do
             UDID=$(xcrun simctl list devices available -j | K="$K" python3 -c "import json,os,sys;d=json.load(sys.stdin)['devices'];L=[x for k,v in sorted(d.items()) if 'watchOS' in k for x in v if os.environ['K'] in x['name']];print(L[-1]['udid'] if L else '')")
             [ -n "$UDID" ] || { echo "no watch $K"; continue; }
             if [ ! -d build/w ]; then xcodebuild -project Nimbo.xcodeproj -target NimboWatch -configuration Debug -sdk watchsimulator SYMROOT="$PWD/build/w" OBJROOT="$PWD/build/wo" CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES build > build/watch.log 2>&1 || { grep -E "error" build/watch.log; exit 1; }; fi
             xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b > /dev/null
             xcrun simctl install "$UDID" build/w/Debug-watchsimulator/NimboWatch.app
-            for L in en fr es ar; do
+            for L in en ar; do
               [ "$K" != SE ] || [ $L = en ] || [ $L = ar ] || continue
               W=$(L=$L python3 -c "import json,os,base64;print(base64.b64encode(json.dumps(json.load(open('Tests/watch-words.json'))[os.environ['L']]).encode()).decode())")
               for S in log logged calm today; do

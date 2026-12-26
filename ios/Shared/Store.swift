@@ -21,6 +21,7 @@ struct Snap: Codable {
     var mgp: Double?      // nicotine in one puff
     var puff: [String]?   // "1 puff", "2 puffs"… in the person's language
     var us: Int?          // how many puffs this person usually takes in one session
+    var wk: [Int]?        // puffs a day, the last seven days
     var cats: [[String]]? // what can be going on: Nimbo's own name, then the words to show
     var yd: [[Double]]?   // yesterday's logs, one day later: when, how many puffs
     var v6: [Int]?        // puffs on the 6 days before today
@@ -53,7 +54,24 @@ struct Ask: Codable {
     var whole: Bool
 }
 
+/// Puffs that follow each other on the widget: they are counted together
+struct Stream: Codable {
+    static let stays = 7.0
+    var t: Double
+    var n: Int
+}
+
 enum Store {
+    static var stream: Stream? {
+        get { read("stream") }
+        set { if let newValue { write("stream", newValue) } else { box?.removeObject(forKey: "stream") } }
+    }
+    /// The other widgets wait until the last tap, so nothing slows down the next one
+    static var others: Bool {
+        get { box?.bool(forKey: "others") ?? false }
+        set { box?.set(newValue, forKey: "others") }
+    }
+    /// Set by the watch app: sends what a widget just logged to the iPhone
     /// Set by both apps: tells the other device what a widget just logged
     nonisolated(unsafe) static var tell: (@Sendable () async -> Void)?
     static var ask: Ask? {
@@ -71,7 +89,13 @@ enum Store {
         box?.set(try? JSONEncoder().encode(value), forKey: key)
     }
 
-    static var snap: Snap? { read("snap") }
+    static var snap: Snap? {
+        #if targetEnvironment(simulator) && os(watchOS)
+        // no iPhone next to the simulator: sample numbers, so every widget has something to show
+        if box?.data(forKey: "snap") == nil { write("snap", Moment.sample.snap) }
+        #endif
+        return read("snap")
+    }
     /// Puffs tapped on a widget, waiting for Nimbo to open and pick them up
     static var logs: [QuickLog] {
         get { read("logs") ?? [] }
