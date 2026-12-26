@@ -1,34 +1,136 @@
 {
-  "sourceLanguage": "en",
-  "version": "1.0",
-  "strings": {
-    "NSHealthShareUsageDescription": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nimbo reads when you sleep, so you can see how late vapes change your nights. It stays on your iPhone."
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nimbo"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nimbo"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "Privacy - Camera Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Take a photo of your vape to show it in Nimbo."
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription" : {
+      "comment" : "Privacy - Health Share Usage Description",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ نيمبو أوقات نومك ليريك كيف يؤثر الفيب المتأخر على لياليك. تبقى على جهازك فقط."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nimbo lit tes heures de sommeil, pour te montrer l’effet des vapes tardives sur tes nuits. Tout reste sur ton iPhone."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimbo reads when you sleep, so you can see how late vapes change your nights. It stays on your iPhone."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nimbo lee cuándo duermes, para que veas cómo cambian tus noches los vapeos tardíos. Se queda en tu iPhone."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimbo lee cuándo duermes, para que veas cómo cambian tus noches los vapeos tardíos. Se queda en tu iPhone."
           }
         },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يقرأ نيمبو أوقات نومك ليريك كيف يؤثر الفيب المتأخر على لياليك. تبقى على جهازك فقط."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimbo lit tes heures de sommeil, pour te montrer l’effet des vapes tardives sur tes nuits. Tout reste sur ton iPhone."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "comment" : "Privacy - Health Update Usage Description",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimbo only reads your sleep. It never writes anything to Apple Health."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimbo lit seulement ton sommeil. Il n’écrit jamais rien dans Santé."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimbo solo lee tu sueño. Nunca escribe nada en Salud."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ نيمبو نومك فقط، ولا يكتب أي شيء في تطبيق صحتي."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "Privacy - Microphone Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Speak a message to Nimbo instead of typing it."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "comment" : "Privacy - Photo Library Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose a photo of your vape to show it in Nimbo."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "comment" : "Privacy - Speech Recognition Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn what you say into text when you write to Nimbo."
           }
         }
       }
     }
-  }
+  },
+  "version" : "1.0"
 }
