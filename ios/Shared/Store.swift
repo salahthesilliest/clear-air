@@ -22,6 +22,9 @@ struct Snap: Codable {
     var puff: [String]?   // "1 puff", "2 puffs"… in the person's language
     var us: Int?          // how many puffs this person usually takes in one session
     var cats: [[String]]? // what can be going on: Nimbo's own name, then the words to show
+    var yd: [[Double]]?   // yesterday's logs, one day later: when, how many puffs
+    var v6: [Int]?        // puffs on the 6 days before today
+    var added: [String]?  // "1 puff added", "2 puffs added"…
 
     /// What the session button adds
     var usual: Int { max(1, us ?? 5) }
@@ -51,7 +54,7 @@ struct Ask: Codable {
 }
 
 enum Store {
-    /// Set by the watch app: sends what a widget just logged to the iPhone
+    /// Set by both apps: tells the other device what a widget just logged
     nonisolated(unsafe) static var tell: (@Sendable () async -> Void)?
     static var ask: Ask? {
         get { read("ask") }
@@ -134,6 +137,14 @@ enum Store {
         #endif
         // the tap before it can be taken back next
         self.latest = logs.last
+    }
+
+    /// Takes several back at once
+    static func undo(_ ids: [String]) {
+        let waiting = Set(logs.map(\.id))
+        logs.removeAll { ids.contains($0.id) }
+        undone = Array((undone + ids.filter { !waiting.contains($0) }).suffix(50))
+        latest = logs.last
     }
 
     static func refresh() {

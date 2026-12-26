@@ -34,10 +34,9 @@ jobs:
           for L in light dark; do xcrun simctl ui "$UDID" appearance $L; xcrun simctl terminate "$UDID" com.salahbougrine.nimbo || true; xcrun simctl io "$UDID" recordVideo --codec h264 --force build/out/shots/opening-$L.mp4 & R=$!; sleep 2; xcrun simctl launch "$UDID" com.salahbougrine.nimbo; sleep 9; kill -INT $R; wait $R || true; done; sleep 3; xcrun simctl io "$UDID" screenshot build/out/shots/1.png
           xcrun simctl spawn "$UDID" launchctl list | grep -i nimbo || echo "app is not running"
       - name: Draw the widgets
-        if: github.ref_name != 'next-screens'
         continue-on-error: true
         run: |
-          mkdir -p build/draw && cp Shared/*.swift WidgetShared/*.swift Tests/Draw.swift build/draw/ && sed 's/^@main$//' Widgets/NimboWidgets.swift > build/draw/NimboWidgets.swift
+          mkdir -p build/draw && cp Shared/*.swift WidgetShared/*.swift Tests/Draw.swift Widgets/LiveView.swift build/draw/ && sed 's/^@main$//' Widgets/NimboWidgets.swift > build/draw/NimboWidgets.swift
           xcrun simctl list devices booted | head -5
           SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
           xcrun swiftc -parse-as-library -sdk "$SDK" -target arm64-apple-ios18.0-simulator -o build/draw/draw build/draw/*.swift

@@ -470,6 +470,72 @@
           }
         }
       }
+    },
+    "Your wait": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton attente"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu espera"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت انتظارك"
+          }
+        }
+      }
+    },
+    "See until when to wait. Each tap adds one puff.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vois jusqu’à quand attendre. Chaque appui ajoute une bouffée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira hasta cuándo esperar. Cada toque añade una calada."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اعرف إلى متى تنتظر. كل لمسة تضيف سحبة واحدة."
+          }
+        }
+      }
+    },
+    "Until when to wait. A tap opens Nimbo.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu’à quand attendre. Un appui ouvre Nimbo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta cuándo esperar. Un toque abre Nimbo."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلى متى تنتظر. اللمسة تفتح نيمبو."
+          }
+        }
+      }
     }
   }
 }

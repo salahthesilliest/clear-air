@@ -51,6 +51,26 @@ export async function seal(sub, text) {
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']), cat(te.encode(text), new Uint8Array([2]))));
   return cat(salt, new Uint8Array([0, 0, 16, 0, 65]), as, ct);
 }
+// Apple's own way to reach the iPhone app. env.APNS = {"kid","team","p8"}, kept as a secret at Cloudflare
+const APP = 'com.salahbougrine.nimbo';
+const apple = env => { try { const k = JSON.parse(env.APNS || ''); return k.kid && k.team && k.p8 ? k : null; } catch { return null; } };
+let ENV = {}, AJ = null; // Apple wants the same signature for 20 to 60 minutes
+async function appleKey(env) {
+  const k = apple(env); if (!k) return null;
+  const now = Math.floor(Date.now() / 1000);
+  if (AJ && now - AJ.t < 2400) return AJ.j;
+  const key = await crypto.subtle.importKey('pkcs8', Uint8Array.from(atob(k.p8.replace(/-----[^-]+-----|\s/g, '')), c => c.charCodeAt(0)), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const h = b64(te.encode(JSON.stringify({ alg: 'ES256', kid: k.kid }))) + '.' + b64(te.encode(JSON.stringify({ iss: k.team, iat: now })));
+  AJ = { t: now, j: h + '.' + b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, te.encode(h))) };
+  return AJ.j;
+}
+async function toApple(env, DB, s, kind, t, b, go, ttl) {
+  if (!s.p.split(',').includes(kind === 'sos' || kind === 'join' ? 'sos' : 'chat')) return;
+  const jwt = await appleKey(env); if (!jwt) return;
+  const r = await fetch(s.url, { method: 'POST', headers: { authorization: 'bearer ' + jwt, 'apns-topic': APP, 'apns-push-type': 'alert', 'apns-priority': '10', 'apns-expiration': String(Math.floor(Date.now() / 1000) + ttl), 'apns-collapse-id': (go || kind).slice(0, 60) },
+    body: JSON.stringify({ aps: { alert: { title: t, body: b }, sound: 'default', 'thread-id': 'friends' }, go: go || '' }) });
+  if (r.status === 410 || (r.status === 400 && /BadDeviceToken|DeviceTokenNotForTopic/.test(await r.text()))) await DB.prepare('DELETE FROM push WHERE url = ?1').bind(s.url).run();
+}
 async function alert(DB, uid, kind, name, go, ttl = 43200, text = '') {
   const subs = (await DB.prepare('SELECT url, p, a, lang FROM push WHERE uid = ?1 ORDER BY t DESC LIMIT 5').bind(uid).all()).results || [];
   if (!subs.length) return;
@@ -58,6 +78,7 @@ async function alert(DB, uid, kind, name, go, ttl = 43200, text = '') {
   await Promise.all(subs.map(async s => {
     try {
       const [t, b] = text ? ['@', text] : (TXT[s.lang] || TXT.en)[kind], u = new URL(s.url);
+      if (s.a === 'apn') return await toApple(ENV, DB, s, kind, t.replace('@', () => name), text ? b.slice(0, 180) : b.replace('@', () => name), go, ttl);
       const h = b64(te.encode('{"typ":"JWT","alg":"ES256"}')) + '.' + b64(te.encode(JSON.stringify({ aud: u.origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: SITE })));
       const jwt = h + '.' + b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, te.encode(h)));
       const r = await fetch(s.url, { method: 'POST', headers: { authorization: `vapid t=${jwt}, k=${V.pub}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: String(ttl), urgency: 'high' }, body: await seal(s, JSON.stringify({ t: t.replace('@', () => name), b: text ? b.slice(0, 180) : b.replace('@', () => name), go: go || '', tag: text ? go : kind })) });
@@ -102,6 +123,7 @@ async function view(DB, uid, day) {
 
 export async function onRequest(ctx) {
   const { request, env } = ctx, DB = env.DB, key = request.headers.get('x-key') || '';
+  ENV = env;
   if (!/^[\w-]{16,128}$/.test(key)) return json({ error: 'missing key' }, 401);
   let uid = hex(await crypto.subtle.digest('SHA-256', te.encode(key)));
   const al = await DB.prepare('SELECT target FROM alias WHERE id = ?1').bind(uid).first();
@@ -112,7 +134,7 @@ export async function onRequest(ctx) {
   const q = new URL(request.url).searchParams, later = p => (ctx.waitUntil ? ctx.waitUntil(p) : p);
 
   if (request.method === 'GET') {
-    if (q.get('vapid')) return json({ pub: (await vapid(DB)).pub });
+    if (q.get('vapid')) return json({ pub: (await vapid(DB)).pub, apn: !!apple(env) });
     if (q.get('sos')) {
       const s = await DB.prepare('SELECT * FROM bud_sos WHERE id = ?1').bind(q.get('sos')).first();
       if (!s || (s.uid !== uid && s.who !== uid)) return json({ gone: true });
@@ -153,6 +175,14 @@ export async function onRequest(ctx) {
     try { u = new URL(s.endpoint); ok = u.protocol === 'https:' && HOSTS.test(u.hostname) && unb(s.keys.p256dh).length === 65 && unb(s.keys.auth).length === 16; } catch { ok = false; }
     if (!ok) return json({ error: 'bad' }, 400);
     await DB.prepare('INSERT INTO push (url, uid, p, a, lang, t) VALUES (?1,?2,?3,?4,?5,?6) ON CONFLICT(url) DO UPDATE SET uid = ?2, p = ?3, a = ?4, lang = ?5, t = ?6').bind(u.href, uid, s.keys.p256dh, s.keys.auth, TXT[b.lang] ? b.lang : 'en', now).run();
+    return json({ ok: true });
+  }
+  if (act === 'apn') { // the iPhone app: where to send, and which alerts are wanted
+    const tk = String(b.token || ''), want = (Array.isArray(b.want) ? b.want : []).filter(x => x === 'chat' || x === 'sos');
+    if (!/^[0-9a-f]{64,200}$/.test(tk)) return json({ error: 'bad' }, 400);
+    const url = `https://api.${b.real ? '' : 'sandbox.'}push.apple.com/3/device/${tk}`;
+    if (!want.length) await DB.prepare('DELETE FROM push WHERE url = ?1').bind(url).run();
+    else await DB.prepare("INSERT INTO push (url, uid, p, a, lang, t) VALUES (?1,?2,?3,'apn',?4,?5) ON CONFLICT(url) DO UPDATE SET uid = ?2, p = ?3, a = 'apn', lang = ?4, t = ?5").bind(url, uid, want.join(','), TXT[b.lang] ? b.lang : 'en', now).run();
     return json({ ok: true });
   }
   if (act === 'unpush') { await DB.prepare('DELETE FROM push WHERE uid = ?1 AND url = ?2').bind(uid, String(b.url || '')).run(); return json({ ok: true }); }

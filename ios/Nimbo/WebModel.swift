@@ -127,7 +127,16 @@ final class WebModel: NSObject, ObservableObject {
             default: return "default"
             }
         case "reminders":
+            Store.box?.set(body["win"] as? [String] ?? [], forKey: "winText")
             await schedule(body["list"] as? [[String: Any]] ?? [])
+        case "live": // the Live Activity: on or off, and what it shows on the right
+            Live.on = body["on"] as? Bool == true
+            Live.right = body["right"] as? String ?? "n"
+            await Live.sync(fresh: true)
+        case "sleep":
+            return await Nights.read(ask: body["ask"] as? Bool == true)
+        case "push": // the address of this phone for messages from friends
+            return await PushAddress.shared.get()
         case "icon":
             return await changeIcon(body["v"] as? String ?? "sky")
         case "plus":
@@ -175,6 +184,7 @@ final class WebModel: NSObject, ObservableObject {
         }
         Store.refresh()
         PhoneLink.shared.send()
+        Task { await Live.sync(fresh: UIApplication.shared.applicationState == .active) }
         // the menu when you hold the app icon
         UIApplication.shared.shortcutItems = [("log", "qlog", "plus"), ("crave", "crave", "wind"), ("icons", "qicon", "paintpalette")].compactMap { id, key, symbol in
             snap.txt[key].map { UIApplicationShortcutItem(type: id, localizedTitle: $0, localizedSubtitle: nil, icon: UIApplicationShortcutIcon(systemImageName: symbol)) }
@@ -199,6 +209,7 @@ final class WebModel: NSObject, ObservableObject {
             content.title = title
             content.body = text
             content.sound = .default
+            if let go = item["go"] as? String { content.userInfo = ["go": go] }
             try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: wait, repeats: false)))
         }
     }

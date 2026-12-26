@@ -5,6 +5,7 @@ import WidgetKit
 @main
 struct NimboWidgets: WidgetBundle {
     var body: some Widget {
+        LiveWidget()
         HomeWidget()
         QuickWidget()
         NextWidget()
@@ -42,8 +43,8 @@ struct PlusRing: View {
 struct HomeWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "home", provider: Clock()) { HomeView(now: $0) }
-            .configurationDisplayName("Next window")
-            .description("See your next window. Each tap adds one puff.")
+            .configurationDisplayName("Your wait")
+            .description("See until when to wait. Each tap adds one puff.")
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -150,14 +151,14 @@ struct HomeView: View {
                 Text(say("free", "Vape-free")).font(.system(size: 13, weight: .semibold)).foregroundStyle(look.soft)
                 Text(quit, style: .relative).font(title(big * 0.72, now.lang)).foregroundStyle(look.text).lineLimit(2).minimumScaleFactor(0.6)
             } else if st.isOpen(now.date) {
-                Text(say("open", "Your window is open")).font(title(big * 0.68, now.lang)).foregroundStyle(look.text)
+                Text(say("open", "You reached your wait")).font(title(big * 0.68, now.lang)).foregroundStyle(look.text)
                     .lineLimit(2).minimumScaleFactor(0.6).fixedSize(horizontal: false, vertical: true)
                 Text(count).font(.system(size: 13, weight: .semibold)).foregroundStyle(look.soft)
             } else {
-                Text(st.n >= st.limit ? say("max", "That’s your limit for today") : say("wait", "Next window in"))
+                Text(st.n >= st.limit ? say("max", "That’s your limit for today") : say("until", "Wait until"))
                     .font(.system(size: 13, weight: .semibold)).foregroundStyle(look.soft).lineLimit(1).minimumScaleFactor(0.65)
-                Text(timerInterval: now.date...max(now.date, st.next), countsDown: true)
-                    .font(title(big, now.lang)).monospacedDigit().foregroundStyle(look.text)
+                Text(verbatim: clock(st.next, now.lang, now: now.date))
+                    .font(title(big, now.lang)).foregroundStyle(look.text)
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .environment(\.layoutDirection, .leftToRight)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -263,8 +264,8 @@ struct QuickView: View {
 struct NextWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "lock-next", provider: Clock()) { NextView(now: $0) }
-            .configurationDisplayName("Next window")
-            .description("When your next window opens. A tap opens Nimbo.")
+            .configurationDisplayName("Your wait")
+            .description("Until when to wait. A tap opens Nimbo.")
             .supportedFamilies([.accessoryRectangular])
     }
 }
@@ -284,7 +285,7 @@ struct RingWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "lock", provider: Clock()) { RingView(now: $0) }
             .configurationDisplayName("Ring")
-            .description("When your next window opens. A tap opens Nimbo.")
+            .description("Until when to wait. A tap opens Nimbo.")
             .supportedFamilies([.accessoryCircular])
     }
 }
@@ -324,11 +325,11 @@ struct NextView: View {
                         small(now.say("free", "Vape-free"))
                         big(Text(quit, style: .relative), 20)
                     } else if st.isOpen(now.date) {
-                        big(Text(now.say("open", "Your window is open")), 18)
+                        big(Text(now.say("open", "You reached your wait")), 18)
                         bar { ProgressView(value: 1.0) }
                     } else {
-                        small(now.say("at", "Next window"))
-                        big(Text(st.next, style: .time))
+                        small(now.say("until", "Wait until"))
+                        big(Text(verbatim: clock(st.next, now.lang, now: now.date)))
                         bar { ProgressView(timerInterval: (st.last ?? now.date)...st.next, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() } }
                     }
                 }
@@ -374,7 +375,7 @@ struct RingView: View {
                     if st.quit != nil || st.isOpen(now.date) {
                         Image(systemName: "checkmark").font(.system(size: 20, weight: .heavy))
                     } else {
-                        Text(st.next, style: .time).font(.system(size: 15, weight: .heavy, design: .rounded))
+                        Text(verbatim: clock(st.next, now.lang, now: now.date)).font(.system(size: 15, weight: .heavy, design: .rounded))
                             .lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, 9)
                     }
                 }

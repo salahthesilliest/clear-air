@@ -61,12 +61,18 @@ s=s[:i]+"mu('Your icon changes right away.',15,'text-align:center'):mu('Choosing
 i=s.index("  if(st==='none')return openSheet(");j=s.index("\n",i);s=s[:i]+"  if(st==='none')return toast('They work in the iPhone app');"+s[j:]
 # how Nimbo works: the studies
 r("'<button class=\"btn ghost\" id=\"tr\">Show me around the screen</button>'","rows([{i:'shield',k:'b',t:'Where this comes from',s:'The studies and services behind it',go:'src'}]),'<button class=\"btn ghost\" id=\"tr\">Show me around the screen</button>'")
+# ---- what the new iPhone app needs ----
+r("txt:{wait:LX('Next window in'),","added:[...Array(60)].map((_,i)=>LX(`${plural(i+1,'puff')} added`)),txt:{until:LX('Wait until'),left:LX('58m left').replace(/58\\s?\\p{L}*/u,'%1$@'),ptd:LX('puffs today'),wait:LX('Next window in'),")
+r("txt:W.txt,puff:W.puff,lang:LG}}","txt:W.txt,puff:W.puff,added:W.added,v6:[6,5,4,3,2,1].map(i=>dayPuffs(dayAgo(i))),yd:S.logs.filter(l=>l.t>=dayFrom(dayAgo(1))&&l.t<dayTo(dayAgo(1))).map(l=>[Math.round(l.t+(dayFrom(now)-dayFrom(dayAgo(1)))),+l.puffs||0]),lang:LG}}")
+r("if(p.go&&!busy()){if(p.go==='log')","if(p.go&&/:/.test(p.go))budGo(p.go);else if(p.go&&!busy()){if(p.go==='log')")
+r("p.go==='buddies'||p.go==='icons')","p.go==='buddies'||p.go==='icons'||['missions','report','window','calendar','sleep'].includes(p.go))")
 # the module goes in before the first screen is drawn
 css=open('ui.css').read()
 m=re.search(r'\n</style>\n</head>',s);s=s[:m.start()]+'\n/* ---- 1.1 ---- */\n'+css+s[m.start():]
 wf={k:"data:image/webp;base64,"+base64.b64encode(open(f"/home/claude/v4/{k}.webp","rb").read()).decode() for k in("wblue","wblack")}
 mod="const WFB="+json.dumps(wf)+";\n"+open('mod.js').read().replace('"@@CONTENT@@";',open('d.js').read())+"\n"+open('bar.js').read()+"\ndrawTabs();\n"
 r("/* ================= iPhone Duo =================",mod+"/* ================= iPhone Duo =================")
+r('<span class="mu">${w.n} of ${w.L} today</span><span style="position:absolute;right:12px;bottom:12px;','<span class="mu">${w.n} of ${w.L} today</span><span style="position:absolute;inset-inline-start:7px;bottom:7px">${cloud("happy",66,false)}</span><span style="position:absolute;inset-inline-end:12px;bottom:12px;')
 try:
     LT=json.load(open('tr.json'))
     i=s.index('const LD={"fr":{')

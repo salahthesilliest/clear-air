@@ -1,0 +1,34 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "NSHealthShareUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimbo reads when you sleep, so you can see how late vapes change your nights. It stays on your iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimbo lit tes heures de sommeil, pour te montrer l’effet des vapes tardives sur tes nuits. Tout reste sur ton iPhone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimbo lee cuándo duermes, para que veas cómo cambian tus noches los vapeos tardíos. Se queda en tu iPhone."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقرأ نيمبو أوقات نومك ليريك كيف يؤثر الفيب المتأخر على لياليك. تبقى على جهازك فقط."
+          }
+        }
+      }
+    }
+  }
+}

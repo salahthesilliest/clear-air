@@ -49,7 +49,28 @@ struct Draw {
             let r = ImageRenderer(content: v); r.scale = 3
             try? r.uiImage?.pngData()?.write(to: out.appendingPathComponent("locklog-\(name).png"))
         }
+        live(out)
         print("drawn")
+    }
+
+    /// The Live Activity: the Lock Screen, the island opened, and the three small ones
+    @MainActor static func live(_ out: URL) {
+        let now = Date.now
+        func st(_ right: String, added: Int = 0, up: Bool? = false, next: Double = 58, lang: String = "en", txt: [String: String] = [:]) -> NimboLive.ContentState {
+            .init(puffs: 20 + added, up: up, last: now.addingTimeInterval(-64 * 60), next: now.addingTimeInterval(next * 60), day: now.addingTimeInterval(6 * 3600), days: [31, 28, 30, 24, 26, 22, 20 + added], added: added, right: right, lang: lang, txt: txt)
+        }
+        func save(_ v: some View, _ name: String) {
+            let r = ImageRenderer(content: v.environment(\.colorScheme, .dark)); r.scale = 3
+            try? r.uiImage?.pngData()?.write(to: out.appendingPathComponent(name + ".png"))
+        }
+        func card(_ s: NimboLive.ContentState) -> some View { LiveCard(s: s).padding(.horizontal, 20).padding(.vertical, 16).frame(width: 371).background(Color(0x0E141A), in: RoundedRectangle(cornerRadius: 26)) }
+        func small(_ s: NimboLive.ContentState) -> some View { HStack { LiveDot(size: 23); Spacer(); LiveRight(s: s) }.padding(.horizontal, 8).frame(width: 252, height: 37).background(.black, in: Capsule()) }
+        let fr = ["until": "Attends jusqu’à", "left": "reste %1$@", "ptd": "bouffées aujourd’hui", "open": "Tu as tenu ton attente"]
+        let ar = ["until": "انتظر حتى", "left": "بقي %1$@", "ptd": "سحبات اليوم", "open": "أكملت وقت الانتظار"]
+        save(VStack(spacing: 12) { card(st("n")); card(st("n", up: true, next: 92)); card(st("n", next: -5)); card(st("n", lang: "fr", txt: fr)); card(st("n", lang: "ar", txt: ar)) }.padding(14).background(Color(0x35506B)), "live-cards")
+        Live.batch = Batch(ids: ["a"], puffs: 2, until: now.timeIntervalSince1970 + 60)
+        save(VStack(spacing: 12) { card(st("n", added: 2)); small(st("n")); small(st("n", up: true)); small(st("t")); small(st("t", next: 92)); small(st("t", next: -5)); small(st("g")) }.padding(14).background(Color(0x35506B)), "live-small")
+        Live.batch = nil
     }
 
     static func rules() {

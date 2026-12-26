@@ -18,7 +18,11 @@ struct NimboApp: App {
                 }
                 .onReceive(NotificationCenter.default.publisher(for: .nimboMenu)) { _ in web.sync() }
                 .onChange(of: phase) { _, now in
-                    if now == .active { web.sync(); PhoneLink.shared.send() }
+                    if now == .active {
+                        web.sync()
+                        PhoneLink.shared.send()
+                        Task { await Live.sync(fresh: true) }
+                    }
                 }
         }
     }
@@ -28,7 +32,24 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         PhoneLink.shared.start()
+        // a tap on a widget or on the Live Activity runs in here, so the watch hears about it too
+        Store.tell = { await MainActor.run { PhoneLink.shared.send() } }
         return true
+    }
+
+    // Messages from friends arrive while Nimbo is closed
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken token: Data) {
+        PushAddress.shared.answer(token.map { String(format: "%02x", $0) }.joined())
+    }
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        PushAddress.shared.answer(nil)
+    }
+
+    // A touch on an alert opens the right page
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        guard let go = response.notification.request.content.userInfo["go"] as? String, !go.isEmpty else { return }
+        Store.go = go
+        await MainActor.run { NotificationCenter.default.post(name: .nimboMenu, object: nil) }
     }
 
     // A reminder that arrives while Nimbo is open still shows
@@ -41,6 +62,34 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         let config = UISceneConfiguration(name: nil, sessionRole: session.role)
         config.delegateClass = SceneDelegate.self
         return config
+    }
+}
+
+/// Asks iOS for the address that messages can be sent to. It only exists after someone allowed notifications
+@MainActor
+final class PushAddress {
+    static let shared = PushAddress()
+    private var waiting: [CheckedContinuation<String?, Never>] = []
+
+    func get() async -> [String: Any]? {
+        guard await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized else { return nil }
+        let token: String? = await withCheckedContinuation { next in
+            waiting.append(next)
+            UIApplication.shared.registerForRemoteNotifications()
+            Task { try? await Task.sleep(for: .seconds(12)); answer(nil) }
+        }
+        #if DEBUG
+        let real = false
+        #else
+        let real = true
+        #endif
+        return token.map { ["token": $0, "real": real] }
+    }
+
+    func answer(_ token: String?) {
+        let all = waiting
+        waiting = []
+        for one in all { one.resume(returning: token) }
     }
 }
 

@@ -9,7 +9,7 @@ struct AddPuff: AppIntent {
 
     func perform() async throws -> some IntentResult {
         Store.add()
-        Store.refresh()
+        await logged()
         return .result()
     }
 }
@@ -28,7 +28,7 @@ struct AddPuffs: AppIntent {
 
     func perform() async throws -> some IntentResult {
         Store.add(count)
-        Store.refresh()
+        await logged()
         return .result()
     }
 }
@@ -42,7 +42,7 @@ struct LogSession: AppIntent {
 
     func perform() async throws -> some IntentResult {
         Store.add(Store.snap?.usual ?? 5)
-        Store.refresh()
+        await logged()
         return .result()
     }
 }
@@ -54,7 +54,38 @@ struct UndoPuff: AppIntent {
 
     func perform() async throws -> some IntentResult {
         Store.undo()
-        Store.refresh()
+        await logged()
         return .result()
     }
 }
+
+#if os(iOS)
+/// The plus on the Live Activity
+struct LivePuff: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Add a puff"
+    static let isDiscoverable = false
+    static var authenticationPolicy: IntentAuthenticationPolicy { .alwaysAllowed }
+
+    func perform() async throws -> some IntentResult {
+        await Live.add()
+        return .result()
+    }
+}
+
+struct LiveUndo: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Undo the last puff"
+    static let isDiscoverable = false
+    static var authenticationPolicy: IntentAuthenticationPolicy { .alwaysAllowed }
+
+    func perform() async throws -> some IntentResult {
+        await Live.undo()
+        return .result()
+    }
+}
+
+// These run inside the app and not inside the widget, so a tap anywhere also reaches the Live Activity
+extension AddPuff: LiveActivityIntent {}
+extension AddPuffs: LiveActivityIntent {}
+extension LogSession: LiveActivityIntent {}
+extension UndoPuff: LiveActivityIntent {}
+#endif
