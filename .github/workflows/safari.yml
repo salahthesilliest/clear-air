@@ -5,8 +5,9 @@ on:
 permissions: { contents: write }
 jobs:
   look:
-    runs-on: macos-26
-    concurrency: { group: safari, cancel-in-progress: true }
+    runs-on: ${{ matrix.os }}
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15] } }
+    concurrency: { group: "safari-${{ matrix.os }}", cancel-in-progress: true }
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +20,7 @@ jobs:
           bash $GITHUB_WORKSPACE/bars/.github/bars/look.sh $O
       - if: always()
         run: |
-          cd "$RUNNER_TEMP/r" && git init -q -b safari-look && git add -A && git -c user.name=nimbo-build -c user.email=noreply@github.com commit -qm "look" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" safari-look
+          cd "$RUNNER_TEMP/r" && git init -q -b safari-look && git add -A && git -c user.name=nimbo-build -c user.email=noreply@github.com commit -qm "look" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "safari-look:safari-look-${{ matrix.os }}"
 # 1798354304
 
 # bars, lower sections
