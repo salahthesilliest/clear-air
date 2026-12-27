@@ -96,6 +96,10 @@ final class WebModel: NSObject, ObservableObject {
     // MARK: Messages from Nimbo
 
     func handle(_ body: [String: Any]) async -> Any? {
+        #if targetEnvironment(simulator)
+        // the tap test uses its own numbers, the page must not change them meanwhile
+        if ProcessInfo.processInfo.environment["NIMBO_TAPS"] != nil, ["live", "widget"].contains(body["k"] as? String) { return nil }
+        #endif
         switch body["k"] as? String {
         case "haptic":
             buzz.play(body["e"] as? [[Double]] ?? [[0, 0.5, 0.5]])
