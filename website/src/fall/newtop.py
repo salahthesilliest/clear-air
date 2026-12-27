@@ -57,8 +57,9 @@ RIDE(()=>{const r=story.getBoundingClientRect();return[scrollY+r.top,innerHeight
     s=s[:M]+mob+s[E:];s=s.replace('#0D3F6B','#1B6DB5')
     r("MO=['stormy','sad','calm','happy','wave','cheer'];let mi=0;","MO=['wave','happy','cheer','proud'];let mi=0;")
     r("hph.style.transform=`rotateX(${((1-t)*38).toFixed(2)}deg) scale(${(.84+.16*t).toFixed(4)})`;","")
-    boot2="""const ST=$('.mstg'),q0=s=>ST.querySelector(s),HN=q0('.fhn'),NBX=q0('.fnb'),HB=q0('.mhr'),PB=q0('.mhs'),SEC=$('.m0');let tL=performance.now();NBX.insertAdjacentHTML('beforeend',['wave','cheer','proud'].map(m=>`<div data-m="${m}">${cloud(m,200)}</div>`).join(''));
-const hs=()=>PB.offsetHeight,FL=Fall({stage:ST,back:q0('.bk'),front:q0('.fr'),nb:NBX,chute:q0('.fch'),labels:[...ST.querySelectorAll('.flb')],cap:q0('.fcp'),small:true,calm:CALM,end:['#8FD0F9','#DCF1FD','#B6E0FB'],pets:['chick','puppy','dragon','cat'].map(k=>PET[k]),
+    boot2="""let SKYC="#FFDFB4",bgl="";const bgc=()=>{let c=SKYC,k=0;$$(".mob [data-c]").filter(e=>e.tagName==="SECTION"||e.className==="mft").forEach((s,i)=>{if(i&&s.getBoundingClientRect().top<=innerHeight-10)c=s.dataset.c});if(c!==bgl){bgl=c;document.documentElement.style.backgroundColor=document.body.style.backgroundColor=c}};
+const ST=$('.mstg'),q0=s=>ST.querySelector(s),HN=q0('.fhn'),NBX=q0('.fnb'),HB=q0('.mhr'),PB=q0('.mhs'),SEC=$('.m0');let tL=performance.now();NBX.insertAdjacentHTML('beforeend',['wave','cheer','proud'].map(m=>`<div data-m="${m}">${cloud(m,200)}</div>`).join(''));
+const hs=()=>PB.offsetHeight,FL=Fall({stage:ST,back:q0('.bk'),front:q0('.fr'),nb:NBX,chute:q0('.fch'),labels:[...ST.querySelectorAll('.flb')],cap:q0('.fcp'),small:true,over:130,tone:c=>{SKYC=c;bgc()},calm:CALM,end:['#8FD0F9','#DCF1FD','#B6E0FB'],pets:['chick','puppy','dragon','cat'].map(k=>PET[k]),
  fw:()=>Math.min(170,ST.clientWidth*.42),seat:()=>{const H=hs(),t=HB.offsetTop+HB.offsetHeight,room=H-66-t,w=Math.max(96,Math.min(ST.clientWidth*.46,room*1.02));return ST.clientWidth>H?{x:ST.clientWidth*.77,y:H*.52,w:H*.62}:{x:ST.clientWidth/2,y:H-62-w*.46,w}},land:()=>{const w=hrig.offsetWidth*.44;return{x:ST.clientWidth/2,y:hrig.offsetTop+12-w*.4525,w}}});
 const seatHint=()=>{HN.style.top=(hs()-58)+'px'};seatHint();addEventListener('resize',seatHint);
 RIDE(()=>{const r=SEC.getBoundingClientRect();return[scrollY+r.top,(r.height-ST.clientHeight)*.92]},[HN,NBX],CALM);
@@ -67,6 +68,7 @@ RIDE(()=>{const r=SEC.getBoundingClientRect();return[scrollY+r.top,(r.height-ST.
     r("let r=pin.getBoundingClientRect();if(near(r)){const p=cl(-(r.top-18)","let r=SEC.getBoundingClientRect();const tn=performance.now();if(r.bottom>0){const f=CALM?0:cl(-(r.top+lag)/((r.height-ST.clientHeight)*.92)),up=1-(t=>t*t*(3-2*t))(cl((f-.72)/.22));FL.draw(f,Math.min(.05,(tn-tL)/1000));HB.style.opacity=HN.style.opacity=1-cl(f/.055);HB.style.transform=`translateY(${(-f*vh*2.4).toFixed(1)}px)`;HB.style.visibility=HN.style.visibility=f>.06?'hidden':'';hrig.style.transform=`translate(-50%,${(up*vh*.95).toFixed(1)}px)`;hrig.style.visibility=up>.999?'hidden':'';hrig.classList.toggle('pre',f<.998)}tL=tn;\n r=pin.getBoundingClientRect();if(near(r)){const p=cl(-(r.top-18)")
     # ---- social clouds
     for f0 in ('hero',):pass
+    r("tc.content=c;document.documentElement.style.backgroundColor=c}}","tc.content=c}bgc()}")
     # ---- both
     ride="""/* a tap on Nimbo or on the button plays the whole fall */
 function RIDE(at,L,calm){let id=0;const stop=()=>{cancelAnimationFrame(id);id=0};for(const e of['wheel','touchstart','keydown'])addEventListener(e,stop,{passive:true});L.forEach(b=>b.addEventListener('click',()=>{const [y0,len]=at(),a=scrollY,z=y0+len+4;if(calm)return scrollTo(0,z);if(id||a>z-9)return;const t0=performance.now(),ms=7200*(1-(a-y0)/len);(function s(t){const p=Math.min(1,(t-t0)/ms),q=p<.12?p*p*4.2:p>.9?1-(1-p)*(1-p)*4.2:.0605+(p-.12)*(.958-.0605)/.78;scrollTo({top:a+(z-a)*q,behavior:'instant'});id=p<1?requestAnimationFrame(s):0})(t0)}))}
