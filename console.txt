@@ -1,0 +1,8 @@
+TAPS live 1 allowed true
+TAPS one by one ms [12, 21, 10, 11, 13, 16, 10, 9, 12, 7, 9, 7] saved 12 shown 35
+TAPS 20 together ms 66 saved 32 of 32, shown 56 of 56
+Nimbo Plus: ["com.salahbougrine.nimbo.plus.month", "com.salahbougrine.nimbo.plus.year"]
+TAPS after undo time, added 0 of 0, live 1
+TAPS undo saved 32 of 32, shown 56 of 56
+TAPS removed, then Nimbo opens: ["back": true, "up": true, "allowed": true]
+TAPS turned off, then Nimbo opens: ["up": false, "allowed": true, "back": false] DONE
