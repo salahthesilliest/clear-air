@@ -79,7 +79,10 @@ enum Store {
         set { if let newValue { write("ask", newValue) } else { box?.removeObject(forKey: "ask") } }
     }
     static let group = "group.com.salahbougrine.nimbo"
-    static var box: UserDefaults? { UserDefaults(suiteName: group) }
+    /// Opened once: opening it again for every read slows down a tap
+    nonisolated(unsafe) static let box = UserDefaults(suiteName: group)
+    /// Quick taps can arrive together, so each one waits until the one before it is written down
+    static let gate = NSRecursiveLock()
     static var folder: URL? { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) }
 
     static func read<T: Decodable>(_ key: String) -> T? {
@@ -136,8 +139,10 @@ enum Store {
     @discardableResult static func add(_ puffs: Int = 1, mood: Int? = nil, trig: [String]? = nil, full: Bool? = nil, now: Date = .now) -> QuickLog {
         let t = now.timeIntervalSince1970 * 1000
         let log = QuickLog(id: "w" + UUID().uuidString.lowercased().prefix(12), t: t, puffs: max(1, min(200, puffs)), mood: mood, trig: trig, full: full)
-        logs.append(log)
-        latest = log
+        gate.withLock {
+            logs.append(log)
+            latest = log
+        }
         return log
     }
 
@@ -149,6 +154,8 @@ enum Store {
     }
 
     static func undo() {
+        gate.lock()
+        defer { gate.unlock() }
         guard let latest else { return }
         let waiting = logs.contains { $0.id == latest.id }
         logs.removeAll { $0.id == latest.id }
@@ -165,6 +172,8 @@ enum Store {
 
     /// Takes several back at once
     static func undo(_ ids: [String]) {
+        gate.lock()
+        defer { gate.unlock() }
         let waiting = Set(logs.map(\.id))
         logs.removeAll { ids.contains($0.id) }
         undone = Array((undone + ids.filter { !waiting.contains($0) }).suffix(50))

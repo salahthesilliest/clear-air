@@ -75,9 +75,15 @@ enum Live {
                      day: Date(timeIntervalSince1970: day / 1000), days: days + [st.puffs], added: added, right: right, lang: s.lang, txt: txt)
     }
 
+    private static let line = OneByOne()
+
     /// Brings the Live Activity up to date, starts it, or takes it away. `fresh`: Nimbo is on screen, so it can start a new one.
     /// iOS lets one run for 8 hours, so an older one is replaced when Nimbo opens
     static func sync(fresh: Bool = false) async {
+        await line.run { await draw(fresh: fresh) }
+    }
+
+    private static func draw(fresh: Bool) async {
         let all = Activity<NimboLive>.activities
         guard on, ActivityAuthorizationInfo().areActivitiesEnabled, let state = state() else {
             for a in all { await a.end(nil, dismissalPolicy: .immediate) }
@@ -90,7 +96,8 @@ enum Live {
         let running = all.filter { $0.activityState == .active || $0.activityState == .stale }
         let born = Store.box?.double(forKey: "liveBorn") ?? 0, age = now.timeIntervalSince1970 - born
         if let first = running.first, !(fresh && age > 2 * 3600) {
-            await first.update(content)
+            // nothing new: leave it alone, so it doesn't blink
+            if first.activityState == .stale || first.content.state != state || first.content.staleDate != content.staleDate { await first.update(content) }
             for a in all where a.id != first.id { await a.end(nil, dismissalPolicy: .immediate) }
             return
         }
@@ -104,30 +111,64 @@ enum Live {
 
     /// The plus on the Live Activity
     static func add() async {
-        let log = Store.add()
-        var b = batch ?? Batch(ids: [], puffs: 0, until: 0)
-        b.ids.append(log.id)
-        b.puffs += log.puffs
-        b.until = Date.now.timeIntervalSince1970 + Batch.stays
-        batch = b
+        Store.gate.withLock {
+            let log = Store.add()
+            var b = batch ?? Batch(ids: [], puffs: 0, until: 0)
+            b.ids.append(log.id)
+            b.puffs += log.puffs
+            b.until = Date.now.timeIntervalSince1970 + Batch.stays
+            batch = b
+        }
         await logged()
-        // once "Undo" has gone, the wait shows again
-        ProcessInfo.processInfo.performExpiringActivity(withReason: "undo") { over in
+    }
+
+    static func undo() async {
+        Store.gate.withLock {
+            if let b = batch { Store.undo(b.ids) }
+            batch = nil
+        }
+        await logged()
+    }
+}
+
+/// Updates never overtake each other, so the number can't jump back
+private actor OneByOne {
+    private var tail: Task<Void, Never>?
+    func run(_ job: @escaping @Sendable () async -> Void) async {
+        let before = tail
+        let mine = Task { await before?.value; await job() }
+        tail = mine
+        await mine.value
+    }
+}
+
+/// Everything that can wait until the last tap: the widgets, the alert, the watch, and the end of "Undo"
+enum Rest {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var turn = 0
+    private static func isLast(_ mine: Int) -> Bool { lock.withLock { turn == mine } }
+
+    static func soon() {
+        let mine = lock.withLock { () -> Int in turn += 1; return turn }
+        ProcessInfo.processInfo.performExpiringActivity(withReason: "after a tap") { over in
             guard !over else { return }
             let done = DispatchSemaphore(value: 0)
             Task {
-                try? await Task.sleep(for: .seconds(Batch.stays + 0.3))
-                if batch == nil { await sync() }
+                try? await Task.sleep(for: .seconds(0.8))
+                if isLast(mine) {
+                    Store.refresh()
+                    await WaitAlert.move()
+                    await Store.tell?()
+                    // once "Undo" has gone, the wait shows again
+                    if let b = Live.batch {
+                        try? await Task.sleep(for: .seconds(max(0, b.until - Date.now.timeIntervalSince1970) + 0.2))
+                        if isLast(mine) { await Live.sync() }
+                    }
+                }
                 done.signal()
             }
             _ = done.wait(timeout: .now() + 9)
         }
-    }
-
-    static func undo() async {
-        if let b = batch { Store.undo(b.ids) }
-        batch = nil
-        await logged()
     }
 }
 
@@ -148,12 +189,12 @@ enum WaitAlert {
 }
 #endif
 
-/// Everything that has to hear about a new log or an undo
+/// Everything that has to hear about a new log or an undo. First what the finger is on, the rest right after the last tap
 func logged() async {
-    Store.refresh()
     #if os(iOS)
     await Live.sync()
-    await WaitAlert.move()
-    await Store.tell?()
+    Rest.soon()
+    #else
+    Store.refresh()
     #endif
 }

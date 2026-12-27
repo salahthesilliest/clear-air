@@ -68,7 +68,8 @@ struct LiveRight: View {
                 }
             default:
                 HStack(spacing: 4) {
-                    Text(verbatim: "\(s.now)").font(.system(size: 15, weight: .semibold)).monospacedDigit().contentTransition(.numericText())
+                    Text(verbatim: "\(s.now)").font(.system(size: 15, weight: .semibold)).monospacedDigit().contentTransition(.numericText(value: Double(s.now)))
+                        .animation(.snappy(duration: 0.22), value: s.now)
                     if s.up != nil, !s.over { Image(systemName: s.up == true ? "arrow.up" : "arrow.down").font(.system(size: 11, weight: .heavy)).foregroundStyle(s.tint) }
                 }
             }
@@ -95,7 +96,8 @@ struct LiveCount: View {
     var s: NimboLive.ContentState
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(verbatim: "\(s.now)").font(.system(size: 42, weight: .bold)).monospacedDigit().contentTransition(.numericText()).foregroundStyle(.white)
+            Text(verbatim: "\(s.now)").font(.system(size: 42, weight: .bold)).monospacedDigit().contentTransition(.numericText(value: Double(s.now))).foregroundStyle(.white)
+                .animation(.snappy(duration: 0.22), value: s.now)
                 .lineLimit(1).minimumScaleFactor(0.6)
             Text(s.say("ptd", "puffs today")).font(.system(size: 13, weight: .medium)).foregroundStyle(Color(0x9AA7AE)).lineLimit(1).minimumScaleFactor(0.7)
         }
@@ -117,16 +119,36 @@ struct LiveGraph: View {
     var body: some View {
         ZStack {
             if filled {
-                Curve(v: s.graph, inset: line, closed: true).fill(LinearGradient(colors: [s.tint.opacity(0.45), s.tint.opacity(0)], startPoint: .top, endPoint: .bottom))
+                Curve(v: s.graph.map(Double.init), inset: line, closed: true).fill(LinearGradient(colors: [s.tint.opacity(0.45), s.tint.opacity(0)], startPoint: .top, endPoint: .bottom))
             }
-            Curve(v: s.graph, inset: line, closed: false).stroke(s.tint, style: StrokeStyle(lineWidth: line, lineCap: .round, lineJoin: .round))
+            Curve(v: s.graph.map(Double.init), inset: line, closed: false).stroke(s.tint, style: StrokeStyle(lineWidth: line, lineCap: .round, lineJoin: .round))
         }
+        .animation(.snappy(duration: 0.3), value: s.graph)
         .accessibilityHidden(true)
     }
 }
 
+/// The heights of a line, as numbers SwiftUI can move between
+struct Points: VectorArithmetic {
+    var v: [Double]
+    init(_ v: [Double]) { self.v = v }
+    static var zero: Points { Points([]) }
+    private static func mix(_ a: Points, _ b: Points, _ f: (Double, Double) -> Double) -> Points {
+        Points((0..<max(a.v.count, b.v.count)).map { f($0 < a.v.count ? a.v[$0] : 0, $0 < b.v.count ? b.v[$0] : 0) })
+    }
+    static func + (a: Points, b: Points) -> Points { mix(a, b, +) }
+    static func - (a: Points, b: Points) -> Points { mix(a, b, -) }
+    mutating func scale(by k: Double) { v = v.map { $0 * k } }
+    var magnitudeSquared: Double { v.reduce(0) { $0 + $1 * $1 } }
+}
+
 struct Curve: Shape {
-    var v: [Int]
+    var v: [Double]
+    /// Lets the line move to its new place instead of jumping
+    var animatableData: Points {
+        get { Points(v) }
+        set { v = newValue.v }
+    }
     var inset: CGFloat
     var closed: Bool
     func path(in r: CGRect) -> Path {
@@ -169,6 +191,7 @@ struct LiveWait: View {
                     }
                     .buttonStyle(.plain)
                 }
+                .transition(.opacity)
             } else {
                 VStack(spacing: 7) {
                     HStack(spacing: 8) {
@@ -195,6 +218,7 @@ struct LiveWait: View {
             }
         }
         .frame(height: 34)
+        .animation(.easeOut(duration: 0.18), value: undo)
         .environment(\.locale, Locale(identifier: s.lang == "ar" ? "ar@numbers=latn" : s.lang)) // the language of Nimbo, not of the iPhone
         .environment(\.layoutDirection, .leftToRight)
     }

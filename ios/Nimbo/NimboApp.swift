@@ -34,6 +34,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         PhoneLink.shared.start()
         // a tap on a widget or on the Live Activity runs in here, so the watch hears about it too
         Store.tell = { await MainActor.run { PhoneLink.shared.send() } }
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.environment["NIMBO_TAPS"] != nil { Task { await TapTest.run() } }
+        #endif
         return true
     }
 
@@ -140,3 +143,39 @@ struct RootView: View {
         .preferredColorScheme(web.scheme)
     }
 }
+
+#if targetEnvironment(simulator)
+import ActivityKit
+
+/// Only on the simulator: taps the plus of the Live Activity many times, fast, and prints what happened
+enum TapTest {
+    static func run() async {
+        try? await Task.sleep(for: .seconds(6))
+        let now = Date.now.timeIntervalSince1970 * 1000
+        let words = ["ptd": "puffs today", "until": "Wait until", "left": "%1$@ left", "undo": "Undo"]
+        let json: [String: Any] = ["last": now - 36e5, "next": now + 18e5, "gap": 54e5, "n": 4, "limit": 10, "puffs": 24, "day": now + 6e7, "quit": 0, "sleep": [[Double]](),
+                                   "txt": words, "lang": "en", "pn": 24, "sp": 6, "us": 6, "v6": [31, 28, 30, 24, 26, 22]]
+        Store.box?.set(try? JSONSerialization.data(withJSONObject: json), forKey: "snap")
+        Store.logs = []
+        Live.batch = nil
+        Live.on = true
+        await Live.sync(fresh: true)
+        print("TAPS live", Activity<NimboLive>.activities.count, "allowed", ActivityAuthorizationInfo().areActivitiesEnabled)
+        var ms: [Int] = []
+        for _ in 0..<12 {
+            let t = Date.now
+            _ = try? await LivePuff().perform()
+            ms.append(Int(Date.now.timeIntervalSince(t) * 1000))
+        }
+        print("TAPS one by one ms", ms, "saved", Store.logs.count, "shown", Activity<NimboLive>.activities.first?.content.state.puffs ?? -1)
+        let t = Date.now
+        await withTaskGroup(of: Void.self) { g in for _ in 0..<20 { g.addTask { _ = try? await LivePuff().perform() } } }
+        print("TAPS 20 together ms", Int(Date.now.timeIntervalSince(t) * 1000), "saved", Store.logs.count, "of 32, shown", Activity<NimboLive>.activities.first?.content.state.puffs ?? -1, "of 56")
+        try? await Task.sleep(for: .seconds(7))
+        print("TAPS after undo time, added", Activity<NimboLive>.activities.first?.content.state.added ?? -1, "of 0, live", Activity<NimboLive>.activities.count)
+        _ = try? await LivePuff().perform()
+        _ = try? await LiveUndo().perform()
+        print("TAPS undo saved", Store.logs.count, "of 32, shown", Activity<NimboLive>.activities.first?.content.state.puffs ?? -1, "of 56 DONE")
+    }
+}
+#endif

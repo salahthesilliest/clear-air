@@ -18,9 +18,10 @@ jobs:
           xcodebuild -project Nimbo.xcodeproj -scheme Nimbo -destination "id=$UDID" -derivedDataPath build/s CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES build > build.log 2>&1 || true; grep -E "error|BUILD" build.log | tee $O/build.txt; date >> $O/t.txt
           xcrun simctl boot "$UDID" || true; (xcrun simctl bootstatus "$UDID" -b > /dev/null & B=$!; for i in $(seq 1 60); do kill -0 $B 2>/dev/null || break; sleep 5; done; kill $B 2>/dev/null || true); date >> $O/t.txt
           xcrun simctl install "$UDID" build/s/Build/Products/*-iphonesimulator/Nimbo.app; echo "installed $?" >> $O/t.txt; date >> $O/t.txt
-          (xcrun simctl launch --console-pty "$UDID" com.salahbougrine.nimbo > $O/console.txt 2>&1 &)
-          for s in 3 8 20 45; do sleep $s; (xcrun simctl io "$UDID" screenshot $O/at$s.png > /dev/null 2>&1 & S=$!; sleep 8; kill $S 2>/dev/null || true); date >> $O/t.txt; done
-          P=$(pgrep -f "Nimbo.app/Nimbo" | head -1); echo "pid $P" >> $O/t.txt; [ -z "$P" ] || sample $P 3 -file $O/sample.txt > /dev/null 2>&1 || true
+          (SIMCTL_CHILD_NIMBO_TAPS=1 xcrun simctl launch --console-pty "$UDID" com.salahbougrine.nimbo > $O/console.txt 2>&1 &)
+          for s in 9 5 6 12; do sleep $s; (xcrun simctl io "$UDID" screenshot $O/at$s.png > /dev/null 2>&1 & S=$!; sleep 6; kill $S 2>/dev/null || true); date >> $O/t.txt; done
+          xcrun simctl launch "$UDID" com.apple.Preferences || true; sleep 4; (xcrun simctl io "$UDID" screenshot $O/island.png > /dev/null 2>&1 & sleep 8)
+          grep TAPS $O/console.txt | tee $O/taps.txt || true
           cp ~/Library/Logs/DiagnosticReports/*imbo* $O/ 2>/dev/null || true
           (xcrun simctl spawn "$UDID" log show --last 4m --style compact --predicate 'process == "Nimbo" OR eventMessage CONTAINS "com.salahbougrine.nimbo"' > $O/log.txt 2>&1 & L=$!; sleep 60; kill $L 2>/dev/null || true); tail -c 60000 $O/log.txt > $O/log2.txt; mv $O/log2.txt $O/log.txt
       - if: always()
