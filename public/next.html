@@ -1770,8 +1770,8 @@ const FEEL=(()=>{let X=null,OUT=null,BUF=null,OFF=0,seq=0,lastH=-1;const LIVE={}
  /* a breath: a soft wave that swells and leaves, no beats in it */
  const wave=(d,n,f)=>Array.from({length:n},(_,k)=>[+(k*d/n).toFixed(3),+f((k+.5)/n).toFixed(3),0,+(d/n*1.7).toFixed(3)]);
  const M={
-  tap:()=>{hush('air',.3);return[()=>play('next'+(seq++%3+1),.8,'go'),[[0,.42,.35],[.07,.22,.1,.12]]]},
-  back:()=>{hush('air',.3);return[()=>play('back',.7,'go'),[[0,.3,.3]]]},
+  tap:()=>{hush('air',.3);return[()=>play('tap',.45,'go'),[[0,.42,.35],[.07,.22,.1,.12]]]},
+  back:()=>{hush('air',.3);return[()=>play('tap',.35,'go',0,.85),[[0,.3,.3]]]},
   pick:k=>[()=>play(P(k*1.4),.95),[[0,.5,.6]]],
   unpick:()=>[()=>play('unpick',.8),[[0,.25,.3]]],
   tick:()=>[()=>play('tick',.5),[[0,.3,.9]]],
