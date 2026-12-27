@@ -6,6 +6,7 @@ permissions: { contents: write }
 jobs:
   look:
     runs-on: macos-26
+    concurrency: { group: safari, cancel-in-progress: true }
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -22,8 +23,9 @@ jobs:
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v if 'iPhone' in x['name']];A=[x for x in L if 'Air' in x['name']] or L;print(A[-1]['udid'])")
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null; sleep 15
           xcrun simctl openurl "$UDID" "http://localhost:8099/index.html"; sleep 25
-          for y in 0 500 1200 2300 3400 4400 5600; do xcrun simctl openurl "$UDID" "http://localhost:8099/index.html?y=$y"; sleep 9; xcrun simctl io "$UDID" screenshot $O/s$y.png; done
+          for y in 0 500 1300 2300 4400 9500 12500; do xcrun simctl openurl "$UDID" "http://localhost:8099/index.html?y=$y"; sleep 9; xcrun simctl io "$UDID" screenshot $O/s$y.png; done
           xcrun simctl openurl "$UDID" "https://getnimbo.pages.dev/welcome-test"; sleep 12; xcrun simctl io "$UDID" screenshot $O/welcome.png
       - if: always()
         run: |
           cd "$RUNNER_TEMP/r" && git init -q -b safari-look && git add -A && git -c user.name=nimbo-build -c user.email=noreply@github.com commit -qm "look" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" safari-look
+# 1798354304
