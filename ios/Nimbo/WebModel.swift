@@ -133,6 +133,9 @@ final class WebModel: NSObject, ObservableObject {
             Live.on = body["on"] as? Bool == true
             Live.right = body["right"] as? String ?? "n"
             await Live.sync(fresh: true)
+            return Live.report()
+        case "settings":
+            if let url = URL(string: UIApplication.openSettingsURLString) { await UIApplication.shared.open(url) }
         case "sleep":
             return await Nights.read(ask: body["ask"] as? Bool == true)
         case "push": // the address of this phone for messages from friends
@@ -172,7 +175,7 @@ final class WebModel: NSObject, ObservableObject {
         let took = Set(body["took"] as? [String] ?? []), undone = Set(body["undone"] as? [String] ?? [])
         Store.box?.set(data, forKey: "snap")
         if !took.isEmpty {
-            Store.logs.removeAll { took.contains($0.id) }
+            Store.gate.withLock { Store.logs.removeAll { took.contains($0.id) } }
             Store.took += took
         }
         if !undone.isEmpty { Store.undone.removeAll { undone.contains($0) } }

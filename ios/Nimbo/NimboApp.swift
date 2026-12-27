@@ -175,7 +175,14 @@ enum TapTest {
         print("TAPS after undo time, added", Activity<NimboLive>.activities.first?.content.state.added ?? -1, "of 0, live", Activity<NimboLive>.activities.count)
         _ = try? await LivePuff().perform()
         _ = try? await LiveUndo().perform()
-        print("TAPS undo saved", Store.logs.count, "of 32, shown", Activity<NimboLive>.activities.first?.content.state.puffs ?? -1, "of 56 DONE")
+        print("TAPS undo saved", Store.logs.count, "of 32, shown", Activity<NimboLive>.activities.first?.content.state.puffs ?? -1, "of 56")
+        for a in Activity<NimboLive>.activities { await a.end(nil, dismissalPolicy: .immediate) }
+        try? await Task.sleep(for: .seconds(1))
+        await Live.sync(fresh: true)
+        print("TAPS removed, then Nimbo opens:", Live.report())
+        Live.on = false
+        await Live.sync(fresh: true)
+        print("TAPS turned off, then Nimbo opens:", Live.report(), "DONE")
     }
 }
 #endif

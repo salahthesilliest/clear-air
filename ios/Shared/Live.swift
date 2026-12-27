@@ -87,6 +87,7 @@ enum Live {
         let all = Activity<NimboLive>.activities
         guard on, ActivityAuthorizationInfo().areActivitiesEnabled, let state = state() else {
             for a in all { await a.end(nil, dismissalPolicy: .immediate) }
+            if !on { Store.box?.set(false, forKey: "liveUp") }
             return
         }
         let now = Date.now
@@ -103,10 +104,21 @@ enum Live {
         }
         if (try? Activity.request(attributes: NimboLive(), content: content)) != nil {
             Store.box?.set(now.timeIntervalSince1970, forKey: "liveBorn")
+            // it was there before and had gone: swiped away, or ended by iOS
+            if running.isEmpty, Store.box?.bool(forKey: "liveUp") == true { Store.box?.set(true, forKey: "liveBack") }
+            Store.box?.set(true, forKey: "liveUp")
             for a in all { await a.end(nil, dismissalPolicy: .immediate) }
         } else {
             await running.first?.update(content)
         }
+    }
+
+    /// For Nimbo's page: does iOS allow it, is it there, and did it just come back
+    static func report() -> [String: Any] {
+        let back = Store.box?.bool(forKey: "liveBack") ?? false
+        Store.box?.set(false, forKey: "liveBack")
+        return ["allowed": ActivityAuthorizationInfo().areActivitiesEnabled, "back": back,
+                "up": Activity<NimboLive>.activities.contains { $0.activityState == .active || $0.activityState == .stale }]
     }
 
     /// The plus on the Live Activity
