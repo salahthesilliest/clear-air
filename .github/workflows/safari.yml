@@ -11,14 +11,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }
+      - uses: actions/checkout@v4
+        with: { path: bars, sparse-checkout: .github/bars }
       - run: |
           O="$RUNNER_TEMP/r"; mkdir -p $O; xcrun simctl list runtimes > $O/log.txt
-          cp -R website/site /tmp/site; cd /tmp/site; mkdir -p old; sed 's/na<6/na<0/;s/nb<6/nb<0/' b/index.html > old/index.html
+          cp -R website/site /tmp/site; cd /tmp/site; python3 $GITHUB_WORKSPACE/bars/.github/bars/make.py
           (python3 -m http.server 8099 > /dev/null 2>&1 &)
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v if 'iPhone' in x['name']];A=[x for x in L if 'Air' in x['name']] or L;print(A[-1]['udid'])")
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null; sleep 15
           xcrun simctl openurl "$UDID" "http://localhost:8099/index.html"; sleep 25
-          for v in b old; do xcrun simctl openurl "$UDID" "http://localhost:8099/$v/"; sleep 1; for i in $(seq 1 45); do xcrun simctl io "$UDID" screenshot --type=jpeg $O/$v-$(printf %02d $i).jpg > /dev/null 2>&1; sleep 1.1; done; done
+          for v in 0 1 2 3 4 5 6 7 8 9; do xcrun simctl openurl "$UDID" "http://localhost:8099/v$v/"; sleep 7; for i in 1 2 3 4 5 6 7 8 9; do xcrun simctl io "$UDID" screenshot --type=jpeg $O/v$v-$i.jpg > /dev/null 2>&1; sleep 1; done; done
       - if: always()
         run: |
           cd "$RUNNER_TEMP/r" && git init -q -b safari-look && git add -A && git -c user.name=nimbo-build -c user.email=noreply@github.com commit -qm "look" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" safari-look
