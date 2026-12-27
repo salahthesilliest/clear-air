@@ -15,7 +15,7 @@ jobs:
         with: { path: bars, sparse-checkout: .github/bars }
       - run: |
           O="$RUNNER_TEMP/r"; mkdir -p $O; xcrun simctl list runtimes > $O/log.txt
-          cp -R website/site /tmp/site; cd /tmp/site; python3 $GITHUB_WORKSPACE/bars/.github/bars/make.py
+          cp -R website/site /tmp/site; cd /tmp/site; (cd $GITHUB_WORKSPACE && ls -a . bars bars/.github) >> $O/log.txt 2>&1; PYTHONUTF8=1 python3 $GITHUB_WORKSPACE/bars/.github/bars/make.py >> $O/log.txt 2>&1
           (python3 -m http.server 8099 > /dev/null 2>&1 &)
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v if 'iPhone' in x['name']];A=[x for x in L if 'Air' in x['name']] or L;print(A[-1]['udid'])")
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null; sleep 15
