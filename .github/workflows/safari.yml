@@ -1,0 +1,29 @@
+# Takes pictures of the website in Safari on a simulated iPhone, at several places of the page.
+name: Safari
+on:
+  push: { branches: [next-screens], paths: ['.github/workflows/safari.yml'] }
+permissions: { contents: write }
+jobs:
+  look:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: |
+          O="$RUNNER_TEMP/r"; mkdir -p $O; xcrun simctl list runtimes > $O/log.txt
+          cp -R website/site /tmp/site; cd /tmp/site
+          python3 - <<'P'
+          s=open('index.html').read()
+          s=s.replace('</body>','<script>addEventListener("load",()=>{const y=+new URLSearchParams(location.search).get("y");if(!y)return;let k=0;const f=()=>{k++;scrollTo({top:y*Math.min(1,k/20),behavior:"instant"});if(k<20)requestAnimationFrame(f)};setTimeout(f,900)})</script></body>') if '</body>' in s else s+'<script>addEventListener("load",()=>{const y=+new URLSearchParams(location.search).get("y");if(!y)return;let k=0;const f=()=>{k++;scrollTo({top:y*Math.min(1,k/20),behavior:"instant"});if(k<20)requestAnimationFrame(f)};setTimeout(f,900)})</script>'
+          open('index.html','w').write(s)
+          P
+          (python3 -m http.server 8099 > /dev/null 2>&1 &)
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v if 'iPhone' in x['name']];A=[x for x in L if 'Air' in x['name']] or L;print(A[-1]['udid'])")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null; sleep 15
+          xcrun simctl openurl "$UDID" "http://localhost:8099/index.html"; sleep 25
+          for y in 0 500 1200 2300 3400 4400 5600; do xcrun simctl openurl "$UDID" "http://localhost:8099/index.html?y=$y"; sleep 9; xcrun simctl io "$UDID" screenshot $O/s$y.png; done
+          xcrun simctl openurl "$UDID" "https://getnimbo.pages.dev/welcome-test"; sleep 12; xcrun simctl io "$UDID" screenshot $O/welcome.png
+      - if: always()
+        run: |
+          cd "$RUNNER_TEMP/r" && git init -q -b safari-look && git add -A && git -c user.name=nimbo-build -c user.email=noreply@github.com commit -qm "look" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" safari-look
