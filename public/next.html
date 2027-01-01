@@ -552,7 +552,9 @@ const TIERS=[['Smoke',0],['Haze',1000],['Mist',3500],['Drizzle',8000],['Breeze',
 const GATE_TXT=['','','3 days in a row within your limit','Make your wait one step longer','14 days in a row within your limit','Reach your goal wait','30 days in a row within your limit, at your goal wait',''];
 const PT={free:500,log:20,back:30,hour:10,ontime:50,urge:50,check:20,day:100,badge:250};
 const DEF={logs:[],urges:[],checks:[],set:{limit:3,gap:4,wake:9},u:0,v:1};
-let S=load();if(S.dv==null){S.dv=S.logs.length?new Date().setHours(0,0,0,0):0}known=new Set(S.logs.map(l=>l.id));if(MIG){MIG=false;setTimeout(()=>save(true),0)}
+/* lists that are merged one item at a time, see mkMerge */
+const MKL=[['buys','b'],['fills','f'],['podChanges','c'],['reads','d'],['reasons','r']];
+let S=load();if(S.dv==null){S.dv=S.logs.length?new Date().setHours(0,0,0,0):0}known=knew();if(MIG){MIG=false;setTimeout(()=>save(true),0)}
 function load(){try{const j=JSON.parse(localStorage.getItem('clearair')||'null');if(j&&j.v)return fix(j)}catch(e){}return fix({})}
 function mergeGrp(logs){const out=[],by={};for(const l of logs){if(!l.grp){out.push(l);continue}const g=by[l.grp];if(!g){const m={id:l.id,t0:l.t,t:l.t,puffs:+l.puffs||0,trig:l.trig||'',back:true};by[l.grp]=m;out.push(m)}else{g.t0=Math.min(g.t0,l.t);g.t=Math.max(g.t,l.t);g.puffs+=+l.puffs||0;if(!g.trig&&l.trig)g.trig=l.trig}}return out}
 var MIG=false;
@@ -563,6 +565,26 @@ function fix(o){const gone={...(o.gone||{})};return{...DEF,...o,gone,set:{...DEF
 
 /* ---- merge instead of overwrite: two copies of the app can never wipe each other ---- */
 function shopU(a,b){const own={...(b.own||{})};Object.entries(a.own||{}).forEach(([k,v])=>{if(!own[k]||Math.abs(v.t)>=Math.abs(own[k].t))own[k]=v});const n=(a.ft||0)>=(b.ft||0)?a:b;return{own,gv:{...(b.gv||{}),...(a.gv||{})},got:{...(b.got||{}),...(a.got||{})},ft:n.ft||0,...(n.fit?{fit:n.fit}:{})}}
+/* Vapes, purchases, refills, reasons, vape-free days and Plus are merged one by one as well.
+   S.mk remembers when each was last added or changed (a plus number) or taken away (a minus number): the latest wins.
+   What is older than this rule has no mark, and is kept from both phones */
+function mkKey(p,x){const s=p==='r'?String(x):String(x.id||(x.dev&&x.t?x.dev+'.'+x.t:JSON.stringify(x)));if(p!=='r'&&s.length<40)return p+':'+s;let h=0;for(let i=0;i<s.length;i++)h=h*31+s.charCodeAt(i)|0;return p+':'+s.length+'.'+(h>>>0).toString(36)}
+function mkAll(o){const m=new Map();MKL.forEach(([l,p])=>(o[l]||[]).forEach(x=>{if(x)m.set(mkKey(p,x),x)}));Object.keys(o.zero||{}).forEach(k=>m.set('z:'+k,1));[...(o.devs||[]),o.dev].forEach(x=>{if(x)m.set(mkKey('v',x),x)});if(o.plus)m.set('p:',o.plus);return m}
+function mkMerge(N,O,out){ // N = the newer log, O = the older one
+  const A=N.mk||{},B=O.mk||{},mk={...B},w=v=>v?Math.abs(v)+(v>0?.5:0):0;for(const k in A)if(w(A[k])>=w(mk[k]))mk[k]=A[k];
+  const n=mkAll(N),o=mkAll(O),on=k=>!(mk[k]<0),pick=k=>!n.has(k)||o.has(k)&&w(B[k])>w(A[k])?o.get(k):n.get(k),L=(d,l)=>(d[l]||[]).filter(Boolean);
+  const join=(l,key)=>[...L(N,l),...L(O,l).filter(x=>!n.has(key(x)))].filter(x=>on(key(x))).map(x=>{const y=pick(key(x));return y===n.get(key(x))||y===o.get(key(x))&&!n.has(key(x))?x:y});
+  MKL.forEach(([l,p])=>{if(N[l]||O[l])out[l]=join(l,x=>mkKey(p,x))});
+  if(N.zero||O.zero)out.zero=Object.fromEntries(Object.entries({...(O.zero||{}),...(N.zero||{})}).filter(([k])=>on('z:'+k)));
+  if(N.plus||O.plus){if(on('p:'))out.plus=pick('p:');else delete out.plus}
+  // vapes: finished on one phone means finished. Two in use at once: the last one added or changed stays, the other goes to the list of old ones
+  const kv=x=>mkKey('v',x),past=new Map([...L(O,'devs'),...L(N,'devs')].map(x=>[kv(x),x])),fin=x=>{const p=past.get(kv(x));return p&&p.end&&!x.end?{...x,end:p.end,next:p.next}:x},bare=x=>!(x.brand||x.model||x.photo||+x.price),inUse=([x,d])=>!L(d,'devs').some(y=>kv(y)===kv(x))||!!d.dev&&kv(d.dev)===kv(x),both=[[N.dev,O],[O.dev,N]].filter(([x])=>x&&on(kv(x)));
+  const old=join('devs',kv).map(fin);both.forEach(p=>{if(!inUse(p)&&!old.some(y=>kv(y)===kv(p[0])))old.push(fin(pick(kv(p[0]))))});
+  let cur=both.filter(inUse).map(([x])=>pick(kv(x)));if(cur.length>1&&kv(cur[0])===kv(cur[1]))cur.pop();
+  if(cur.length>1){const[p,q]=cur;if(bare(p)!==bare(q)?bare(p):w(mk[kv(q)])>w(mk[kv(p)]))cur=[q,p];const x=cur.pop();if(!bare(x))old.push({...x,end:Math.max(x.start||0,cur[0].start||0)||1,next:'new'})}
+  if(N.devs||O.devs||old.length)out.devs=old.length>L(N,'devs').length?old.sort((x,y)=>(x.end||0)-(y.end||0)):old;
+  if(cur.length)out.dev=cur[0];else if(N.dev)out.dev=null;
+  if(Object.keys(mk).length)out.mk=mk;return out}
 function union(a,b){ // a = this phone, b = cloud
   // a restore beats every older delete or "start over", even one still sitting on another copy of the app
   const rs=Math.max(a.rs||0,b.rs||0),gone={...(b.gone||{}),...(a.gone||{})};if(rs)[a,b].forEach(d=>{if((d.rs||0)===rs)(d.logs||[]).forEach(l=>{if(gone[l.id]&&gone[l.id]<=rs)delete gone[l.id]})});
@@ -574,11 +596,13 @@ function union(a,b){ // a = this phone, b = cloud
   const uniq=(x,y,k)=>{const m=new Map();[...(x||[]),...(y||[])].forEach(v=>{const key=k(v);if(!m.has(key))m.set(key,v)});return[...m.values()]};
   const out={...newer,gone,cut,...(a.shop||b.shop?{shop:shopU(a.shop||{},b.shop||{})}:{}),...(a.dv!=null&&b.dv!=null?{dv:Math.min(a.dv,b.dv)}:a.dv!=null||b.dv!=null?{dv:a.dv!=null?a.dv:b.dv}:{}),bed:{...(b.bed||{}),...(a.bed||{})},used:{...(b.used||{}),...(a.used||{})},...(rs?{rs}:{}),logs:mergeTaps(logs,gone),
     urges:uniq(a.urges,b.urges,v=>v.t).filter(v=>v.t>=cut),checks:uniq(a.checks,b.checks,v=>v).filter(v=>v>=cut),
-    seen:[...new Set([...(a.seen||[]),...(b.seen||[])])],u:Math.max(a.u||0,b.u||0)};
-  return out}
-function sig(o){return JSON.stringify([[...(o.logs||[])].sort((x,y)=>x.t-y.t||(x.id>y.id?1:-1)).map(l=>[l.id,l.t,l.t0||0,+l.puffs||0,l.trig||'',l.back?1:0]),(o.urges||[]).length,(o.checks||[]).length,Object.keys(o.gone||{}).length,o.cut||0])}
-var known;
-function trackDel(){const cur=new Set(S.logs.map(l=>l.id));S.gone=S.gone||{};known.forEach(id=>{if(!cur.has(id))S.gone[id]=S.gone[id]||Date.now()});cur.forEach(id=>{delete S.gone[id]});known=cur}
+    seen:[...new Set([...(a.seen||[]),...(b.seen||[])])],u:Math.max(a.u||0,b.u||0)},older=newer===a?b:a;
+  return mkMerge(newer,(older.cut||0)<cut?{}:older,out)}
+function sig(o){return JSON.stringify([[...(o.logs||[])].sort((x,y)=>x.t-y.t||(x.id>y.id?1:-1)).map(l=>[l.id,l.t,l.t0||0,+l.puffs||0,l.trig||'',l.back?1:0]),(o.urges||[]).length,(o.checks||[]).length,Object.keys(o.gone||{}).length,o.cut||0,[...mkAll(o).keys()].sort(),Object.entries(o.mk||{}).sort(),['own','gv','got'].map(k=>Object.entries((o.shop||{})[k]||{}).map(([i,v])=>[i,v&&v.t]).sort())])}
+var known,kit;
+function knew(){kit=new Map([...mkAll(S)].map(([k,x])=>[k,JSON.stringify(x,(i,v)=>i[0]==='_'?undefined:v)]));return new Set(S.logs.map(l=>l.id))}
+function trackDel(){const cur=new Set(S.logs.map(l=>l.id));S.gone=S.gone||{};known.forEach(id=>{if(!cur.has(id))S.gone[id]=S.gone[id]||Date.now()});cur.forEach(id=>{delete S.gone[id]});
+  const was=kit,mark=(k,s)=>{S.mk=S.mk||{};S.mk[k]=s*Math.max(Date.now(),Math.abs(S.mk[k]||0)+1)};known=knew();kit.forEach((j,k)=>{if(was.get(k)!==j)mark(k,1)});was.forEach((j,k)=>{if(!kit.has(k))mark(k,-1)})}
 const sorted=()=>[...S.logs].sort((a,b)=>a.t-b.t);
 const ck=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const cal=t=>{const d=new Date(t);d.setHours(0,0,0,0);return+d};
@@ -684,7 +708,7 @@ if(CF){try{const m=location.hash.match(/k=([\w-]{16,})/);if(m&&!S.logs.length&&!
 const clean=o=>JSON.parse(JSON.stringify(o,(k,v)=>k[0]==='_'?undefined:v));
 const api=async(m,body)=>{if(S.consent&&S.consent.sync===false)return null;const r=await fetch('/api/data',{method:m,headers:{'x-key':KEY,'content-type':'application/json'},body,cache:'no-store'});if(!r.ok)throw new Error('sync '+r.status);return m==='GET'?r.json():null};
 async function cfPull(){const r=await api('GET');if(!r)return true;const rr=fix(r),m=union(S,rr);
-  if(sig(m)!==sig(S)||(rr.u||0)>(S.u||0)){S=m;known=new Set(S.logs.map(l=>l.id));try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}render()}return sig(m)!==sig(rr)}
+  if(sig(m)!==sig(S)||(rr.u||0)>(S.u||0)){S=m;known=knew();try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}render()}return sig(m)!==sig(rr)||(m.u||0)>(rr.u||0)}
 function save(quiet){trackDel();S.u=Date.now();try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}clearTimeout(tmr);tmr=setTimeout(flush,400);if(quiet!==true)render();if(typeof budAfter==='function')try{budAfter()}catch(e){}if(typeof wSoon==='function')try{wSoon()}catch(e){}}
 async function flush(){if(!ref)return;if(saving){again=true;return}saving=true;
   try{await ref.set(JSON.parse(JSON.stringify(S,(k,v)=>k[0]==='_'?undefined:v)))}catch(e){$('#syncNote').textContent='Saved on this phone. Sync will retry.'}
@@ -700,10 +724,10 @@ async function flush(){if(!ref)return;if(saving){again=true;return}saving=true;
     if(!db){clearTimeout(to);note.textContent='Saved on this device only.';return}
     ref=db.doc('app/clearair');
     // one-time pickup of data saved by the earlier version
-    try{const user=await claude.use('user'),id=user&&await user.id();if(id){const o=await db.doc('data/users/'+id+'/clearair').get();if(o.exists){const r=o.data();if((r.logs||[]).length){const m=union(S,fix(r));if(sig(m)!==sig(S)){S=m;known=new Set(S.logs.map(l=>l.id));try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}render()}}}}}catch(e){}
+    try{const user=await claude.use('user'),id=user&&await user.id();if(id){const o=await db.doc('data/users/'+id+'/clearair').get();if(o.exists){const r=o.data();if((r.logs||[]).length){const m=union(S,fix(r));if(sig(m)!==sig(S)){S=m;known=knew();try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}render()}}}}}catch(e){}
     ref.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(to);note.textContent='Synced · your data is kept across updates and devices.'}
       if(s.exists){const rr=fix(s.data()),m=union(S,rr);
-        if(sig(m)!==sig(S)){S=m;known=new Set(S.logs.map(l=>l.id));try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}render()}
+        if(sig(m)!==sig(S)){S=m;known=knew();try{localStorage.setItem('clearair',JSON.stringify(S))}catch(e){}render()}
         if(sig(m)!==sig(rr)&&!s.metadata.hasPendingWrites)flush()}
       else if(!s.metadata.fromCache&&(S.logs.length+S.urges.length+S.checks.length))flush()},
       e=>{clearTimeout(to);note.textContent='Saved on this device. Sync unavailable ('+(e&&e.code||'error')+').'})
@@ -2392,7 +2416,7 @@ async function gStart(via){try{if(ref&&S.ob){if((S.consent||{}).sync===false){S.
 async function gOut(){if(!await ask('Log out?','Your log stays safe. Sign in again to see it here.','Log out',true))return;try{await ref.set();localStorage.removeItem('clearair');localStorage.removeItem('clearair_key');localStorage.removeItem('nimbo_call');location.replace('/next')}catch(e){toast('No internet right now. Try again later.')}}
 async function haveLog(){await gReady;if(GOOG.on){if(AAPP){GOOG.go=1;welcome('gate')}else gStart()}else toast('No internet right now. Try again later.')}
 function restoreDoc(B){B=fix(B);const ids=new Set(B.logs.map(l=>l.id));S.gone=Object.fromEntries(Object.entries(S.gone||{}).filter(([k])=>!ids.has(k)));
-  const first=Math.min(...B.logs.map(l=>l.t),Date.now());if((S.cut||0)>first)S.cut=0;B.gone={};B.cut=0;S.rs=Date.now();S=union(S,B);S.u=Date.now();known=new Set(S.logs.map(l=>l.id));syncCats();save()}
+  const first=Math.min(...B.logs.map(l=>l.t),Date.now());if((S.cut||0)>first)S.cut=0;B.gone={};B.cut=0;S.rs=Date.now();mkAll(B).forEach((x,k)=>{if((S.mk||{})[k]<0)S.mk[k]=Math.max(S.rs,1-S.mk[k])});S=union(S,B);S.u=Date.now();known=knew();syncCats();save()}
 /* a copy put aside on the server for this log: add it once, save it, then tell the server it arrived */
 async function takePending(){try{if(!CF||(S.consent&&S.consent.sync===false))return;const g=p=>fetch('/api/data?pending='+p,{headers:{'x-key':KEY}}),r=await g(1);if(!r.ok)return;const d=await r.json();if(!d||!d.pending||!Array.isArray(d.pending.logs))return;
   const n0=S.logs.length;restoreDoc(d.pending);S.seenB=[...new Set([...(S.seenB||[]),...calc().unl])];save();const n=S.logs.length-n0;await api('PUT',JSON.stringify(clean(S)));await g('ack');if(n>0)setTimeout(()=>toast(`${plural(n,'session')} back`),900)}catch(e){}}
