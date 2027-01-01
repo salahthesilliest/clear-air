@@ -528,7 +528,7 @@ async function flush(){if(!ref)return;if(saving){again=true;return}saving=true;
 (async()=>{
   if(CF){const note=$('#syncNote');note.textContent='Connecting…';
     ref={set:async()=>{await cfPull();await api('PUT',JSON.stringify(clean(S)))}};
-    const go=async()=>{try{if(await cfPull())await api('PUT',JSON.stringify(clean(S)));note.textContent='Synced · your data is kept across updates and devices.'}catch(e){note.textContent='Saved on this phone. Sync will retry.'}};
+    const go=async()=>{setTimeout(sendLeft);try{if(await cfPull())await api('PUT',JSON.stringify(clean(S)));note.textContent='Synced · your data is kept across updates and devices.'}catch(e){note.textContent='Saved on this phone. Sync will retry.'}};
     go().then(()=>takePending());setInterval(go,60000);addEventListener('visibilitychange',()=>{if(!document.hidden)go()});addEventListener('online',go);return}
   const note=$('#syncNote');note.textContent='Connecting…';
   const to=setTimeout(()=>note.textContent='Saved on this device. Sync not reachable yet.',10000);
@@ -1914,7 +1914,20 @@ gReady.then(function gate(){if(!GOOG.on||GOOG.mail||WLON||!(S.prof||S.logs.lengt
 async function gStart(via){try{if(ref&&S.ob){if((S.consent||{}).sync===false){S.consent={...S.consent,sync:true};save(true)}await ref.set()}const h=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join(''),rn=()=>[...crypto.getRandomValues(new Uint8Array(18))].map(b=>b.toString(36).padStart(2,'0')).join(''),W={state:(INAPP?'app':'')+rn(),rnd:rn(),via:via||'google'};localStorage.setItem('nimbo_g',JSON.stringify(W));
   if(via==='apple'){const tk=await webkit.messageHandlers.nimbo.postMessage({k:'apple',nonce:await h(KEY+':'+W.rnd)});if(tk==='error')return toast('That didn’t work. Try again later.');if(tk)location.replace('/signin#'+new URLSearchParams({id_token:tk,state:W.state}));return}
   const url='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:GOOG.id,redirect_uri:location.origin+'/signin',response_type:'id_token',scope:'openid email',nonce:await h(KEY+':'+W.rnd),state:W.state,prompt:'select_account',hl:LG});if(!INAPP){location.href=url;return}const back=await webkit.messageHandlers.nimbo.postMessage({k:'signin',url});if(back)location.replace('/signin#'+String(back).split('?').slice(1).join('?'))}catch(e){toast('No internet right now. Try again later.')}}
-async function gOut(){if(!await ask('Sign out on this phone?','Your log stays safe with your account. Sign in again to see it here.','Sign out',true))return;try{await ref.set();localStorage.removeItem('clearair');localStorage.removeItem('clearair_key');location.replace('/')}catch(e){toast('No internet right now. Try again later.')}}
+async function gOut(){if(!await ask('Sign out on this phone?','Your log stays safe with your account. Sign in again to see it here.','Sign out',true))return;const T=(p,s=3)=>Promise.race([p,new Promise((_,no)=>setTimeout(no,s*1e3))]);let p=await T(pushAddr()).catch(()=>null),s=true;
+  try{await T(ref.set(),7);s=false}catch(e){}
+  if(p)try{await T(bapi(p));p=null}catch(e){await T(pushEnd()).catch(()=>{})}
+  if(s||p)try{localStorage.setItem('nimbo_out',JSON.stringify([...leftOver(),{k:KEY,...(s?{s:clean(S)}:{}),...(p?{p}:{})}]))}catch(e){return toast('No internet right now. Try again later.')}
+  leave()}
+/* the message that stops friend alerts on this phone, or null when there are none */
+const pushSubNow=async()=>{const g='serviceWorker' in navigator&&await navigator.serviceWorker.getRegistration();return g&&g.pushManager?g.pushManager.getSubscription():null},pushEnd=async()=>{const s=await pushSubNow();if(s)await s.unsubscribe()};
+async function pushAddr(){if(INAPP){const t=APPV>=8&&await toApp('push');return t&&t.token?{act:'apn',token:t.token,real:!!t.real,want:[]}:null}const s=await pushSubNow();return s?{act:'unpush',url:new URL(s.endpoint).href}:null}
+/* logged out without internet: what was not sent yet is kept aside, and goes out by itself once there is internet */
+function leftOver(){try{const a=JSON.parse(localStorage.getItem('nimbo_out')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+let LBUSY=false;async function sendLeft(){if(LBUSY||!leftOver().length)return;LBUSY=true;try{await gReady;for(let o;o=leftOver()[0];){
+  const call=async(u,m,b)=>{const r=await fetch(u,{method:m,headers:{'x-key':o.k,'content-type':'application/json'},body:b?JSON.stringify(b):undefined,cache:'no-store'});if(!r.ok&&r.status!==410)throw 0;return r.ok?r.json():0};
+  if(o.s){const c=await call('/api/data','GET');if(c!==0)await call('/api/data','PUT',clean(c?union(fix(o.s),fix(c)):o.s))}if(o.p&&!GOOG.mail)await call('/api/bud','POST',o.p);
+  const L=leftOver().slice(1);if(L.length)localStorage.setItem('nimbo_out',JSON.stringify(L));else localStorage.removeItem('nimbo_out')}}catch(e){}LBUSY=false}
 async function haveLog(){await gReady;if(GOOG.on){if(AAPP){GOOG.go=1;welcome('gate')}else gStart()}else toast('No internet right now. Try again later.')}
 function restoreDoc(B){B=fix(B);const ids=new Set(B.logs.map(l=>l.id));S.gone=Object.fromEntries(Object.entries(S.gone||{}).filter(([k])=>!ids.has(k)));
   const first=Math.min(...B.logs.map(l=>l.t),Date.now());if((S.cut||0)>first)S.cut=0;B.gone={};B.cut=0;S.rs=Date.now();mkAll(B).forEach((x,k)=>{if((S.mk||{})[k]<0)S.mk[k]=Math.max(S.rs,1-S.mk[k])});S=union(S,B);S.u=Date.now();known=knew();syncCats();save()}
