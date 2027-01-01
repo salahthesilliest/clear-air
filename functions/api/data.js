@@ -6,6 +6,7 @@ const json = (body, status = 200) =>
 
 /* ---------- limits: how much one connection may do in an hour ----------
    A save costs 1 point, 1 more for every 100 KB sent, and 1 more for every 4 KB it adds to what is stored.
+   A new log costs 1 point, and 1 more for every 20 KB.
    Many phones can share one address (an office, a mobile network), so this is far above normal use. A phone that
    is told to wait loses nothing: its log stays on the phone and is sent again within a minute. */
 const NEW_MAX = 200, SAVE_MAX = 6000, KEEP_DAYS = 60;
@@ -87,7 +88,7 @@ export async function onRequest(ctx) {
     const old = await env.DB.prepare("SELECT json_array_length(json_extract(doc,'$.logs')) AS n, json_extract(doc,'$.cut') AS cut, doc FROM docs WHERE id = ?1").bind(id).first();
     if (goneAt(old)) return gone(key, goneAt(old));
     const keep = !!old && ((old.n || 0) - doc.logs.length >= 3 || (Number(doc.cut) || 0) > (Number(old.cut) || 0)), was = old ? old.doc.length : 0;
-    const points = 1 + Math.floor(body.length / 1e5) + Math.floor((Math.max(0, body.length - was) + (keep ? was : 0)) / 4e3);
+    const points = old ? 1 + Math.floor(body.length / 1e5) + Math.floor((Math.max(0, body.length - was) + (keep ? was : 0)) / 4e3) : 1 + Math.floor(body.length / 2e4);
     if (await tooMuch(request, env.DB, old ? 'save' : 'new', points, old ? SAVE_MAX : NEW_MAX, now)) return json('{"error":"slow"}', 429);
     if (keep)
       await env.DB.prepare('INSERT OR IGNORE INTO backups (id, day, doc) VALUES (?1, ?2, ?3)').bind(id, 'before-' + new Date(now).toISOString().slice(0, 16), old.doc).run();
