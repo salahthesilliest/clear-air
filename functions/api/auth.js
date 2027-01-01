@@ -51,6 +51,8 @@ export async function onRequest({ request, env }) {
     return json({ on: true, id: ID, mail: a ? m || (ap ? 'Apple' : 'Google') : null, via: a ? (ap ? 'apple' : 'google') : null });
   }
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
+  // a log that was deleted can't be signed in to again: the phone starts a new one first
+  if (await DB.prepare(`SELECT 1 AS x FROM docs WHERE id = ?1 AND substr(doc, 1, 11) = '{"deleted":'`).bind(cur).first()) return json({ error: 'deleted' }, 410);
   let b, c;
   try { b = await request.json(); } catch { return json({ error: 'bad json' }, 400); }
   if (!/^[\w-]{16,64}$/.test(b.rnd || '')) return json({ error: 'bad request' }, 400);
