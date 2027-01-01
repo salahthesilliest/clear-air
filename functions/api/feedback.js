@@ -8,6 +8,8 @@ const json = (body, status = 200) =>
   new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 // a picture, or a copied screen {v:1, html, css, ink}. The owner's inbox shows it in a frame where no script can run
 const okShot = s => { if (typeof s !== 'string' || s.length > 1200000) return false; if (/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(s)) return true; if (!s.startsWith('{"v":1')) return false; try { const x = JSON.parse(s); return typeof x.html === 'string' && typeof x.css === 'string'; } catch { return false; } };
+// tags: up to 12 short words. Each one is cut by itself, so what is saved can always be read again
+const tags = a => JSON.stringify((Array.isArray(a) ? a : []).filter(x => typeof x === 'string' && x.trim()).slice(0, 12).map(x => x.trim().slice(0, 40)));
 const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
 async function who(request, env) {
@@ -56,7 +58,7 @@ export async function onRequest({ request, env }) {
       if (recent && recent.n >= 20) return json({ error: 'slow down' }, 429);
       const id = rid();
       await env.DB.prepare('INSERT INTO fb (id, uid, t, kind, mood, chips, text, shot, info, status) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)')
-        .bind(id, uid, Date.now(), b.kind, Number.isInteger(b.mood) ? b.mood : null, JSON.stringify((b.chips || []).slice(0, 12)).slice(0, 500), text, shot, String(b.info || '').slice(0, 500), 'new').run();
+        .bind(id, uid, Date.now(), b.kind, Number.isInteger(b.mood) ? b.mood : null, tags(b.chips), text, shot, String(b.info || '').slice(0, 500), 'new').run();
       return json({ ok: true, id });
     }
     if (act === 'vote') {
