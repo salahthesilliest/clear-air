@@ -3040,9 +3040,14 @@ P.widgets=()=>({title:'Widgets',sky:260,html:pg(`<div class="ctr rise">${cloud('
    PLUS_LIVE = the moment it starts, 0 = not yet. The team switches it on from the app, and it is kept here for
    when there is no internet. People who joined before that moment have Plus free for a year. */
 let PLUS_LIVE=0,MYNUM='',EARLYB=null;const EARLYEND=()=>Math.max(PLUS_LIVE+365*864e5,Date.UTC(2028,0,1,12));/* first testers: free until 2028 */try{PLUS_LIVE=+localStorage.getItem('nimbo_live')||0;MYNUM=localStorage.getItem('nimbo_num')||'';EARLYB={1:true,0:false}[localStorage.getItem('nimbo_early')]??null}catch(e){}
+/* The server decides about gifts: GIFTOK is its last answer (null = never asked). PLKNOW: true = it has told this phone at least
+   once whether selling started, false = it could not be reached and nothing is known yet. No internet = the last answer counts.
+   A purchase (src ios) is checked by the App Store inside the iPhone app; the server can't check it yet, so elsewhere the log is believed */
+let GIFTOK=null,PLKNOW=null;try{GIFTOK={1:true,0:false}[localStorage.getItem('nimbo_gift')]??null;if(localStorage.getItem('nimbo_live')!=null)PLKNOW=true}catch(e){}
+const plusOwn=()=>{const p=S.plus;return p&&p.k&&(p.src==='gift'?GIFTOK!==false:p.src==='ios')&&(p.k==='life'||(p.until||0)>Date.now())?p:null};
 let VIEWAS='';try{VIEWAS=localStorage.getItem('nimbo_view')||''}catch(e){}
-const plusHas=()=>{const p=S.plus,now=Date.now();if(p&&p.k&&(p.k==='life'||(p.until||0)>now))return p;if(PLUS_LIVE&&now>=PLUS_LIVE){const t=Math.min(...[(S.prof||{}).t,(S.consent||{}).t].filter(Boolean),Infinity);return(EARLYB==null?t<PLUS_LIVE:EARLYB)&&now<EARLYEND()?{k:'early',until:EARLYEND()}:null}return{k:'new'}};
-const isPlus=()=>VIEWAS==='free'?!!(S.plus&&S.plus.k&&S.plus.k!=='new'&&(S.plus.k==='life'||S.plus.until>Date.now())):!!plusHas();
+const plusHas=()=>{const p=plusOwn(),now=Date.now();if(p)return p;if(PLUS_LIVE&&now>=PLUS_LIVE){const t=Math.min(...[(S.prof||{}).t,(S.consent||{}).t].filter(Boolean),Infinity);return(EARLYB==null?t<PLUS_LIVE:EARLYB)&&now<EARLYEND()?{k:'early',until:EARLYEND()}:null}return PLKNOW===false?null:{k:'new'}};
+const isPlus=()=>VIEWAS==='free'?!!plusOwn():!!plusHas();
 /* true = stopped here and shown the paywall */
 const plusStop=why=>{if(isPlus())return false;vib(6);push('plus',why);return true};
 const lk=(s=13)=>isPlus()?'':` <svg class="ic lkp" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Plus"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>`;
@@ -3059,8 +3064,8 @@ window.nimboPlus=h=>plusSet(h);
 
 /* what the server says: has selling started, and did a friend's code open Plus for this person */
 const plApi=async(body,qs)=>{const r=await fetch('/api/plus'+(qs||''),{method:body?'POST':'GET',headers:{'x-key':KEY,'content-type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'}),d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'err'),{status:r.status});return d};
-async function plusNet(){if(!CF||!KEY)return;let d;try{d=await plApi(null,INAPP?'?v='+(+window.NIMBO_APP||1):'')}catch(e){return}
-  const was=isPlus(),live=+d.live||0,mine=S.plus&&S.plus.src==='gift';let ch=live!==PLUS_LIVE;PLUS_LIVE=live;MYNUM=d.n||'';if(d.early!=null&&live)EARLYB=!!d.early;try{if(EARLYB!=null)localStorage.setItem('nimbo_early',EARLYB?1:0);localStorage.setItem('nimbo_live',live);localStorage.setItem('nimbo_num',MYNUM)}catch(e){}
+async function plusNet(){if(!CF||!KEY)return;let d;try{d=await plApi(null,INAPP?'?v='+(+window.NIMBO_APP||1):'')}catch(e){if(!PLKNOW){const was=isPlus();PLKNOW=false;if(was!==isPlus()){refreshTop();if(!STACK.length)renderTab(TAB,false)}clearTimeout(plusNet.w);plusNet.w=setTimeout(plusNet,15e3)}return}
+  const was=isPlus(),live=+d.live||0,mine=S.plus&&S.plus.src==='gift';let ch=live!==PLUS_LIVE;PLUS_LIVE=live;PLKNOW=true;GIFTOK=!!d.gift;MYNUM=d.n||'';if(d.early!=null&&live)EARLYB=!!d.early;try{localStorage.setItem('nimbo_gift',GIFTOK?1:0);if(EARLYB!=null)localStorage.setItem('nimbo_early',EARLYB?1:0);localStorage.setItem('nimbo_live',live);localStorage.setItem('nimbo_num',MYNUM)}catch(e){}
   if(d.gift&&!mine){S.plus={k:'life',src:'gift',t:Date.now()};save(true);ch=true;const hi=()=>busy()?setTimeout(hi,1500):plusHi();setTimeout(hi,300)}
   if(!d.gift&&mine){delete S.plus;save(true);ch=true}
   if(ch||was!==isPlus()){refreshTop();if(!STACK.length)renderTab(TAB,false)}}

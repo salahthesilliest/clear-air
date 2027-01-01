@@ -21,7 +21,7 @@ if(!W&&String(h.get('state')).startsWith('app')&&!(window.webkit&&webkit.message
 if(h.get('error')==='access_denied')return home();
 if(!key||!token||!W||h.get('state')!==W.state)return fail();
 const send=async m=>{const r=await fetch('/api/auth',{method:'POST',headers:{'x-key':key,'content-type':'application/json'},body:JSON.stringify({token,rnd:W.rnd,merge:m,via:W.via})});if(!r.ok)throw 0;return r.json()};
-const bring=async()=>{const r=await fetch('/api/data',{headers:{'x-key':key},cache:'no-store'}),d=await r.json();if(!d||!Array.isArray(d.logs))throw 0;localStorage.setItem('clearair',JSON.stringify(d));localStorage.removeItem('nimbo_wl');location.replace('/?g=back')};
+const bring=async()=>{const r=await fetch('/api/data',{headers:{'x-key':key},cache:'no-store'}),d=await r.json();if(!d||!Array.isArray(d.logs))throw 0;localStorage.setItem('clearair',JSON.stringify(d));localStorage.removeItem('nimbo_wl');localStorage.removeItem('nimbo_gift');location.replace('/?g=back')};
 try{const r=await send();
   if(r.state==='new'||r.state==='same')return location.replace('/?g=new');
   if(r.state==='back')return await bring();
