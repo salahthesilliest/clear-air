@@ -615,15 +615,23 @@ const cal=t=>{const d=new Date(t);d.setHours(0,0,0,0);return+d};
    sod(t)/dk(t) give the day a moment belongs to. Exact 00:00, 11:00, 12:00 and 13:00 are day markers used by loops, taken as calendar days */
 const nextCal=m=>cal(m+36*36e5),prevCal=m=>cal(m-12*36e5);
 let CUTS={},CUTK='';const HBED={};/* nights from Apple Health, by morning */
-function dayCut(m){const {s,w}=SW(),k=`${S.logs.length}|${S.u}|${S.dv}|${s}|${w}|${Object.keys(S.bed||{}).length}`;if(k!==CUTK){CUTK=k;CUTS={}}
+/* the answers are kept until the log, the sleep times or a bedtime change, so a long log stays fast */
+let SODS=new Map(),CKEY=[],DAYS=null;
+function cutsFresh(){const p=S.prof,L=S.logs,K=CKEY,s=p&&p.sleep!=null?p.sleep:1,w=p&&p.wake!=null?p.wake:(S.set.wake||9);if(CUTK==='on'&&K[0]===S&&K[1]===L&&K[2]===L.length&&K[3]===S.u&&K[4]===S.dv&&K[5]===s&&K[6]===w&&K[7]===S.bed)return;CKEY=[S,L,L.length,S.u,S.dv,s,w,S.bed];CUTK='on';CUTS={};SODS=new Map();DAYS=null}
+function dayCut(m){cutsFresh();const {s,w}=SW();
   if(CUTS[m])return CUTS[m];if(m<(S.dv||0))return CUTS[m]=m;const HR=36e5,sl=m+(s<w?s:s-24)*HR,mid=sl+(((w-s)+24)%24||8)*HR/2,L=S.logs.filter(l=>!l.est&&l.t>mid-16*HR&&l.t<mid+12*HR).map(l=>l.t).sort((a,b)=>a-b);
   const b=(S.bed||{})[ck(m)]||(HBED[ck(m)]||[])[0];let c=mid;
   if(b&&!L.some(t=>t>b&&t<b+3*HR))c=b;
   else{const i=L.findIndex((t,i)=>t>=sl+3*HR&&t<mid&&(!i||t-L[i-1]>=4*HR));if(i>=0)c=L[i];else{let last=0;for(const t of L){if(t<mid)last=t;else if(last&&t<last+3*HR)last=t;else break}if(last)c=Math.min(mid+8*HR,Math.max(mid,last+3*HR))}}
   return CUTS[m]=c}
 const isMark=d=>!d.getMinutes()&&!d.getSeconds()&&!d.getMilliseconds()&&[0,11,12,13].includes(d.getHours());
-const sod=t=>{const d=new Date(t),m=cal(t);if(isMark(d))return m;const n=nextCal(m);return+d>=dayCut(n)?n:+d>=dayCut(m)?m:prevCal(m)};
+const sodOf=t=>{const d=new Date(t),m=cal(t);if(isMark(d))return m;const n=nextCal(m);return+d>=dayCut(n)?n:+d>=dayCut(m)?m:prevCal(m)};
+const sod=t=>{cutsFresh();const k=+t;let v=SODS.get(k);if(v===undefined){v=sodOf(t);if(SODS.size>2e5)SODS.clear();SODS.set(k,v)}return v};
+/* the sessions of one day, in the order of the log */
+const ofDay=a=>{cutsFresh();if(!DAYS){const m=new Map();for(const l of S.logs){const k=sod(l.t);m.has(k)?m.get(k).push(l):m.set(k,[l])}DAYS=m}return DAYS.get(a)||[]};
 const dk=t=>ck(sod(t));
+/* a time put inside the day it is meant for, and never on one of the exact hours that stand for a whole day */
+const inDay=(d,t)=>{const v=Math.round(Math.max(dayFrom(d)+1e3,Math.min(t,dayTo(d)-1e3)));return isMark(new Date(v))?v+1e3:v};
 const dayFrom=d=>dayCut(sod(d)),dayTo=d=>dayCut(nextCal(sod(d))),dayAgo=i=>cal(sod(Date.now())-i*864e5+432e5)+432e5;
 const fmtD=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/6e4),h=Math.floor(m/60),d=Math.floor(h/24);return d?`${d}d${h%24?' '+h%24+'h':''}`:h?`${h}h${m%60?' '+m%60+'m':''}`:`${m}m`};
 const hm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
@@ -631,7 +639,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const trigs=v=>Array.isArray(v)?v:(v?String(v).split(', ').filter(Boolean):[]);
 const SESS=t=>t>=1798061561000?15*6e4:45*6e4;
 const markSess=L=>{L.forEach((l,i)=>{l._cont=i>0&&((l.t0||l.t)-L[i-1].t<=SESS(l.t0||l.t))})};
-const countDay=(t)=>S.logs.filter(l=>!l._cont&&dk(l.t)===dk(t)).length;
+const countDay=(t)=>{let n=0;for(const l of ofDay(sod(t)))if(!l._cont)n++;return n};
 /* a past day only counts for badges, streaks and points once it is confirmed:
    it has sessions, was marked "Didn't vape", or had an "All clean" check-in */
 /* quit mode: every whole day between stopping and the next session (or a slip) is a vape-free day */
@@ -756,7 +764,7 @@ function buildACH(c){
   const P=c.P,st=LAD[p.start],goal=capOf(p),cap=lvlOf(goal),now=Date.now();
   const L=c.L.filter(l=>l.t>=p.t);const hr=t=>{const d=new Date(t);return d.getHours()+d.getMinutes()/60};
   const days=[];for(let d=sod(p.t)+864e5;d<sod(now);d+=864e5)if(confirmed(d+432e5))days.push(d);
-  const on=d=>L.filter(l=>sod(l.t)===sod(d));
+  const byD=new Map();L.forEach(l=>{const k=sod(l.t);byD.has(k)?byD.get(k).push(l):byD.set(k,[l])});const on=d=>byD.get(sod(d))||[];
   const cnt=f=>days.filter(d=>f(on(d),d)).length;
   const A=[...BASE_ACH];
   // gap levels on their own ladder
@@ -1128,6 +1136,8 @@ let sheetClose=null;
 function openSheet(html,bind,onClose,mood){const sh=$('#sheet');app.classList.toggle('obs',$('#ob').classList.contains('on'));
   sh.innerHTML=`${mood?`<div class="peek">${cloud(mood,116)}</div>`:''}<div class="grab"></div><div class="sb${mood?' pk':''}">${html}</div>`;sh.style.transform='';sh.style.transition='';
   $('#scrim').classList.add('on');requestAnimationFrame(()=>sh.classList.add('on'));sheetClose=onClose||null;if(bind)bind(sh);wire(sh);vib(6)}
+/* a second tap while the sheet slides away must not save twice, or reach the page behind it */
+$('#sheet').addEventListener('click',e=>{if(!$('#sheet').classList.contains('on')){e.stopPropagation();e.preventDefault()}},true);
 function closeSheet(){const sh=$('#sheet');if(!sh.classList.contains('on'))return;sh.style.transform='';sh.style.transition='';sh.classList.remove('on');$('#scrim').classList.remove('on');$('#scrim').style.opacity='';const f=sheetClose;sheetClose=null;if(f)f()}
 const shT=(t,s)=>`<div class="sht"><h2>${t}</h2>${s?`<p class="note">${s}</p>`:''}</div>`;
 function sheetDrag(){const sh=$('#sheet');let y0=0,t0=0,dy=0,on=false,b=null;sh.addEventListener('touchstart',e=>{if(app.classList.contains('lockob')||e.touches.length>1)return;b=sh.querySelector('.sb');on=!e.target.closest('#frame,input[type=range],textarea')&&(e.target.closest('.grab,.peek')||!b||b.scrollTop<=0);y0=e.touches[0].clientY;t0=Date.now();dy=0},{passive:true});
@@ -1167,7 +1177,7 @@ const DAY=864e5;
 /* hour of the day counted from its start, so 1 in the morning comes after 11 at night */
 const dayH0=()=>{const {s,w}=SW();return Math.floor((s+((w-s+24)%24||8)/2)%24)};
 const hrIx=(t,d)=>Math.max(0,Math.min(23,Math.floor((t-(sod(d)+dayH0()*H))/H)));
-const dayLogs=d=>{const a=sod(d);return S.logs.filter(l=>sod(l.t)===a)};
+const dayLogs=d=>ofDay(sod(d)).slice();
 const dayPuffs=d=>dayLogs(d).reduce((a,l)=>a+(+l.puffs||0),0);
 const daySess=d=>countDay(sod(d)+DAY/2);
 const mgp=()=>{const s=S.dev&&devStats(S.dev);return s?s.mgp:0};
@@ -1521,7 +1531,7 @@ function forgotSheet(day){const past=day&&sod(+day)<sod(Date.now()),base=past?so
   ${lab('Puffs')}${stepper('fp',puffs,'puffs')}${lab('What was going on?')}<div id="tg">${chipsH(cats().map(x=>x.n),sel)}</div><button class="btn" style="margin-top:18px" id="fs">Add it</button>${past?'':'<button class="btn text" id="fdays">Forgot a whole day?</button>'}`,sh=>{const q=s=>sh.querySelector(s);
     bindStep(sh,'fp',()=>puffs,v=>puffs=v,1,400);pickChips(q('#tg'),sel,true);if(!past)pickChips(q('#wh'),new Set(),false,t=>{off={'Just now':0,'30 min ago':30,'1 hour ago':60}[t]??-1;q('#rng').classList.toggle('hidden',off!==-1)});
     const fd=q('#fdays');if(fd)fd.onclick=()=>{closeSheet();setTimeout(()=>fillDays(),320)};
-    q('#fs').onclick=e=>{let t,t0;const at=v=>{if(!v)return null;const [h,m]=v.split(':').map(Number),d=new Date(base);d.setHours(h,m,1,0);if(+d<dayCut(base)){const n=new Date(+d);n.setDate(n.getDate()+1);if(+n<=Date.now()&&+n<dayCut(nextCal(base)))return+n}return+d};
+    q('#fs').onclick=e=>{if(!$('#sheet').classList.contains('on'))return;let t,t0;const at=v=>{if(!v)return null;const [h,m]=v.split(':').map(Number),d=new Date(base);d.setHours(h,m,1,0);if(+d<dayCut(base)){const n=new Date(+d);n.setDate(n.getDate()+1);if(+n<=Date.now()&&+n<dayCut(nextCal(base)))return+n}return+d};
       if(past||off===-1){t0=at(q('#tf').value);const te=at(q('#tt').value);if(!t0)return toast('Pick a time');t=te&&te>t0?te:t0;if(t>Date.now())return toast('That time is in the future')}else t=Date.now()-off*6e4;
       const l={id:rid(),t:Math.round(t),puffs,trig:[...sel].join(', '),back:true};if(t0&&t>t0)l.t0=Math.round(t0);S.logs.push(l);closeSheet();save();toast(`Added · ${hm(t0||t)}`,()=>{S.logs=S.logs.filter(x=>x.id!==l.id);save()})}},null,'wink')}
 function fillDays(list){list=(list||missedDays()).map(d=>{const x=new Date(d);x.setHours(12,0,0,0);return x});const ty=typical(),st={};
@@ -1532,8 +1542,8 @@ function fillDays(list){list=(list||missedDays()).map(d=>{const x=new Date(d);x.
     <label class="fl" for="mdA">Another day</label><input type="date" class="f" id="mdA" max="${new Date(dayAgo(1)).toISOString().slice(0,10)}"><button class="btn" style="margin-top:16px" id="mdS">Save</button><button class="btn text" id="mdX">I don’t remember</button>`,sh=>{sh.querySelector('.sb').scrollTop=y;
     sh.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{st[+b.dataset.i].mode=b.dataset.m;draw()});sh.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const s=st[+b.dataset.i];s[b.dataset.k]=Math.max(1,Math.min(b.dataset.k==='n'?30:99,s[b.dataset.k]+ +b.dataset.d));draw()});
     sh.querySelector('#mdX').onclick=closeSheet;sh.querySelector('#mdA').onchange=e=>{const v=e.target.value;if(!v)return;const d=new Date(v+'T12:00');if(d>Date.now()||list.some(x=>dk(x)===dk(d)))return;list.push(d);list.sort((a,b)=>a-b);Object.keys(st).forEach(k=>delete st[k]);draw()};
-    sh.querySelector('#mdS').onclick=()=>{const added=[];let zeros=0;const p=S.prof||{},wk=p.wake!=null?p.wake:(S.set.wake||9),sl=p.sleep!=null?p.sleep:1,span=((sl-wk+24)%24)||15;
-      list.forEach((d,i)=>{const s=st[i];if(!s||!s.mode)return;if(s.mode==='zero'){S.zero=S.zero||{};S.zero[dk(d)]=1;zeros++;return}const b=new Date(d);b.setHours(wk,0,0,0);for(let j=0;j<s.n;j++){const l={id:rid(),t:Math.round(b.getTime()+(j+.5)*span/s.n*H),puffs:s.p,trig:'',back:true,est:true};S.logs.push(l);added.push(l)}});
+    sh.querySelector('#mdS').onclick=()=>{if(!$('#sheet').classList.contains('on'))return;const added=[];let zeros=0;const p=S.prof||{},wk=p.wake!=null?p.wake:(S.set.wake||9),sl=p.sleep!=null?p.sleep:1,span=((sl-wk+24)%24)||15;
+      list.forEach((d,i)=>{const s=st[i];if(!s||!s.mode)return;if(s.mode==='zero'){S.zero=S.zero||{};S.zero[dk(d)]=1;zeros++;return}const b=new Date(d);b.setHours(wk,0,0,0);for(let j=0;j<s.n;j++){const l={id:rid(),t:inDay(d,b.getTime()+(j+.5)*span/s.n*H),puffs:s.p,trig:'',back:true,est:true};S.logs.push(l);added.push(l)}});
       closeSheet();if(!added.length&&!zeros)return toast('Nothing to save');save();toast('Saved',()=>{{const A=new Set(added.map(x=>x.id));S.logs=S.logs.filter(x=>!A.has(x.id))}save()})}},null,'calm')};draw()}
 const optH=(id,i,k,t,s,x='')=>`<button class="opt" id="${id}">${sq(i,k,50)}<span class="lt"><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${x}</button>`;
 function newVapeSheet(){const d=S.dev;if(!d)return push('devedit');
@@ -2589,7 +2599,7 @@ const fitH=()=>{let h=(window.visualViewport&&visualViewport.height)||innerHeigh
   if(!(below&&typing))R.style.setProperty('--H',app?(below?Math.round(innerHeight)+'px':'100vh'):Math.round(h)+'px');R.classList.add('fit');if(below&&!typing&&scrollY)scrollTo(0,0)};
 fitH();addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);['load','pageshow','orientationchange'].forEach(e=>addEventListener(e,()=>{fitH();setTimeout(fitH,350)}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fitH,150)});addEventListener('focusout',()=>setTimeout(fitH,250));
 
-const BUILD='1798853683';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
+const BUILD='1798858426';async function checkUpdate(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'}),v=await r.json();if(v.b&&v.b!==BUILD&&!busy()&&!STACK.length){flush&&flush();setTimeout(()=>location.reload(),300)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('paused',document.hidden);if(!document.hidden){checkUpdate();if(!busy())render();remindTick()}});setTimeout(checkUpdate,4000);
 addEventListener('resize',()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});document.fonts&&document.fonts.ready.then(()=>{const b=$(`#tabbar [data-t="${TAB}"]`);if(b)pillTo(b)});
 if(GBACK)setTimeout(()=>toast(GBACK==='back'?'Your log is back.':'You’re signed in. Your log is safe.'),900);
@@ -3268,7 +3278,7 @@ const whyG=sel=>`<div class="why4">${cats().map(c=>`<button data-w="${esc(c.n)}"
 const whyB=(root,sel,redo)=>{root.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;sel.has(w)?sel.delete(w):sel.add(w);b.setAttribute('aria-pressed',sel.has(w));vib(6)});root.querySelector('[data-ad]').onclick=()=>catForm(root,null,c=>{S.cats=[...cats(),c];syncCats();save(true);sel.add(c.n);redo();const L=root.querySelectorAll('[data-w]');L[L.length-1].querySelector('i').animate([{transform:'scale(0)'},{transform:'scale(1.2)'},{transform:'none'}],{duration:340})},redo)};
 P.cats=()=>({title:'Categories',html:pg(mu('What sets you off. Tap one to change its name or icon.',14.5),rows(cats().map((c,i)=>({i:cIc(c),k:'bgrvy'[i%5],t:CIC[c.n]?esc(c.n):`<span translate="no">${esc(c.n)}</span>`,s:'',attr:`data-ed="${i}"`,end:ic('pen',17,'var(--mu)')}))),'<button class="btn" data-ca>+ Add a category</button>',S.cats?'<button class="btn text" data-cr>Restore the default list</button>':''),bind(el){const setC=a=>{S.cats=a;syncCats();save(true);refreshTop();renderTab(TAB,false)},ed=i=>{const c=i==null?null:cats()[i];openSheet(`<div class="ls"><h2 class="h" style="margin-bottom:12px">${c?'Edit category':'New category'}</h2><div id="cfB"></div>${c?'<button class="btn text" data-rm style="color:var(--tco)">Remove</button>':''}</div>`,sh=>{catForm(sh.querySelector('#cfB'),c,x=>{const a=cats().map(y=>({...y}));if(c){a[i]={...c,...x};/* past sessions get the new name too */if(x.n!==c.n)S.logs.forEach(l=>{const t=trigs(l.trig);if(t.includes(c.n)){l.trig=t.map(z=>z===c.n?x.n:z).join(', ');l.e=Date.now()}})}else a.push(x);closeSheet();setC(a)},closeSheet);const r=sh.querySelector('[data-rm]');if(r)r.onclick=()=>{closeSheet();setC(cats().filter((_,j)=>j!==i));toast('Removed. Past sessions keep it.')}})};el.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>ed(+b.dataset.ed));el.querySelector('[data-ca]').onclick=()=>ed(null);const cr=el.querySelector('[data-cr]');if(cr)cr.onclick=async()=>{if(await ask('Restore the default list?','Your own categories leave the list. Past sessions keep them.','Restore'))setC(null)}}});
 /* a time typed today can belong to last night */
-const tIn=d=>`${String(new Date(d).getHours()).padStart(2,'0')}:${String(new Date(d).getMinutes()).padStart(2,'0')}`,atT=v=>{const [a,b]=v.split(':').map(Number),d=new Date();d.setHours(a,b,0,0);let t=+d;if(t>Date.now()&&Date.now()-(t-DAY)<14*H)t-=DAY;return t};
+const tIn=d=>`${String(new Date(d).getHours()).padStart(2,'0')}:${String(new Date(d).getMinutes()).padStart(2,'0')}`,atT=v=>{const [a,b]=v.split(':').map(Number),d=new Date();d.setHours(a,b,1,0);let t=+d;if(t>Date.now()&&Date.now()-(t-DAY)<14*H)t-=DAY;return t};
 
 const usualP=()=>{const T=typical();return T.n&&sorted().filter(l=>!l.est).length>4?T.p:S.set.puffs||5};
 function logSheet(l,pre,ed){let n=+l.puffs||5,mood='',t=l.t;const sel=new Set(trigs(l.trig)),L0=sorted().filter(x=>x.id!==l.id),pr=L0[L0.length-1],long=pr&&l.t-pr.t>4*H;
@@ -3286,8 +3296,8 @@ let SVL=null;
 sessionSheet=(l,fresh)=>logSheet(l,null,!fresh);
 
 /* ---------- catch up: one session, a few hours, or whole days ---------- */
-function catchSheet(tab,upto){const now=Date.now(),ty=typical(),c=calc(),f0=c.L.length?sod(c.L[0].t):sod(now),Q=15*6e4,L=sorted().filter(l=>!l.est&&l.t<(upto||now)-1),last=L.length?L[L.length-1].t:now-6*H,end=Math.floor((upto||now)/Q)*Q,long=end-last>2*H,W0=Math.floor((Math.min(last,end-6*H)-H)/H)*H,W1=end,per=Math.max(1.2,c.P.gapH*.75);
- let T=tab||'o',a=long?Math.ceil((last+45*6e4)/Q)*Q:end-3*H,b=end,am='u',ns=0,np=0,o={n:S.set.puffs||5,w:1,t:now-36e5},sel=new Set(),day=null,dm='',dn=ty.n,dp=ty.p,wk=0,MSD=new Set(missedDays().map(d=>dk(+d)));const old=()=>[...Array(7)].some((_,i)=>MSD.has(dk(dayAgo(i+7))));if(![...Array(7)].some((_,i)=>MSD.has(dk(dayAgo(i))))&&old())wk=1;if(MSD.size===1)day=[...MSD][0];a=Math.max(W0,Math.min(a,b-2*Q));
+function catchSheet(tab,upto){const now=Date.now(),ty=typical(),c=calc(),f0=c.L.length?sod(c.L[0].t):sod(now),Q=15*6e4,D0=dayFrom(upto||now),L=sorted().filter(l=>l.t<(upto||now)-1),last=L.length?L[L.length-1].t:now-6*H,end=Math.floor((upto||now)/Q)*Q,long=end-last>2*H,/* only the day you are in: other days have their own tab */W0=Math.min(end-4*Q,Math.max(Math.floor((Math.min(last,end-6*H)-H)/H)*H,Math.ceil((D0+1)/Q)*Q)),W1=end,up=(sleeps(D0-DAY,upto||now).filter(x=>x[1]<=end).pop()||[0,0])[1],per=Math.max(1.2,c.P.gapH*.75);
+ let T=tab||'o',a=long?Math.max(Math.ceil((last+45*6e4)/Q)*Q,Math.ceil(up/Q)*Q):end-3*H,b=end,am='u',ns=0,np=0,o={n:S.set.puffs||5,w:1,t:now-36e5},sel=new Set(),day=null,dm='',dn=ty.n,dp=ty.p,wk=0,MSD=new Set(missedDays().map(d=>dk(+d)));const old=()=>[...Array(7)].some((_,i)=>MSD.has(dk(dayAgo(i+7))));if(![...Array(7)].some((_,i)=>MSD.has(dk(dayAgo(i))))&&old())wk=1;if(MSD.size===1)day=[...MSD][0];a=Math.max(W0,Math.min(a,b-2*Q));
  const sug=k=>{const u=Math.max(1,Math.round((b-a)/H/per));return k==='l'?[Math.max(1,Math.round(u/2)),ty.p]:k==='u'?[u,ty.p]:[Math.max(2,Math.round(u*1.8)),Math.round(ty.p*1.4)]},setA=k=>{am=k;[ns,np]=sug(k)};setA('u');
  const pc=t=>(t-W0)/(W1-W0)*100,dur=()=>fmtD(b-a),st=(k,v,t)=>`<div><small>${t}</small><div class="q" dir="ltr"><button data-s="${k}" data-d="-1" aria-label="Less">−</button><b class="h">${v}</b><button data-s="${k}" data-d="1" aria-label="More">+</button></div></div>`;
  const tl=pop=>`<i class="ln"></i><i class="zn" style="left:${pc(a)}%;width:${pc(b)-pc(a)}%"></i><i class="hd" data-h="a" style="left:${pc(a)}%"><span>${hm(a)}</span></i><i class="hd" data-h="b" style="left:${pc(b)}%"><span ${b===W1?'style="left:auto;right:0;transform:none"':''}>${b>=now-Q?'Now':hm(b)}</span></i>${[0,.34,.67].map(f=>{const t=W0+Math.round((W1-W0)*f/H)*H;return`<span class="ax1" style="left:${Math.max(3,pc(t))}%">${hm(t)}</span>`}).join('')}`;
@@ -3301,7 +3311,7 @@ function catchSheet(tab,upto){const now=Date.now(),ty=typical(),c=calc(),f0=c.L.
   all('[data-s]',b=>rep(b,()=>{const k=b.dataset.s,d=+b.dataset.d,z=(v,m)=>Math.max(1,Math.min(m,v+d));vib(4);if(k==='o'){o.n=z(o.n,200);q('.lpf .n').textContent=o.n}else if(k==='ns'||k==='np'){if(k==='ns')ns=z(ns,40);else np=z(np,99);am='';hr(k==='ns')}else{if(k==='dn')dn=z(dn,40);else dp=z(dp,99);b.parentNode.querySelector('b').textContent=k==='dn'?dn:dp}}));
   all('[data-a]',b=>b.onclick=()=>{setA(b.dataset.a);vib(6);hr(1)});const e=q('#tlb');if(e)e.onpointerdown=ev=>{ev.preventDefault();const r=e.getBoundingClientRect(),tm=x=>Math.round((W0+(x-r.left)/r.width*(W1-W0))/Q)*Q,t0=tm(ev.clientX),k=Math.abs(t0-a)<Math.abs(t0-b)?'a':'b',mv=v=>{const t=tm(v.clientX),oa=a,ob=b;if(k==='a')a=Math.max(W0,Math.min(t,b-2*Q));else b=Math.min(W1,Math.max(t,a+2*Q));if(oa!==a||ob!==b){vib(3);if(am)setA(am);hr(0)}};mv(ev);const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)};
   all('[data-d7]',b=>b.onclick=()=>{const k=b.dataset.d7;if(!MSD.has(k))return toast({0:'This day is already logged',1:'Today isn’t over yet',2:'That was before you started'}[b.dataset.w7]);day=k;vib(6);draw()});const w7=q('[data-wk]');if(w7)w7.onclick=()=>{wk^=1;vib(6);draw()};all('[data-m]',b=>b.onclick=()=>{dm=b.dataset.m;vib(6);draw()});
-  q('#ok').onclick=()=>{const A=[],D=day,add=x=>{const l={id:rid(),trig:'',back:true,...x};S.logs.push(l);A.push(l.id)},und=()=>{const z=new Set(A);S.logs=S.logs.filter(l=>!z.has(l.id));if(D&&S.zero)delete S.zero[D];save()};if(T==='o')add({t:Math.round(o.t),puffs:o.n,trig:[...sel].join(', ')});else if(T==='h'){for(let i=0;i<ns;i++)add({t:Math.round(a+(i+.5)*(b-a)/ns),puffs:np,est:true,cu:true})}else if(dm==='z')S.zero={...(S.zero||{}),[D]:1};else{const i=[...Array(14)].findIndex((_,i)=>dk(dayAgo(i))===D),{s,w}=SW(),b0=new Date(dayAgo(i));b0.setHours(Math.floor(w),Math.round(w%1*60),0,0);const sp=((s-w+24)%24)||15;for(let j=0;j<dn;j++)add({t:Math.round(+b0+(j+.5)*sp/dn*H),puffs:dp,est:true,cu:true})}
+  q('#ok').onclick=()=>{if(!$('#sheet').classList.contains('on'))return;const A=[],D=day,add=x=>{const l={id:rid(),trig:'',back:true,...x};S.logs.push(l);A.push(l.id)},und=()=>{const z=new Set(A);S.logs=S.logs.filter(l=>!z.has(l.id));if(D&&S.zero)delete S.zero[D];save()};if(T==='o')add({t:Math.round(o.t),puffs:o.n,trig:[...sel].join(', ')});else if(T==='h'){for(let i=0;i<ns;i++)add({t:inDay(upto||now,a+(i+.5)*(b-a)/ns),puffs:np,est:true,cu:true})}else if(dm==='z')S.zero={...(S.zero||{}),[D]:1};else{const i=[...Array(14)].findIndex((_,i)=>dk(dayAgo(i))===D),{s,w}=SW(),b0=new Date(dayAgo(i));b0.setHours(Math.floor(w),Math.round(w%1*60),0,0);const sp=((s-w+24)%24)||15;for(let j=0;j<dn;j++)add({t:inDay(dayAgo(i),+b0+(j+.5)*sp/dn*H),puffs:dp,est:true,cu:true})}
    S.logs.sort((x,y)=>x.t-y.t);if(T!=='d'){const z=sorted().pop();S.gpk=z?z.id:0}vib('win');MSD.delete(D);
    if(T==='d'&&MSD.size){save();day=null;dm='';draw();return toast('Saved',und)}
    closeSheet();save();toast(T==='o'?'Added':T==='h'?`Added ${plural(ns,'session')}`:'Saved',und)}};
